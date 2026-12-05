@@ -836,3 +836,11 @@ body::after{display:none}
 .kc-ans .pic.sm{display:inline-flex;width:auto;transform:none;vertical-align:middle;margin-left:6px}
 .kc-ans .pic.sm .pic-e{font-size:34px}
 .kc-ans .pic.sm .pic-pos{transform:scale(.7);transform-origin:left center;width:80px;height:66px}
+/* v27: fon xira va pardali — asosiy qismga xalaqit bermasin */
+:root{--glass:rgba(255,254,251,.88);--veil:rgba(247,244,238,.42)}
+:root[data-theme="dark"]{--glass:rgba(20,22,32,.88);--veil:rgba(6,8,15,.58)}
+body::before{inset:-24px;filter:blur(7px) saturate(.85)}
+body::after{display:block;content:"";position:fixed;inset:0;height:auto;z-index:-1;pointer-events:none;background:var(--veil)}
+.card,.rq,.bank,.fb-strip{box-shadow:0 6px 24px rgba(0,0,0,.10)}
+:root[data-theme="dark"] .card,:root[data-theme="dark"] .rq,:root[data-theme="dark"] .bank{box-shadow:0 6px 24px rgba(0,0,0,.35)}
+.hero h1,.hero p,.qhead,.qprog{text-shadow:0 1px 8px var(--paper),0 0 2px var(--paper)}
