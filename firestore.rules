@@ -29,6 +29,12 @@ service cloud.firestore {
         && request.resource.data.uid is string && request.resource.data.since is number;
     }
 
+    // Tinglash bo'limi: admin yozib qo'ygan inson ovozi (audio/_index — ro'yxat)
+    match /audio/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /users/{uid} {
       allow read: if signedIn();
       // "kenjayev" login bilan ro'yxatdan o'tgan odam avtomatik admin bo'ladi

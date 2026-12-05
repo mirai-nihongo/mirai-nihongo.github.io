@@ -8,15 +8,18 @@ import {
 import {
   getFirestore, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=17";
-import { KANJI } from "./kanji-data.js?v=17";
-import { t, LANG, LANGS, setLang } from "./i18n.js?v=17";
-import { READINGS } from "./reading-data.js?v=17";
-import { VOCAB } from "./vocab-data.js?v=17";
-import { SENTENCES } from "./sentence-data.js?v=17";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=17";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=17";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries } from "./practice.js?v=17";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=18";
+import { KANJI } from "./kanji-data.js?v=18";
+import { t, LANG, LANGS, setLang } from "./i18n.js?v=18";
+import { READINGS } from "./reading-data.js?v=18";
+import { GQ } from "./grammar-data.js?v=18";
+import { LISTEN } from "./listen-data.js?v=18";
+import { VOCAB } from "./vocab-data.js?v=18";
+import { SENTENCES } from "./sentence-data.js?v=18";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=18";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=18";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=18";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=18";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -95,10 +98,12 @@ function renderHeader(active) {
     vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", "✍️ " + t("sub_test")], ["vocab-list", "#/vocab?v=list", "📖 " + t("sub_words")]]],
     sent: ["文", t("nav_sent"), [["sent", "#/sent", "✍️ " + t("sub_test")], ["sent-list", "#/sent?v=list", "📖 " + t("sub_grammar")]]],
     read: ["読解", t("nav_read"), []],
+    gram: ["文法", t("nav_gram"), [["gram", "#/gram", "✍️ " + t("sub_test")], ["gram-list", "#/gram?v=list", "📖 " + t("sub_rules")]]],
+    listen: ["聴解", t("nav_listen"), [["listen", "#/listen", "🎧 " + t("sub_test")], ...(S.profile && S.profile.isAdmin ? [["listen-rec", "#/listen?v=rec", "🎙 " + t("sub_rec")]] : [])]],
     history: ["成績", t("nav_history"), []],
     admin: ["管理", t("nav_admin"), []],
   };
-  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin" };
+  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen" };
   const sec = me && SEC[secOf[active]];
   $("#nav").innerHTML = sec ? `
     <a href="#/" class="nav-back">← ${t("nav_home")}</a>
@@ -381,10 +386,18 @@ async function loadMeta(name) { try { const s = await getDoc(doc(db, "users", S.
 // Prefiks (laqab) va oltin nom
 const PFX_COLORS = ["#D73A31", "#E0728A", "#E8833A", "#3F8A5F", "#2A8C8C", "#3B6FD8", "#7B52C9", "#5E5A54"];
 const pfxColor = c => PFX_COLORS.includes(c) ? c : PFX_COLORS[0];
+// Har bir kategoriya bo'yicha hozirgi 1-o'rin egasining nikidan keyin mos stiker
+const LEAD_STK = { overall: "🔥", kanji: "🖌️", vocab: "📚", sent: "✍️", read: "📖", listen: "🎧", gram: "🧩" };
+let LEADERS = {};
+function setLeaders(B) {
+  LEADERS = {};
+  Object.keys(LEAD_STK).forEach(k => { const u = (B[k] || [])[0]; if (u) (LEADERS[u.uid] = LEADERS[u.uid] || []).push(k); });
+}
+const leadHTML = u => (LEADERS[u.uid] || []).map(k => `<span class="lead-stk" title="${esc(t("lead_t", t(k === "overall" ? "lb_overall" : "nav_" + k)))}">${LEAD_STK[k]}</span>`).join("");
 function nameHTML(u) {
   const pf = u.prefix && u.top3 ? `<span class="pfx" style="--pc:${pfxColor(u.pfxColor)}">${esc(u.prefix)}</span>` : "";
   const nm = u.gold && u.goldOn ? `<span class="gold-name">${esc(u.username)}</span>` : esc(u.username);
-  return pf + nm;
+  return pf + nm + leadHTML(u);
 }
 
 function boards(users) {
@@ -393,7 +406,7 @@ function boards(users) {
   const kanji = act.filter(u => (u.mastered || 0) > 0 || kd(u, "kanji").c > 0)
     .sort((a, b) => (b.mastered || 0) - (a.mastered || 0) || kd(b, "kanji").c - kd(a, "kanji").c);
   const cat = k => act.filter(u => kd(u, k).c > 0).sort((a, b) => kd(b, k).c - kd(a, k).c || kd(b, k).n - kd(a, k).n);
-  return { overall, kanji, vocab: cat("vocab"), sent: cat("sent"), read: cat("read") };
+  return { overall, kanji, vocab: cat("vocab"), sent: cat("sent"), read: cat("read"), listen: cat("listen"), gram: cat("gram") };
 }
 const MEDAL = ["🥇", "🥈", "🥉"];
 function boardHTML(key, list) {
@@ -468,9 +481,9 @@ function pendingReward() {
 async function viewHub() {
   loading();
   const me = S.profile;
-  const [usnap, ks, vs, ss, rs] = await Promise.all([getDocs(collection(db, "users")), loadKstats(), loadMeta("vstats"), loadMeta("sstats"), loadMeta("rstats")]);
+  const [usnap, ks, vs, ss, rs, gs, ls] = await Promise.all([getDocs(collection(db, "users")), loadKstats(), loadMeta("vstats"), loadMeta("sstats"), loadMeta("rstats"), loadMeta("gstats"), loadMeta("lstats")]);
   const users = usnap.docs.map(d => ({ uid: d.id, ...d.data() }));
-  let B = boards(users);
+  let B = boards(users); setLeaders(B);
   const myRank = B.overall.findIndex(u => u.uid === S.user.uid) + 1;
   const read = Object.keys(rs).filter(id => READINGS.some(r => r.id === id)).length;
   const secs = [
@@ -478,10 +491,13 @@ async function viewHub() {
     ["#/vocab", "語彙", t("nav_vocab"), t("hub_vocab_d", VOCAB_N), `${countMastered(vs)}/${VOCAB_N} ${t("mastered")}`, countMastered(vs) / VOCAB_N],
     ["#/sent", "文", t("nav_sent"), t("hub_sent_d", SENT_N), `${countMastered(ss)}/${SENT_N} ${t("mastered")}`, countMastered(ss) / SENT_N],
     ["#/read", "読解", t("nav_read"), t("hub_read_d", READINGS.length), `${read}/${READINGS.length} ${t("r_done")}`, read / READINGS.length],
+    ["#/listen", "聴解", t("nav_listen"), t("hub_listen_d", LISTEN.length), `${countMastered(ls)}/${LISTEN.length} ${t("mastered")}`, countMastered(ls) / LISTEN.length],
+    ["#/gram", "文法", t("nav_gram"), t("hub_gram_d", GQ.length), `${countMastered(gs)}/${GQ.length} ${t("mastered")}`, countMastered(gs) / GQ.length],
     ["#/history", "成績", t("nav_history"), t("hub_hist_d"), t("hub_tests_n", me.attempts || 0), -1],
   ];
   if (me.isAdmin) secs.push(["#/admin", "管理", t("nav_admin"), t("hub_admin_d", users.length), "", -1]);
-  const tabs = [["overall", "総合", t("lb_overall")], ["kanji", "漢字", t("nav_kanji")], ["vocab", "語彙", t("nav_vocab")], ["sent", "文", t("nav_sent")], ["read", "読解", t("nav_read")]];
+  const tabs = [["overall", "総合", t("lb_overall")], ["kanji", "漢字", t("nav_kanji")], ["vocab", "語彙", t("nav_vocab")], ["sent", "文", t("nav_sent")],
+    ["read", "読解", t("nav_read")], ["listen", "聴解", t("nav_listen")], ["gram", "文法", t("nav_gram")]];
   let curTab = "overall";
   page(`
   <section class="hero">
@@ -494,7 +510,7 @@ async function viewHub() {
     </div>
   </section>
   ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip"><span class="fb-ico">💬</span><span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")} →</span></button>` : ""}
-  <div class="hub-grid c3">${secs.map(([h, k, title, d, prog, f]) => `
+  <div class="hub-grid c4">${secs.map(([h, k, title, d, prog, f]) => `
     <a class="card hub-card" href="${h}">
       <span class="hc-k">${k}</span>
       <span class="hc-t">${esc(title)}</span>
@@ -515,7 +531,7 @@ async function viewHub() {
   };
   const st = $("#fb-strip"); if (st) st.onclick = () => showFeedback(true);
   const pe = $("#pfx-edit"); if (pe) pe.onclick = () => showPrefix(false);
-  adminBackfill(users, () => { B = boards(users); const el = $("#lb"); if (el) el.innerHTML = boardHTML(curTab, B[curTab]); });
+  adminBackfill(users, () => { B = boards(users); setLeaders(B); const el = $("#lb"); if (el) el.innerHTML = boardHTML(curTab, B[curTab]); });
   try { await trackRanks(B); pendingReward(); } catch (e) { console.warn("ranks", e); }
 }
 
@@ -577,7 +593,7 @@ function showGold() {
 let fbShown = false;
 function maybeFeedback() {
   if (fbShown || !S.profile || S.profile.fbDone || document.getElementById("pfxm")) return;
-  if (/^#\/(quiz|vquiz|squiz|rquiz)/.test(location.hash)) return;
+  if (/^#\/(quiz|vquiz|squiz|rquiz|gquiz|lquiz)/.test(location.hash)) return;
   try { if (sessionStorage.getItem("fbLater")) return; } catch (e) {}
   showFeedback(false);
 }
@@ -817,10 +833,8 @@ const qtAny = qt => MODE_KEYS.includes(qt) ? modeName(qt) : qtLabel(qt);
 
 async function viewPracticeResult(uid, aid, a, usnap) {
   const p = pct(a.correct, a.total), wrong = a.answers.filter(x => !x.ok), mine = uid === S.user.uid, kind = a.kind;
-  const base = kind === "vocab" ? "#/vquiz" : "#/squiz";
-  const again = kind === "vocab" ? `${base}?l=${(a.units || []).join(",")}&mode=${a.mode}&opts=${a.opts}&n=${a.total}`
-    : `${base}?l=${(a.units || []).join(",")}&t=${a.mode}&opts=${a.opts}&n=${a.total}`;
-  const reviewUrl = kind === "vocab" ? "#/vquiz?review=1&mode=mix&opts=8&n=100" : "#/squiz?review=1&t=u2j,j2u,order,fill&opts=6&n=100";
+  const K = PKIND[kind] || PKIND.sent;
+  const again = K.again(a), reviewUrl = K.review;
   page(`
   <section class="card result-head">
     <div class="ring" style="--p:${p}"><div><b>${p}%</b><span>${a.correct}/${a.total}</span></div></div>
@@ -829,7 +843,7 @@ async function viewPracticeResult(uid, aid, a, usnap) {
       <div class="actions">
         ${mine && wrong.length ? `<a class="btn primary" href="${reviewUrl}">${t("work_mistakes")}</a>` : ""}
         ${mine && !a.review ? `<a class="btn" href="${again}">${t("again")}</a>` : ""}
-        <a class="btn ghost" href="${mine ? (kind === "vocab" ? "#/vocab" : "#/sent") : "#/admin/user/" + uid}">← ${t("back")}</a>
+        <a class="btn ghost" href="${mine ? K.home : "#/admin/user/" + uid}">← ${t("back")}</a>
       </div></div>
   </section>
   ${wrong.length ? `<h2 class="sec">${t("mistakes_repeat")}</h2>
@@ -838,7 +852,7 @@ async function viewPracticeResult(uid, aid, a, usnap) {
       <div class="wc">${t("your_answer")}: <s>${esc(x.ch)}</s> · <span class="muted">${esc(qtLabel(x.qt))}</span></div>${d.gram || ""}</div>`; }).join("")}
   </div>` : ""}
   <h2 class="sec">${t("all_answers")}</h2>
-  <div class="card"><div class="tbl-wrap"><table class="tbl"><tr><th>#</th><th>${kind === "vocab" ? t("word") : t("sentence")}</th><th>${t("type")}</th><th>${t("answer")}</th><th class="r">${t("result")}</th></tr>
+  <div class="card"><div class="tbl-wrap"><table class="tbl"><tr><th>#</th><th>${K.col()}</th><th>${t("type")}</th><th>${t("answer")}</th><th class="r">${t("result")}</th></tr>
     ${a.answers.map((x, i) => { const d = describeAnswer(kind, x); return `<tr><td class="muted">${i + 1}</td><td><div class="jp-s">${d.main}</div><small class="muted">${d.sub}</small></td>
       <td>${esc(qtLabel(x.qt))}</td><td>${esc(x.ch)}</td>
       <td class="r">${x.ok ? `<span class="tag ok">✓</span>` : `<span class="tag bad">✗</span>`}</td></tr>`; }).join("")}
@@ -961,7 +975,7 @@ async function adminAction(uid, who, act) {
       if (act === "delete" && self) return alert(t("err_self_delete"));
       if (!confirm(act === "delete" ? t("confirm_delete", who.username) : t("confirm_reset", who.username))) return;
       const all = await getDocs(collection(db, "users", uid, "attempts"));
-      const refs = [...all.docs.map(d => d.ref), ...["kstats", "vstats", "sstats", "rstats"].map(m => doc(db, "users", uid, "meta", m))];
+      const refs = [...all.docs.map(d => d.ref), ...["kstats", "vstats", "sstats", "rstats", "gstats", "lstats"].map(m => doc(db, "users", uid, "meta", m))];
       for (let i = 0; i < refs.length; i += 400) {
         const b = writeBatch(db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit();
       }
@@ -1064,6 +1078,7 @@ async function viewStudy(params) {
 
 initPractice({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 initReading({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
+initDrills({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 
 // ---------------- Router ----------------
 async function route() {
@@ -1088,6 +1103,10 @@ async function route() {
       case "sent": return await viewSentHome(params);
       case "read": return await viewReadHome(params);
       case "rquiz": return viewReadQuiz(params);
+      case "gram": return await viewGramHome(params);
+      case "gquiz": return await viewGramQuiz(params);
+      case "listen": return await viewListenHome(params);
+      case "lquiz": return await viewListenQuiz(params);
       case "squiz": return await viewSentQuiz(params);
       case "quiz": return await viewQuiz(params);
       case "result": return await viewResult(parts[1], parts[2]);
@@ -1111,7 +1130,7 @@ $("#logout").onclick = async () => { await signOut(auth); location.hash = "#/log
 // Til almashtirish: test o'rtasida bo'lsa, qayta boshlanmasligi uchun faqat sarlavhani yangilaymiz
 $("#langsw").addEventListener("click", e => {
   const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === LANG()) return;
-  const inQuiz = /^#\/(quiz|vquiz|squiz|rquiz)/.test(location.hash) && document.getElementById("quiz");
+  const inQuiz = /^#\/(quiz|vquiz|squiz|rquiz|gquiz|lquiz)/.test(location.hash) && document.getElementById("quiz");
   setLang(b.dataset.lang);
   if (inQuiz && !confirm(t("lang_quiz_confirm"))) { renderHeader(curActive); return; }
   route();

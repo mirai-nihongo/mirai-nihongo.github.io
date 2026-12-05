@@ -2,11 +2,11 @@
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=17";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=17";
-import { attachKana, normJP, toHira } from "./kana.js?v=17";
-import { t } from "./i18n.js?v=17";
-import { kindUpd, kindLocal } from "./stats.js?v=17";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=18";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=18";
+import { attachKana, normJP, toHira } from "./kana.js?v=18";
+import { t } from "./i18n.js?v=18";
+import { kindUpd, kindLocal } from "./stats.js?v=18";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }
@@ -55,19 +55,30 @@ export const jpText = chunks => chunks.map((c, i) => {
 }).join("");
 const sentKey = chunks => normJP(chunks.join(""));
 
-function grammarHTML(ids) {
+export function grammarHTML(ids) {
   const gs = (ids || []).map(id => GMAP[id]).filter(Boolean);
   if (!gs.length) return "";
   return `<div class="gr-notes">${gs.map(g => `<div class="gr-note"><b>${esc(g.p)}</b><span>${esc(g.uz)}</span></div>`).join("")}</div>`;
 }
 const sayBtn = text => `<button type="button" class="btn sm ghost" data-speak="${esc(text)}">🔊</button>`;
 
+// ================= Bo'limlar ro'yxati (lug'at, gaplar + drills.js dagi grammatika, tinglash) =================
+export const PKIND = {
+  vocab: { meta: "vstats", page: "vocab", home: "#/vocab", label: () => t("nav_vocab"), col: () => t("word"),
+    again: a => `#/vquiz?l=${(a.units || []).join(",")}&mode=${a.mode}&opts=${a.opts}&n=${a.total}`, review: "#/vquiz?review=1&mode=mix&opts=8&n=100" },
+  sent: { meta: "sstats", page: "sent", home: "#/sent", label: () => t("nav_sent"), col: () => t("sentence"),
+    again: a => `#/squiz?l=${(a.units || []).join(",")}&t=${a.mode}&opts=${a.opts}&n=${a.total}`, review: "#/squiz?review=1&t=u2j,j2u,order,fill&opts=6&n=100" },
+};
+export const registerKind = (k, def) => { PKIND[k] = def; };
+const QT_EXTRA = {};
+export const registerQt = map => Object.assign(QT_EXTRA, map);
+
 // ================= Statistika =================
-async function loadStats(kind, uid = C.S.user.uid) {
-  const snap = await getDoc(doc(C.db, "users", uid, "meta", kind === "vocab" ? "vstats" : "sstats"));
+export async function loadStats(kind, uid = C.S.user.uid) {
+  const snap = await getDoc(doc(C.db, "users", uid, "meta", PKIND[kind].meta));
   return snap.exists() ? (snap.data().k || {}) : {};
 }
-function summarize(stats, items) {
+export function summarize(stats, items) {
   let r = 0, n = 0, mastered = 0; const review = [];
   items.forEach(it => { const s = stats[it.id]; if (!s) return; r += s.r; n += s.seen; if (s.s >= MASTER && !s.rv) mastered++; if (s.rv) review.push(it); });
   return { acc: pct(r, n), answered: n, mastered, review };
@@ -91,7 +102,7 @@ async function saveAttempt(kind, cfg, results, duration) {
   const b = writeBatch(C.db);
   b.set(aref, { kind, createdAt: now, mode: cfg.mode, units: cfg.lessons, opts: cfg.opts, total: results.length, correct,
     duration, review: !!cfg.review, answers: results });
-  b.set(doc(C.db, "users", uid, "meta", kind === "vocab" ? "vstats" : "sstats"), { k: stats });
+  b.set(doc(C.db, "users", uid, "meta", PKIND[kind].meta), { k: stats });
   const upd = { attempts: (p.attempts || 0) + 1, total: (p.total || 0) + results.length, correct: (p.correct || 0) + correct, lastSeen: now };
   b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd(kind, results.length, correct) });
   await b.commit();
@@ -100,7 +111,7 @@ async function saveAttempt(kind, cfg, results, duration) {
 }
 
 // ================= Umumiy test "qobig'i" =================
-function runQuiz(kind, cfg, questions, title) {
+export function runQuiz(kind, cfg, questions, title) {
   C.page(`
   <div class="quiz" id="quiz">
     <div class="qbar">
@@ -119,7 +130,7 @@ function runQuiz(kind, cfg, questions, title) {
       </div>
     </div>
   </div>
-  <div class="card narrow center" id="saving" hidden><div class="big-kanji spin">終</div><p>${t("saving")}</p></div>`, kind === "vocab" ? "vocab" : "sent");
+  <div class="card narrow center" id="saving" hidden><div class="big-kanji spin">終</div><p>${t("saving")}</p></div>`, PKIND[kind].page);
 
   const el = { count: $("#q-count"), ok: $("#q-ok"), bad: $("#q-bad"), time: $("#q-time"), prog: $("#q-prog"), type: $("#q-type"),
     prompt: $("#q-prompt"), body: $("#q-body"), explain: $("#q-explain"), next: $("#next"), finish: $("#finish"), auto: $("#auto") };
@@ -168,6 +179,7 @@ function runQuiz(kind, cfg, questions, title) {
       $("#check").onclick = check;
       checkFn = check;
     }
+    if (q.onShow) q.onShow();
   }
   function mark(ok, chosenText, note = "") {
     answered = true;
@@ -207,7 +219,7 @@ function runQuiz(kind, cfg, questions, title) {
   }
   async function finish() {
     if (saving) return;
-    if (!results.length) return C.go(kind === "vocab" ? "#/vocab" : "#/sent");
+    if (!results.length) return C.go(PKIND[kind].home);
     saving = true; clearInterval(timer);
     $("#quiz").hidden = true; $("#saving").hidden = false;
     try {
@@ -234,18 +246,18 @@ function runQuiz(kind, cfg, questions, title) {
 }
 
 // ================= Umumiy: mavzu tanlash formasi =================
-function lessonPicker(lessons, saved) {
+export function lessonPicker(lessons, saved) {
   return `<div class="setup-head"><h2>1. ${t("lessons")}</h2>
     <div class="quick"><button type="button" data-ls="all" class="chip-btn">${t("all")}</button><button type="button" data-ls="none" class="chip-btn ghost">${t("clear")}</button></div></div>
     <div class="lesson-chips">${lessons.map(l => `<label class="lchip"><input type="checkbox" name="l" value="${l}" ${saved.includes(String(l)) ? "checked" : ""}><span>${t("lesson_n", l)}</span></label>`).join("")}</div>`;
 }
-function wirePicker(form) {
+export function wirePicker(form) {
   form.querySelectorAll("[data-ls]").forEach(b => b.onclick = () => {
     form.querySelectorAll("input[name=l]").forEach(x => x.checked = b.dataset.ls === "all"); form.dispatchEvent(new Event("change"));
   });
 }
-const parseLs = s => { const all = String(s || "").split(/[^0-9]+/).map(Number).filter(n => n >= 1); return [...new Set(all)].sort((a, b) => a - b); };
-const seg = (name, items, def) => `<div class="seg">${items.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${String(v) === String(def) ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>`;
+export const parseLs = s => { const all = String(s || "").split(/[^0-9]+/).map(Number).filter(n => n >= 1); return [...new Set(all)].sort((a, b) => a - b); };
+export const seg = (name, items, def) => `<div class="seg">${items.map(([v, l]) => `<label><input type="radio" name="${name}" value="${v}" ${String(v) === String(def) ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>`;
 
 // ================= LUG'AT =================
 const VMODE_KEYS = ["w2m", "m2w", "k2r", "type", "mix"];
@@ -511,6 +523,7 @@ export async function viewSentQuiz(params) {
 
 // ================= Natija sahifasi uchun =================
 export function describeAnswer(kind, a) {
+  if (PKIND[kind] && PKIND[kind].describe) return PKIND[kind].describe(a);
   if (kind === "vocab") {
     const v = VMAP[a.k]; if (!v) return { main: esc(a.k), sub: "" };
     return { main: `${esc(v.kana)}${v.kanji ? ` <small>${esc(v.kanji)}</small>` : ""}`, sub: esc(v.uz), v };
@@ -519,8 +532,8 @@ export function describeAnswer(kind, a) {
   return { main: esc(jpText(s.chunks)), sub: esc(s.uz), s, gram: grammarHTML(s.g) };
 }
 const QT_KEYS = { w2m: "vm_w2m", m2w: "vm_m2w", k2r: "vm_k2r", type: "qt_type", u2j: "st_u2j", j2u: "st_j2u", order: "qt_order", fill: "qt_fill" };
-export const qtLabel = qt => QT_KEYS[qt] ? t(QT_KEYS[qt]) : qt;
-export const kindLabel = k => k === "vocab" ? t("nav_vocab") : k === "sent" ? t("nav_sent") : "Kanji";
+export const qtLabel = qt => QT_EXTRA[qt] ? t(QT_EXTRA[qt]) : QT_KEYS[qt] ? t(QT_KEYS[qt]) : qt;
+export const kindLabel = k => PKIND[k] ? PKIND[k].label() : "Kanji";
 
 // 🔊 tugmasi
 document.addEventListener("click", e => {

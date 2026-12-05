@@ -11,10 +11,13 @@
 - **Lug'at** (1–10 mavzu, 403 so'z): so'z → ma'no, ma'no → so'z, kanji → o'qilishi, klaviaturada yozib javob
 - **Gaplar** (1–10 mavzu, 293 gap): tarjima (variantli va yozma), so'zlarni tartiblash, bo'sh joyni to'ldirish, har bir gap uchun grammatik izoh
 - **O'qib tushunish** (読解): 10 ta matn (bo'sh joyni to'ldirish va savol-javob), vaqt chegarasi 5/8/10/15 daqiqa, imtihon simulyatsiyasi, furigana rejimlari, tinglash rejimi, natijada gapma-gap tarjima
+- **Tinglash** (聴解): 70 ta audio, 3 qiyinlik darajasi (★ sekin, cheksiz · ★★ 3 marta · ★★★ tabiiy tezlik, 2 marta); rasmni topish, ○/×, javobni yozish, mos javob, dialog bo'yicha savol. Admin har bir audio uchun inson ovozini brauzerda yozib qo'yishi mumkin (Tinglash → 🎙 Ovoz yozish)
+- **Grammatika** (文法): 練習A mavzulari bo'yicha 121 savol — bo'sh joyga ko'makchi, so'roq so'zi, fe'l/sifat shakli, xato gapni topish, mos javob, shaklni yozish
+- Reytingda har kategoriya 1-o'rni egasiga stiker (🔥🖌️📚✍️📖🎧🧩)
 - Ichki hiragana/katakana klaviatura (゛ ゜ 小, きゃ/きって kabi birikmalar) va lotin harflardan avtomatik kana
 - Har kim o'z login-paroli bilan kiradi; admin panel
 
-Yangi mavzu qo'shish: `vocab-data.js` (so'zlar) va `sentence-data.js` (grammatika va gaplar).
+Yangi mavzu qo'shish: `vocab-data.js` (so'zlar) va `sentence-data.js` (grammatika va gaplar), `grammar-data.js` (grammatika testi), `listen-data.js` + `audio/` (tinglash).
 
 Texnik: GitHub Pages (sahifalar) + Firebase Auth va Firestore (login va natijalar).
 Firestore xavfsizlik qoidalari — `firestore.rules`.
