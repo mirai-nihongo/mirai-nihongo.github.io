@@ -4,7 +4,7 @@
 
 112 ta kanji (ユニット 1–10) ni yodlash va test qilish sayti.
 
-**Sayt:** https://diyorbek4523.github.io/kanji/
+**Sayt:** https://mirai-nihongo.github.io/
 
 - 4 xil savol turi (kanji → o'qilishi, o'qilishi → kanji, rasm → kanji, kanji → ma'no), 4–12 variant
 - Unit tanlash, xatolar ustida ishlash, natijalar tarixi, reyting
