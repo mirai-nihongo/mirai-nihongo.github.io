@@ -5,9 +5,13 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
+    function path(p) { return /databases/$(database)/documents/$(p); }
     function isAdmin() {
       return signedIn() && get(/databases/$(database)/documents/users/$(me())).data.isAdmin == true;
     }
+    // Parolni tiklash: yangi akkaunt admin bergan kod bilan eski profilni o'ziga oladi
+    function hasClaim() { return signedIn() && exists(/databases/$(database)/documents/claims/$(me())); }
+    function claim() { return get(/databases/$(database)/documents/claims/$(me())).data; }
 
     // login → akkaunt (login band yoki yo'qligini tekshirish va kirish uchun)
     match /usernames/{name} {
@@ -18,7 +22,42 @@ service cloud.firestore {
         && request.resource.data.uid == me()
         && request.resource.data.email == request.auth.token.email
         && getAfter(/databases/$(database)/documents/users/$(me())).data.username_lc == name;
+      // parol tiklanganda login yangi akkauntga o'tadi
+      allow update: if hasClaim() && claim().lc == name
+        && resource.data.uid == claim().old
+        && request.resource.data.keys().hasOnly(['uid', 'email'])
+        && request.resource.data.uid == me()
+        && request.resource.data.email == request.auth.token.email;
+      // login o'zgartirilganda eskisi bo'shaydi ("kenjayev" hech qachon bo'shamaydi)
+      allow delete: if name != 'kenjayev' && (isAdmin() || (signedIn()
+        && resource.data.uid == me()
+        && getAfter(/databases/$(database)/documents/users/$(me())).data.username_lc != name));
+    }
+
+    // Admin bergan tiklash kodi (faqat admin ko'radi)
+    match /resets/{lc} {
+      allow read, create, update: if isAdmin();
+      allow delete: if (hasClaim() && claim().lc == lc) || isAdmin();
+    }
+    // Kod bilan tiklash: kod to'g'ri va muddati o'tmagan bo'lsagina yoziladi
+    match /claims/{nuid} {
+      allow read: if signedIn() && (me() == nuid || isAdmin());
+      allow create: if signedIn() && me() == nuid
+        && request.resource.data.keys().hasOnly(['lc', 'code', 'old', 'at'])
+        && request.resource.data.code == get(/databases/$(database)/documents/resets/$(request.resource.data.lc)).data.code
+        && request.resource.data.old == get(/databases/$(database)/documents/resets/$(request.resource.data.lc)).data.uid
+        && get(/databases/$(database)/documents/resets/$(request.resource.data.lc)).data.exp > request.time;
       allow delete: if isAdmin();
+    }
+    // Kirish sahifasidan "parolni unutdim" so'rovi (adminga boradi)
+    match /resetReq/{lc} {
+      allow create: if lc.matches('^[a-z0-9_.]{3,20}$')
+        && request.resource.data.keys().hasOnly(['lc', 'note', 'at'])
+        && request.resource.data.lc == lc
+        && request.resource.data.note is string && request.resource.data.note.size() <= 200
+        && request.resource.data.at is number
+        && exists(/databases/$(database)/documents/usernames/$(lc));
+      allow read, delete: if isAdmin();
     }
 
     // 1-o'rin egasi va qachondan beri (oltin nom uchun 1 hafta hisoblanadi)
@@ -35,6 +74,33 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    // Jonli o'yin xonalari: ochgan odam (host) boshqaradi, taklif qilinganlar o'zini qo'sha/olib tashlay oladi
+    match /rooms/{rid} {
+      allow read: if signedIn();
+      allow create: if signedIn() && request.resource.data.host == me();
+      allow update: if signedIn() && (resource.data.host == me()
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])
+            && request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([me()])
+            && (me() in resource.data.get('inv', []) || !(me() in request.resource.data.players))));
+      allow delete: if signedIn() && resource.data.host == me();
+      // javoblar: har o'yin (round) uchun alohida hujjat "{round}_{uid}"
+      match /ans/{aid} {
+        allow read: if signedIn();
+        allow create, update: if signedIn() && request.resource.data.u == me()
+          && aid == string(request.resource.data.r) + '_' + me()
+          && me() in get(/databases/$(database)/documents/rooms/$(rid)).data.players;
+      }
+    }
+    // O'yinga taklif: host yuboradi, taklif qilingan qabul/rad qiladi
+    match /invites/{id} {
+      allow read: if signedIn() && (resource.data.to == me() || resource.data.from == me());
+      allow create: if signedIn() && request.resource.data.from == me()
+        && get(/databases/$(database)/documents/rooms/$(request.resource.data.room)).data.host == me();
+      allow update: if signedIn() && ((resource.data.from == me() && request.resource.data.from == me())
+        || (resource.data.to == me() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])));
+      allow delete: if signedIn() && (resource.data.from == me() || resource.data.to == me());
+    }
+
     match /users/{uid} {
       allow read: if signedIn();
       // "kenjayev" login bilan ro'yxatdan o'tgan odam avtomatik admin bo'ladi
@@ -43,25 +109,41 @@ service cloud.firestore {
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username_lc)).data.uid == uid
         && request.resource.data.isAdmin == (request.resource.data.username_lc == 'kenjayev')
         && request.resource.data.disabled == false;
-      allow update: if isAdmin() || (signedIn() && me() == uid
+      // parol tiklanganda eski profil yopiladi (yangi akkaunt hali users da yo'q — shuning uchun bu shart birinchi)
+      allow update: if (hasClaim() && claim().old == uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['disabled', 'moved'])
+            && request.resource.data.disabled == true)
+        || isAdmin()
+        || (signedIn() && me() == uid
         && resource.data.disabled == false
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['attempts', 'total', 'correct', 'mastered', 'review', 'lastSeen',
                        'kinds', 'time', 'days', 'lastDay', 'statsV', 'fbDone',
-                       'top3', 'gold', 'goldOn', 'goldAsked', 'prefix', 'pfxColor', 'pfxAsked'])
+                       'top3', 'gold', 'goldOn', 'goldAsked', 'prefix', 'pfxColor', 'pfxAsked',
+                       'bio', 'on', 'live', 'username', 'username_lc', 'unameAt'])
         // prefiks: faqat top 3 ga kirganlar, 14 belgigacha
         && (request.resource.data.get('prefix', '') == ''
             || (request.resource.data.prefix is string && request.resource.data.prefix.size() <= 14
-                && request.resource.data.get('top3', false) == true)));
+                && request.resource.data.get('top3', false) == true))
+        // bio: 200 belgigacha
+        && (request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 200)
+        // login: kuniga 1 marta, yangi login band bo'lmasligi va usernames da shu akkauntga yozilishi kerak
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'username_lc', 'unameAt'])
+            || (request.resource.data.username_lc == request.resource.data.username.lower()
+                && request.resource.data.username_lc.matches('^[a-z0-9_.]{3,20}$')
+                && request.resource.data.username_lc != 'kenjayev'
+                && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username_lc)).data.uid == me()
+                && request.resource.data.unameAt == request.time
+                && (!('unameAt' in resource.data) || resource.data.unameAt < request.time - duration.value(24, 'h')))));
       allow delete: if isAdmin();
 
       match /attempts/{aid} {
-        allow read: if signedIn() && (me() == uid || isAdmin());
+        allow read: if signedIn() && (me() == uid || (hasClaim() && claim().old == uid) || isAdmin());
         allow create: if signedIn() && me() == uid;
         allow delete: if isAdmin();
       }
       match /meta/{docId} {
-        allow read: if signedIn() && (me() == uid || isAdmin());
+        allow read: if signedIn() && (me() == uid || (hasClaim() && claim().old == uid) || isAdmin());
         allow create, update: if signedIn() && me() == uid;
         allow delete: if isAdmin();
       }
