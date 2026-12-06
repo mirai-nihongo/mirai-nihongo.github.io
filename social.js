@@ -4,7 +4,7 @@ import {
   serverTimestamp, Timestamp,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=20";
+import { t, addT } from "./i18n.js?v=21";
 
 let C;
 export function initSocial(ctx) { C = ctx; }

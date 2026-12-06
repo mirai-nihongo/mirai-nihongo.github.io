@@ -8,21 +8,21 @@ import {
 import {
   getFirestore, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=20";
-import { KANJI } from "./kanji-data.js?v=20";
-import { t, LANG, LANGS, setLang } from "./i18n.js?v=20";
-import { READINGS } from "./reading-data.js?v=20";
-import { GQ } from "./grammar-data.js?v=20";
-import { LISTEN } from "./listen-data.js?v=20";
-import { VOCAB } from "./vocab-data.js?v=20";
-import { SENTENCES } from "./sentence-data.js?v=20";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=20";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=20";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=20";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=20";
-import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline } from "./social.js?v=20";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=20";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=20";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=21";
+import { KANJI } from "./kanji-data.js?v=21";
+import { t, LANG, LANGS, setLang } from "./i18n.js?v=21";
+import { READINGS } from "./reading-data.js?v=21";
+import { GQ } from "./grammar-data.js?v=21";
+import { LISTEN } from "./listen-data.js?v=21";
+import { VOCAB } from "./vocab-data.js?v=21";
+import { SENTENCES } from "./sentence-data.js?v=21";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=21";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=21";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=21";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=21";
+import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline } from "./social.js?v=21";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=21";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=21";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;

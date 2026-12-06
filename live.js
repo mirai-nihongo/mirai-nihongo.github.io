@@ -3,15 +3,15 @@
 import {
   doc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=20";
-import { VOCAB } from "./vocab-data.js?v=20";
-import { SENTENCES } from "./sentence-data.js?v=20";
-import { GQ, GQMAP } from "./grammar-data.js?v=20";
-import { VMAP, SMAP, jpText } from "./practice.js?v=20";
-import { promptHTML, optText } from "./drills.js?v=20";
-import { t, addT } from "./i18n.js?v=20";
-import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=20";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=20";
+import { KANJI } from "./kanji-data.js?v=21";
+import { VOCAB } from "./vocab-data.js?v=21";
+import { SENTENCES } from "./sentence-data.js?v=21";
+import { GQ, GQMAP } from "./grammar-data.js?v=21";
+import { VMAP, SMAP, jpText } from "./practice.js?v=21";
+import { promptHTML, optText } from "./drills.js?v=21";
+import { t, addT } from "./i18n.js?v=21";
+import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=21";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=21";
 
 let C;
 export function initLive(ctx) { C = ctx; }

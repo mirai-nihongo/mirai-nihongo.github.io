@@ -3,10 +3,10 @@
 //  • so'zlar — ma'nosi yaqin (きのう/きょう/あした) va talaffuzi o'xshash (せんせい/せんげつ) so'zlar + soxta o'qilishlar
 //  • gaplar — to'g'ri gapdan BITTA detal bilan farq qiladigan gaplar (zamon, ko'makchi, bitta so'z)
 // O'xshashlik jadvali build/sim.py da oldindan hisoblangan (sim-data.js).
-import { KANJI } from "./kanji-data.js?v=20";
-import { VOCAB } from "./vocab-data.js?v=20";
-import { SENTENCES } from "./sentence-data.js?v=20";
-import { SK, SV, SS } from "./sim-data.js?v=20";
+import { KANJI } from "./kanji-data.js?v=21";
+import { VOCAB } from "./vocab-data.js?v=21";
+import { SENTENCES } from "./sentence-data.js?v=21";
+import { SK, SV, SS } from "./sim-data.js?v=21";
 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KMAP = {}, KIDX = {}; KANJI.forEach((k, i) => { KMAP[k.id] = k; KIDX[k.id] = i; });
@@ -91,6 +91,9 @@ export function fakeVocabReadings(v, n) {
 // ---------------- Gaplar ----------------
 export const similarSentences = s => (SS[SIDX[s.id]] || []).map(i => SENTENCES[i]).filter(Boolean);
 const PUNCT = /[。？！、?!]+$/;
+// almashtirilmaydigan yordamchi so'zlar (ma'noli variant bermaydi)
+const FUNC = new Set(["とても", "はい", "いいえ", "ええ", "それから", "そして", "でも", "あのう", "そう", "よく", "すこし", "あまり", "ぜんぜん",
+  "だいたい", "たくさん", "もう", "まだ", "いっしょに", "ちょっと", "どうも", "そうですか", "じゃ", "ありがとう", "すみません", "どうぞ"]);
 const VEND = [["ませんでした", "ました", "ません", "ます"], ["ましょう", "ます", "ません"], ["でした", "です", "じゃありません"], ["じゃありません", "です", "でした"]];
 // Gapdagi bitta detalni o'zgartirgan variantlar. opt: { particleSwaps: s => [chunks...], maxL, isSyn(a,b) }
 export function sentenceVariants(s, opt = {}) {
@@ -102,18 +105,22 @@ export function sentenceVariants(s, opt = {}) {
       const forms = m[2] === "ます" ? ["ました", "ません", "ませんでした"] : m[2] === "ました" ? ["ます", "ませんでした", "ません"]
         : m[2] === "ません" ? ["ます", "ませんでした", "ました"] : m[2] === "ませんでした" ? ["ました", "ません", "ます"]
         : m[2] === "ましょう" ? ["ます", "ました"] : m[2] === "です" ? ["でした", "じゃありません"] : m[2] === "でした" ? ["です", "じゃありませんでした"] : ["です", "でした"];
-      forms.forEach(f => { const ch = s.chunks.slice(); ch[i] = m[1] + f + m[3] + m[4]; out.tense.push(ch); });
+      // がくせいじゃ ありません → faqat ありませんでした ("じゃ あります" degan noto'g'ri shakl chiqmasin)
+      const neg = /(じゃ|では)\s*あり$/.test(m[1]) || (i > 0 && /(じゃ|では)\s*$/.test(s.chunks[i - 1]) && m[1] === "あり");
+      forms.filter(f => !neg || f.startsWith("ません")).forEach(f => { const ch = s.chunks.slice(); ch[i] = m[1] + f + m[3] + m[4]; out.tense.push(ch); });
     }
     // 2) bitta so'zni ma'nosi yaqin boshqa so'zga almashtirish (いきます → きます, きのう → きょう)
     const core = c.replace(PUNCT, ""), punct = c.slice(core.length);
     const hit = VOCAB.find(v => v.kana === core || v.kanji === core) ||
       VOCAB.find(v => v.kana.endsWith("ます") && v.kana.length > 3 && core.startsWith(v.kana.slice(0, -2)) && /^(ます|ました|ません|ませんでした|ましょう|ませんか|ますか|ましたか|ませんでしたか)$/.test(core.slice(v.kana.length - 2)));
-    if (hit && !/^(は|も|の|を|に|へ|で|と|が|や|か)$/.test(core)) {
+    if (hit && !FUNC.has(hit.kana) && !/^(は|も|の|を|に|へ|で|と|が|や|か)$/.test(core)) {
       const isVerb = hit.kana.endsWith("ます") && core !== hit.kana && core !== hit.kanji;
       for (const w of similarVocab(hit, "sem")) {
         if (out.word.length >= 6) break;
-        if (w.l > maxL || w.uz === hit.uz || (opt.isSyn && opt.isSyn(w.kana, hit.kana))) continue;
+        if (w.l > maxL || w.uz === hit.uz || FUNC.has(w.kana) || (opt.isSyn && opt.isSyn(w.kana, hit.kana))) continue;
         if (vocabPos(w) !== vocabPos(hit)) continue;
+        // faqat o'zaro yaqin so'zlar (わたし ↔ あなた, きのう ↔ きょう), tasodifiy "o'xshash"lar emas
+        if (!(SV[VIDX[w.id]] || [[]])[0].slice(0, 8).includes(VIDX[hit.id])) continue;
         let rep;
         if (isVerb) { if (!w.kana.endsWith("ます")) continue; rep = w.kana.slice(0, -2) + core.slice(hit.kana.length - 2); }
         else rep = (core === hit.kanji && w.kanji) ? w.kanji : w.kana;
