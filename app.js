@@ -8,18 +8,20 @@ import {
 import {
   getFirestore, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=18";
-import { KANJI } from "./kanji-data.js?v=18";
-import { t, LANG, LANGS, setLang } from "./i18n.js?v=18";
-import { READINGS } from "./reading-data.js?v=18";
-import { GQ } from "./grammar-data.js?v=18";
-import { LISTEN } from "./listen-data.js?v=18";
-import { VOCAB } from "./vocab-data.js?v=18";
-import { SENTENCES } from "./sentence-data.js?v=18";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=18";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=18";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=18";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=18";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=19";
+import { KANJI } from "./kanji-data.js?v=19";
+import { t, LANG, LANGS, setLang } from "./i18n.js?v=19";
+import { READINGS } from "./reading-data.js?v=19";
+import { GQ } from "./grammar-data.js?v=19";
+import { LISTEN } from "./listen-data.js?v=19";
+import { VOCAB } from "./vocab-data.js?v=19";
+import { SENTENCES } from "./sentence-data.js?v=19";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=19";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=19";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=19";
+import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline } from "./social.js?v=19";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=19";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=19";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -102,8 +104,10 @@ function renderHeader(active) {
     listen: ["聴解", t("nav_listen"), [["listen", "#/listen", "🎧 " + t("sub_test")], ...(S.profile && S.profile.isAdmin ? [["listen-rec", "#/listen?v=rec", "🎙 " + t("sub_rec")]] : [])]],
     history: ["成績", t("nav_history"), []],
     admin: ["管理", t("nav_admin"), []],
+    live: ["対戦", t("nav_live"), []],
+    profile: ["人", t("nav_profile"), []],
   };
-  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen" };
+  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile" };
   const sec = me && SEC[secOf[active]];
   $("#nav").innerHTML = sec ? `
     <a href="#/" class="nav-back">← ${t("nav_home")}</a>
@@ -116,6 +120,7 @@ function renderHeader(active) {
   $("#um-pfx").hidden = !(me && me.top3); $("#um-pfx").textContent = "🏷 " + t("pfx_menu");
   if (me) $("#um-name").textContent = me.username;
   $("#um-pw").textContent = t("change_pw");
+  $("#um-prof").textContent = "👤 " + t("nav_profile");
   $("#logout").textContent = t("logout");
   const dark = document.documentElement.dataset.theme === "dark";
   $("#themesw").textContent = dark ? "☀️" : "🌙";
@@ -201,6 +206,7 @@ function viewAuth(mode) {
       <label>${t("password")}${reg ? ` <small>${t("min6")}</small>` : ""}<input type="password" name="password" autocomplete="${reg ? "new-password" : "current-password"}" required></label>
       ${reg ? `<label>${t("password2")}<input type="password" name="password2" autocomplete="new-password" required></label>` : ""}
       <button class="btn primary wide" id="authbtn">${reg ? t("create_profile") : t("login")}</button>
+      ${reg ? "" : `<p class="forgot-l"><a href="#/forgot">${t("forgot_link")}</a></p>`}
       <p class="switch">${reg ? `${t("have_profile")} <a href="#/login">${t("login")}</a>` : `${t("no_profile")} <a href="#/register">${t("register_link")}</a>`}</p>
     </form>
   </div>`);
@@ -419,7 +425,7 @@ function boardHTML(key, list) {
       : key === "kanji"
         ? `<td class="r"><b>${u.mastered || 0}</b><small>/112</small></td><td class="r hide-m">${k.n || "—"}<small>${k.n ? t("lb_tests") : ""}</small></td><td class="r">${k.q ? pct(k.c, k.q) : pct(u.correct, u.total)}%</td>`
         : `<td class="r"><b>${k.c}</b><small>${t("lb_points")}</small></td><td class="r hide-m">${k.n}<small>${t("lb_tests")}</small></td><td class="r">${pct(k.c, k.q)}%</td>`;
-    return `<tr class="${u.uid === S.user.uid ? "me" : ""}"><td class="rank">${MEDAL[i] || i + 1}</td><td class="lb-name">${nameHTML(u)}</td>${val}</tr>`;
+    return `<tr class="${u.uid === S.user.uid ? "me" : ""}"><td class="rank">${MEDAL[i] || i + 1}</td><td class="lb-name"><a href="#/u/${u.uid}" class="ulink">${dotHTML(u)}${nameHTML(u)}</a></td>${val}</tr>`;
   };
   const head = key === "overall"
     ? `<tr><th></th><th></th><th class="r">${t("lb_h_tests")}</th><th class="r hide-m">${t("lb_h_q")}</th><th class="r">${t("lb_h_time")}</th></tr>`
@@ -493,6 +499,7 @@ async function viewHub() {
     ["#/read", "読解", t("nav_read"), t("hub_read_d", READINGS.length), `${read}/${READINGS.length} ${t("r_done")}`, read / READINGS.length],
     ["#/listen", "聴解", t("nav_listen"), t("hub_listen_d", LISTEN.length), `${countMastered(ls)}/${LISTEN.length} ${t("mastered")}`, countMastered(ls) / LISTEN.length],
     ["#/gram", "文法", t("nav_gram"), t("hub_gram_d", GQ.length), `${countMastered(gs)}/${GQ.length} ${t("mastered")}`, countMastered(gs) / GQ.length],
+    ["#/live", "対戦", t("nav_live"), t("hub_live_d"), t("hub_online_n", users.filter(u => isOnline(u) && !u.disabled).length), -1],
     ["#/history", "成績", t("nav_history"), t("hub_hist_d"), t("hub_tests_n", me.attempts || 0), -1],
   ];
   if (me.isAdmin) secs.push(["#/admin", "管理", t("nav_admin"), t("hub_admin_d", users.length), "", -1]);
@@ -908,10 +915,13 @@ async function viewHistory(uid) {
   ${adminView ? `<p><a href="#/admin">← ${t("admin_panel")}</a></p>
   <section class="card admin-user">
     <div><h1>${esc(who.username)} ${who.isAdmin ? `<span class="tag">admin</span>` : ""} ${who.disabled ? `<span class="tag bad">${t("blocked")}</span>` : ""}</h1>
-      <p class="muted">${t("registered")}: ${fmtDt(who.createdAt)} · ${t("last_active")}: ${fmtDt(who.lastSeen)}</p></div>
+      <p class="muted">${t("registered")}: ${fmtDt(who.createdAt)} · ${dotHTML(who)} ${isOnline(who) ? t("online") : `${t("last_active")}: ${fmtDt(who.lastSeen)}`}</p>
+      ${who.bio ? `<p class="ph-bio">${esc(who.bio)}</p>` : ""}</div>
     <div class="admin-actions">
       <button class="btn sm ghost" data-act="toggle_admin">${who.isAdmin ? t("revoke_admin") : t("make_admin")}</button>
       <button class="btn sm ghost" data-act="toggle_block">${who.disabled ? t("unblock") : t("block")}</button>
+      <button class="btn sm ghost" data-act="reset_pw">🔑 ${t("admin_reset_pw")}</button>
+      <a class="btn sm ghost" href="#/u/${uid}">👤 ${t("nav_profile")}</a>
       <button class="btn sm ghost" data-act="reset_stats">${t("reset_stats")}</button>
       ${who.prefix ? `<button class="btn sm ghost" data-act="clear_prefix">🏷 ${t("pfx_clear")}</button>` : ""}
       <button class="btn sm danger" data-act="delete">${t("delete")}</button>
@@ -960,6 +970,7 @@ async function viewHistory(uid) {
 async function adminAction(uid, who, act) {
   const self = uid === S.user.uid;
   try {
+    if (act === "reset_pw") return await adminResetCode(who.username_lc, uid, who.username);
     if (act === "toggle_admin") {
       if (self) return alert(t("err_self_admin"));
       await updateDoc(doc(db, "users", uid), { isAdmin: !who.isAdmin });
@@ -998,7 +1009,8 @@ async function viewAdmin() {
   if (!S.profile.isAdmin) return errorPage(t("admin_only"), "禁");
   loading();
   const snap = await getDocs(collection(db, "users"));
-  const users = snap.docs.map(d => ({ uid: d.id, ...d.data() })).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+  const users = snap.docs.map(d => ({ uid: d.id, ...d.data() })).filter(u => !u.moved).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+  const reqs = await loadResetReqs();
   const tot = users.reduce((s, u) => ({ n: s.n + (u.attempts || 0), t: s.t + (u.total || 0), c: s.c + (u.correct || 0) }), { n: 0, t: 0, c: 0 });
   page(`<h1>${t("admin_panel")}</h1>
   <div class="kpis row">
@@ -1007,15 +1019,22 @@ async function viewAdmin() {
     <div class="kpi"><b>${tot.t}</b><span>${t("answers_l")}</span></div>
     <div class="kpi"><b>${pct(tot.c, tot.t)}<small>%</small></b><span>${t("avg_accuracy")}</span></div>
   </div>
+  ${reqs.length ? `<section class="card rr-card"><h2>🔑 ${t("reset_reqs")} <span class="tag bad">${reqs.length}</span></h2>
+    ${reqs.map(r => { const u = users.find(x => x.username_lc === r.lc); return `<div class="rr-row"><b>${esc(u ? u.username : r.lc)}</b>
+      <span class="muted small">${fmtDt(r.at)}${r.note ? " · " + esc(r.note) : ""}</span>
+      ${u ? `<button class="btn sm primary" data-rr="${esc(r.lc)}" data-u="${u.uid}" data-n="${esc(u.username)}">${t("rr_give")}</button>` : ""}
+      <button class="btn sm ghost" data-rx="${esc(r.lc)}">${t("rr_dismiss")}</button></div>`; }).join("")}</section>` : ""}
   <section class="card"><h2>${t("users")}</h2><div class="tbl-wrap"><table class="tbl">
     <tr><th>${t("username")}</th><th>${t("registered")}</th><th>${t("last_active")}</th><th class="r">${t("tests")}</th><th class="r">${t("accuracy")}</th><th class="r">${t("mastered_kanji")}</th><th class="r">${t("mistakes_h")}</th><th></th></tr>
-    ${users.map(u => `<tr><td><b>${nameHTML(u)}</b> ${u.isAdmin ? `<span class="tag">admin</span>` : ""}${u.disabled ? ` <span class="tag bad">${t("blocked")}</span>` : ""}${u.fbDone ? ` <span class="tag ok" title="${t("fb_done")}">💬</span>` : ""}</td>
+    ${users.map(u => `<tr><td>${dotHTML(u)}<b>${nameHTML(u)}</b> ${u.isAdmin ? `<span class="tag">admin</span>` : ""}${u.disabled ? ` <span class="tag bad">${t("blocked")}</span>` : ""}${u.fbDone ? ` <span class="tag ok" title="${t("fb_done")}">💬</span>` : ""}</td>
       <td class="muted">${fmtDt(u.createdAt)}</td><td>${fmtDt(u.lastSeen)}</td><td class="r">${u.attempts || 0}</td>
       <td class="r">${pct(u.correct, u.total)}%</td><td class="r">${u.mastered || 0}/112</td><td class="r">${u.review || 0}</td>
       <td class="r"><a class="btn sm" href="#/admin/user/${u.uid}">${t("details")}</a></td></tr>`).join("")}
   </table></div></section>
   <section class="card"><div class="sec-head"><h2>${t("hardest_kanji")}</h2><button class="btn sm" id="hardbtn">${t("calculate")}</button></div>
     <div id="hard"><p class="muted">${t("hardest_hint")}</p></div></section>`, "admin");
+  app.querySelectorAll("[data-rr]").forEach(b => b.onclick = async () => { try { await adminResetCode(b.dataset.rr, b.dataset.u, b.dataset.n); b.closest(".rr-row").remove(); } catch (e) { alert(t("error") + ": " + e.message); } });
+  app.querySelectorAll("[data-rx]").forEach(b => b.onclick = async () => { try { await dismissResetReq(b.dataset.rx); b.closest(".rr-row").remove(); } catch (e) { alert(t("error") + ": " + e.message); } });
   $("#hardbtn").onclick = async () => {
     $("#hard").innerHTML = `<p class="muted">${t("calculating")}</p>`;
     const agg = {};
@@ -1079,6 +1098,8 @@ async function viewStudy(params) {
 initPractice({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 initReading({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 initDrills({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
+initSocial({ db, auth, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k), route: () => route(), onAuth: u => onAuth(u), EMAIL_DOMAIN, createRoom: u => createRoom(u) });
+initLive({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, errorPage: (m, k) => errorPage(m, k) });
 
 // ---------------- Router ----------------
 async function route() {
@@ -1090,13 +1111,17 @@ async function route() {
   const parts = path.split("/").filter(Boolean);
   if (!S.profile) {
     if (parts[0] === "register") return viewAuth("register");
+    if (parts[0] === "forgot") return viewForgot();
     return viewAuth("login");
   }
   try {
     switch (parts[0]) {
       case undefined: return await viewHub();
       case "kanji": return await viewHome();
-      case "login": case "register": return go("#/");
+      case "login": case "register": case "forgot": return go("#/");
+      case "profile": return viewMyProfile();
+      case "u": return await viewUser(parts[1]);
+      case "live": return parts[1] ? await viewRoom(parts[1]) : await viewLive();
       case "study": return await viewStudy(params);
       case "vocab": return await viewVocabHome(params);
       case "vquiz": return await viewVocabQuiz(params);
@@ -1126,10 +1151,11 @@ async function route() {
 }
 
 window.addEventListener("hashchange", route);
-$("#logout").onclick = async () => { await signOut(auth); location.hash = "#/login"; };
+$("#logout").onclick = async () => { await goOffline(); stopInvites(); await signOut(auth); location.hash = "#/login"; };
 // Til almashtirish: test o'rtasida bo'lsa, qayta boshlanmasligi uchun faqat sarlavhani yangilaymiz
 $("#langsw").addEventListener("click", e => {
   const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === LANG()) return;
+  if (location.hash.startsWith("#/live/")) { setLang(b.dataset.lang); renderHeader(curActive); return; } // jonli o'yin uzilmasin
   const inQuiz = /^#\/(quiz|vquiz|squiz|rquiz|gquiz|lquiz)/.test(location.hash) && document.getElementById("quiz");
   setLang(b.dataset.lang);
   if (inQuiz && !confirm(t("lang_quiz_confirm"))) { renderHeader(curActive); return; }
@@ -1166,8 +1192,9 @@ async function onAuth(user) {
     try {
       await loadProfile();
       if (!S.profile) { flash(t("account_deleted"), "error"); await signOut(auth); return; }
-      if (S.profile.disabled) { flash(t("account_blocked"), "error"); S.profile = null; await signOut(auth); return; }
+      if (S.profile.disabled) { flash(t(S.profile.moved ? "account_moved" : "account_blocked"), "error"); S.profile = null; await signOut(auth); return; }
       try { await syncStats(db, user.uid, S.profile); } catch (e) { console.warn("stats", e); }
+      startPresence(); startInvites();
     } catch (e) { console.error(e); flash(t("load_failed") + ": " + e.message, "error"); }
   }
   S.ready = true;

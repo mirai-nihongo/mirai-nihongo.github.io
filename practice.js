@@ -2,11 +2,11 @@
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=18";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=18";
-import { attachKana, normJP, toHira } from "./kana.js?v=18";
-import { t } from "./i18n.js?v=18";
-import { kindUpd, kindLocal } from "./stats.js?v=18";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=19";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=19";
+import { attachKana, normJP, toHira } from "./kana.js?v=19";
+import { t } from "./i18n.js?v=19";
+import { kindUpd, kindLocal } from "./stats.js?v=19";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }

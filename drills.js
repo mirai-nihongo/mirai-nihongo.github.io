@@ -1,10 +1,10 @@
 // Grammatika (文法) va Tinglash (聴解) bo'limlari. Test dvigateli — practice.js dagi runQuiz.
 import { doc, getDoc, setDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { runQuiz, lessonPicker, wirePicker, parseLs, seg, loadStats, summarize, grammarHTML, registerKind, registerQt } from "./practice.js?v=18";
-import { GQ, GQMAP, GQ_LESSONS, GQ_TYPES } from "./grammar-data.js?v=18";
-import { LISTEN, LMAP, L_LESSONS } from "./listen-data.js?v=18";
-import { GRAMMAR } from "./sentence-data.js?v=18";
-import { t, LANG } from "./i18n.js?v=18";
+import { runQuiz, lessonPicker, wirePicker, parseLs, seg, loadStats, summarize, grammarHTML, registerKind, registerQt } from "./practice.js?v=19";
+import { GQ, GQMAP, GQ_LESSONS, GQ_TYPES } from "./grammar-data.js?v=19";
+import { LISTEN, LMAP, L_LESSONS } from "./listen-data.js?v=19";
+import { GRAMMAR } from "./sentence-data.js?v=19";
+import { t, LANG } from "./i18n.js?v=19";
 
 let C;
 export function initDrills(ctx) { C = ctx; }
@@ -20,11 +20,11 @@ const AUDIO_V = 1;
 // =====================================================================
 //                              GRAMMATIKA
 // =====================================================================
-const promptHTML = q => q.type === "correct" ? esc(t("gq_correct_p"))
+export const promptHTML = q => q.type === "correct" ? esc(t("gq_correct_p"))
   : esc(q.q).replace(/\{NEG\}/g, `<span class="gform">${esc(t("gf_neg"))}</span>`).replace(/\{PASTNEG\}/g, `<span class="gform">${esc(t("gf_pastneg"))}</span>`)
     .replace(/\{PAST\}/g, `<span class="gform">${esc(t("gf_past"))}</span>`).replace(/\{H:(\w+)\}/g, (m, k) => `<span class="ghint">(${esc(t("gh_" + k))})</span>`)
     .replace(/＿＿/g, `<span class="gblank">＿＿</span>`).replace(/\n/g, "<br>");
-const optText = x => x === "—" ? t("g_none") : x;
+export const optText = x => x === "—" ? t("g_none") : x;
 const plainQ = q => q.type === "correct" ? t("gq_correct_p") : q.q.replace(/\{(NEG|PAST|PASTNEG)\}/g, (m, k) => t("gf_" + k.toLowerCase())).replace(/\{H:(\w+)\}/g, (m, k) => `(${t("gh_" + k)})`).replace(/\n/g, " ");
 const gAnswer = q => q.o ? optText(q.o[0]) : q.w[0];
 

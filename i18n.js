@@ -1,9 +1,9 @@
 // Tarjimalar: o'zbek (uz), ingliz (en), rus (ru). Til tanlovi brauzerda saqlanadi.
-import { KANJI } from "./kanji-data.js?v=18";
-import { VOCAB } from "./vocab-data.js?v=18";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=18";
-import { CONTENT_EN } from "./content-en.js?v=18";
-import { CONTENT_RU } from "./content-ru.js?v=18";
+import { KANJI } from "./kanji-data.js?v=19";
+import { VOCAB } from "./vocab-data.js?v=19";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=19";
+import { CONTENT_EN } from "./content-en.js?v=19";
+import { CONTENT_RU } from "./content-ru.js?v=19";
 
 export const LANGS = ["uz", "en", "ru"];
 let lang = (() => {
@@ -472,6 +472,9 @@ const D = {
     kb_hint: "На компьютере можно печатать и латиницей", kb_upper: "заглавные → катакана",
   },
 };
+
+// Boshqa modullar o'z tarjimalarini qo'shishi uchun
+export function addT(o) { Object.keys(o).forEach(l => Object.assign(D[l] || (D[l] = {}), o[l])); }
 
 export function t(key, ...args) {
   let s = (D[lang] && D[lang][key]) ?? D.uz[key] ?? key;
