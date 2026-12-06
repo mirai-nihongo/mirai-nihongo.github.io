@@ -3,14 +3,15 @@
 import {
   doc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=19";
-import { VOCAB } from "./vocab-data.js?v=19";
-import { SENTENCES } from "./sentence-data.js?v=19";
-import { GQ, GQMAP } from "./grammar-data.js?v=19";
-import { VMAP, SMAP, jpText } from "./practice.js?v=19";
-import { promptHTML, optText } from "./drills.js?v=19";
-import { t, addT } from "./i18n.js?v=19";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=19";
+import { KANJI } from "./kanji-data.js?v=20";
+import { VOCAB } from "./vocab-data.js?v=20";
+import { SENTENCES } from "./sentence-data.js?v=20";
+import { GQ, GQMAP } from "./grammar-data.js?v=20";
+import { VMAP, SMAP, jpText } from "./practice.js?v=20";
+import { promptHTML, optText } from "./drills.js?v=20";
+import { t, addT } from "./i18n.js?v=20";
+import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=20";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=20";
 
 let C;
 export function initLive(ctx) { C = ctx; }
@@ -39,11 +40,13 @@ function pools(ls) {
     vocab: VOCAB.filter(v => ls.includes(v.l)),
     sent: SENTENCES.filter(s => ls.includes(s.l)),
     gram: GQ.filter(q => ls.includes(q.l) && q.o && q.o.length >= 2),
+    ls,
   };
 }
-function opts4(item, pool, all, key) {
+// avval o'xshash (chalg'ituvchi) variantlar, keyin tanlangan mavzulardan, keyin hammasidan
+function opts4(item, sim, pool, all, key) {
   const seen = new Set([key(item)]), out = [item];
-  for (const src of [shuffle(pool), shuffle(all)]) for (const x of src) {
+  for (const src of [sim, shuffle(pool), shuffle(all)]) for (const x of src) {
     if (out.length >= 4) break;
     const k = key(x); if (seen.has(k)) continue; seen.add(k); out.push(x);
   }
@@ -52,16 +55,25 @@ function opts4(item, pool, all, key) {
 function makeQ(kind, it, P) {
   if (kind === "kanji") {
     const tp = pick(["k2h", "h2k", "k2m"]);
-    const os = opts4(it, P.kanji, KANJI, tp === "k2m" ? (x => x.m) : readings);
+    const os = opts4(it, similarKanji(it, tp), P.kanji, KANJI, tp === "k2m" ? (x => x.m) : readings);
     return { k: kind, t: tp, id: it.id, o: os.map(x => x.id), a: os.indexOf(it) };
   }
   if (kind === "vocab") {
-    const os = opts4(it, P.vocab, VOCAB, x => x.uz);
-    return { k: kind, t: pick(["j2u", "u2j"]), id: it.id, o: os.map(x => x.id), a: os.indexOf(it) };
+    const tp = pick(["j2u", "u2j"]);
+    const os = opts4(it, similarVocab(it, tp === "j2u" ? "w2m" : "m2w"), P.vocab, VOCAB, x => x.uz);
+    return { k: kind, t: tp, id: it.id, o: os.map(x => x.id), a: os.indexOf(it) };
   }
   if (kind === "sent") {
-    const os = opts4(it, P.sent, SENTENCES, x => x.uz);
-    return { k: kind, t: pick(["j2u", "u2j"]), id: it.id, o: os.map(x => x.id), a: os.indexOf(it) };
+    const tp = pick(["j2u", "u2j"]);
+    if (tp === "u2j") {   // bitta detali o'zgargan gaplar
+      const key = ch => ch.join(""), seen = new Set([key(it.chunks), ...it.alt.map(key)]), vs = [];
+      for (const ch of sentenceVariants(it, { maxL: Math.max(...P.ls) })) { if (vs.length >= 3) break; if (!seen.has(key(ch))) { seen.add(key(ch)); vs.push({ c: ch }); } }
+      for (const x of [...similarSentences(it), ...shuffle(P.sent)]) { if (vs.length >= 3) break; if (!seen.has(key(x.chunks))) { seen.add(key(x.chunks)); vs.push({ c: x.chunks }); } }
+      const o = shuffle([{ c: it.chunks }, ...vs]);
+      return { k: kind, t: tp, id: it.id, o, a: o.findIndex(x => key(x.c) === key(it.chunks)) };
+    }
+    const os = opts4(it, similarSentences(it), P.sent, SENTENCES, x => x.uz);
+    return { k: kind, t: tp, id: it.id, o: os.map(x => x.id), a: os.indexOf(it) };
   }
   const idx = [0, ...shuffle(it.o.map((_, i) => i).slice(1)).slice(0, 3)];
   const o = shuffle(idx);
@@ -92,7 +104,7 @@ function qView(q) {
     return { lbl: t("lq_vu2j"), p: `<div class="lq-mid">${esc(v.uz)}</div>`, o: O.map(wordJP) };
   }
   if (q.k === "sent") {
-    const s = SMAP[q.id], O = q.o.map(id => SMAP[id]);
+    const s = SMAP[q.id], O = q.o.map(x => typeof x === "object" ? { chunks: x.c } : SMAP[x]);
     if (q.t === "j2u") return { lbl: t("lq_sj2u"), p: `<div class="lq-sent jp">${esc(jpText(s.chunks))}</div>`, o: O.map(x => esc(x.uz)) };
     return { lbl: t("lq_su2j"), p: `<div class="lq-sent">${esc(s.uz)}</div>`, o: O.map(x => `<span class="jp">${esc(jpText(x.chunks))}</span>`) };
   }

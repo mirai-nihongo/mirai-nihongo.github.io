@@ -1,9 +1,9 @@
 // Tarjimalar: o'zbek (uz), ingliz (en), rus (ru). Til tanlovi brauzerda saqlanadi.
-import { KANJI } from "./kanji-data.js?v=19";
-import { VOCAB } from "./vocab-data.js?v=19";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=19";
-import { CONTENT_EN } from "./content-en.js?v=19";
-import { CONTENT_RU } from "./content-ru.js?v=19";
+import { KANJI } from "./kanji-data.js?v=20";
+import { VOCAB } from "./vocab-data.js?v=20";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=20";
+import { CONTENT_EN } from "./content-en.js?v=20";
+import { CONTENT_RU } from "./content-ru.js?v=20";
 
 export const LANGS = ["uz", "en", "ru"];
 let lang = (() => {
@@ -46,7 +46,7 @@ const D = {
     listen: "Eshitish", no_mistakes_kanji: "Xatolar ro'yxatingiz bo'sh — barakalla! Oddiy test ishlang.",
     auto_next: "To'g'ri bo'lsa avtomatik o'tish", finish: "Yakunlash", next: "Keyingi", prev: "Oldingi",
     kbd_hint: "Klaviatura: <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> — variant tanlash, <kbd>Enter</kbd> — keyingi savol",
-    saving: "Natija saqlanmoqda…", you_chose: "Siz tanlagan", correct: "To'g'ri! 🎉", wrong_here: "Xato — mana to'g'ri javob:",
+    saving: "Natija saqlanmoqda…", you_chose: "Siz tanlagan", fake_reading: "bu kanjining bunday o'qilishi yo'q (chalg'ituvchi variant)", correct: "To'g'ri! 🎉", wrong_here: "Xato — mana to'g'ri javob:",
     wrong_answer_is: "Xato — to'g'ri javob:", see_result: "Natijani ko'rish", save_failed: "Natijani saqlab bo'lmadi", retry: "Qayta urinish",
     confirm_finish: "Testni hozir yakunlaysizmi? Javob berilgan savollar saqlanadi.", no_questions: "Savol topilmadi.",
     mistakes_l: "xatolar", lessons_n: "{0}-mavzu", lesson_n: "{0}-mavzu", units_all: "1–10 (hammasi)",
@@ -199,7 +199,7 @@ const D = {
     listen: "Listen", no_mistakes_kanji: "Your mistake list is empty — well done! Take a regular test.",
     auto_next: "Go to next automatically when correct", finish: "Finish", next: "Next", prev: "Previous",
     kbd_hint: "Keyboard: <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> — choose an option, <kbd>Enter</kbd> — next question",
-    saving: "Saving result…", you_chose: "You chose", correct: "Correct! 🎉", wrong_here: "Wrong — here is the correct answer:",
+    saving: "Saving result…", you_chose: "You chose", fake_reading: "this kanji has no such reading (a trap option)", correct: "Correct! 🎉", wrong_here: "Wrong — here is the correct answer:",
     wrong_answer_is: "Wrong — the correct answer:", see_result: "See result", save_failed: "Could not save the result", retry: "Try again",
     confirm_finish: "Finish the test now? Answered questions will be saved.", no_questions: "No questions found.",
     mistakes_l: "mistakes", lessons_n: "Lesson {0}", lesson_n: "Lesson {0}", units_all: "1–10 (all)",
@@ -351,7 +351,7 @@ const D = {
     listen: "Слушать", no_mistakes_kanji: "Список ошибок пуст — молодец! Пройдите обычный тест.",
     auto_next: "Автопереход при верном ответе", finish: "Завершить", next: "Далее", prev: "Назад",
     kbd_hint: "Клавиатура: <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd> — выбор варианта, <kbd>Enter</kbd> — следующий вопрос",
-    saving: "Сохраняем результат…", you_chose: "Вы выбрали", correct: "Верно! 🎉", wrong_here: "Неверно — вот правильный ответ:",
+    saving: "Сохраняем результат…", you_chose: "Вы выбрали", fake_reading: "у этого кандзи нет такого чтения (вариант-ловушка)", correct: "Верно! 🎉", wrong_here: "Неверно — вот правильный ответ:",
     wrong_answer_is: "Неверно — правильный ответ:", see_result: "Посмотреть результат", save_failed: "Не удалось сохранить результат", retry: "Повторить",
     confirm_finish: "Завершить тест сейчас? Отвеченные вопросы сохранятся.", no_questions: "Вопросы не найдены.",
     mistakes_l: "ошибки", lessons_n: "Урок {0}", lesson_n: "Урок {0}", units_all: "1–10 (все)",

@@ -8,20 +8,21 @@ import {
 import {
   getFirestore, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=19";
-import { KANJI } from "./kanji-data.js?v=19";
-import { t, LANG, LANGS, setLang } from "./i18n.js?v=19";
-import { READINGS } from "./reading-data.js?v=19";
-import { GQ } from "./grammar-data.js?v=19";
-import { LISTEN } from "./listen-data.js?v=19";
-import { VOCAB } from "./vocab-data.js?v=19";
-import { SENTENCES } from "./sentence-data.js?v=19";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=19";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=19";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=19";
-import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline } from "./social.js?v=19";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=19";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=19";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=20";
+import { KANJI } from "./kanji-data.js?v=20";
+import { t, LANG, LANGS, setLang } from "./i18n.js?v=20";
+import { READINGS } from "./reading-data.js?v=20";
+import { GQ } from "./grammar-data.js?v=20";
+import { LISTEN } from "./listen-data.js?v=20";
+import { VOCAB } from "./vocab-data.js?v=20";
+import { SENTENCES } from "./sentence-data.js?v=20";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=20";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=20";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=20";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=20";
+import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline } from "./social.js?v=20";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=20";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=20";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -719,10 +720,16 @@ async function viewQuiz(params) {
       if (tp === "h2k" && readings(c) === readings(k)) return;
       seen.add(a); chosen.push(c);
     };
-    shuffle(KANJI.filter(c => c.u === k.u)).slice(0, Math.ceil(want / 2)).forEach(tryAdd);
+    // 1) soxta o'qilishlar (faqat kanji → o'qilish), 2) o'xshash kanjilar (avval o'tilgan mavzulardan), 3) qolganlari
+    const fakes = tp === "k2h" ? fakeKanjiReadings(k, want >= 7 ? 2 : 1).filter(f => !seen.has(f)) : [];
+    fakes.forEach(f => seen.add(f));
+    const sim = similarKanji(k, tp), maxU = Math.max(k.u, ...units);
+    sim.filter(c => c.u <= maxU).forEach(tryAdd);
+    sim.forEach(tryAdd);
     shuffle(unitPool).forEach(tryAdd);
     shuffle(KANJI).forEach(tryAdd);
-    return shuffle([k, ...chosen]).map(c => ({ id: c.id, text: answerOf(c, tp) }));
+    const real = chosen.slice(0, Math.max(0, want - fakes.length));
+    return shuffle([{ id: k.id, text: answerOf(k, tp) }, ...real.map(c => ({ id: c.id, text: answerOf(c, tp) })), ...fakes.map((f, i) => ({ id: "f" + i, text: f, fake: true }))]);
   }
   const questions = shuffle(pool).slice(0, Math.min(nQ, pool.length)).map(k => {
     const tp = mode === "mix" ? TYPES[Math.floor(Math.random() * 4)] : mode;
@@ -762,7 +769,8 @@ async function viewQuiz(params) {
     [...el.opts.children].forEach((b, j) => { b.disabled = true;
       b.classList.add(q.options[j].id === q.k.id ? "right" : j === i ? "wrong" : "dim"); });
     const w = KMAP[opt.id];
-    const extra = ok ? "" : `<div class="kc-wrong">${t("you_chose")}: <b>${esc(w.k)}</b> — ${esc(readings(w))} — ${esc(w.m)}</div>`;
+    const extra = ok ? "" : opt.fake ? `<div class="kc-wrong">${t("you_chose")}: <b>${esc(opt.text)}</b> — ${t("fake_reading")}</div>`
+      : `<div class="kc-wrong">${t("you_chose")}: <b>${esc(w.k)}</b> — ${esc(readings(w))} — ${esc(w.m)}</div>`;
     el.explain.className = "explain kcard " + (ok ? "is-ok" : "is-bad");
     el.explain.innerHTML = `<div class="verdict">${ok ? t("correct") : t("wrong_here")}</div>` + cardHTML(q.k, extra);
     el.explain.hidden = false; el.next.disabled = false;

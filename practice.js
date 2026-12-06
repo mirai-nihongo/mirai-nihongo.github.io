@@ -2,11 +2,12 @@
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=19";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=19";
-import { attachKana, normJP, toHira } from "./kana.js?v=19";
-import { t } from "./i18n.js?v=19";
-import { kindUpd, kindLocal } from "./stats.js?v=19";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=20";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=20";
+import { attachKana, normJP, toHira } from "./kana.js?v=20";
+import { t } from "./i18n.js?v=20";
+import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=20";
+import { kindUpd, kindLocal } from "./stats.js?v=20";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }
@@ -339,11 +340,15 @@ export async function viewVocabQuiz(params) {
     if (tp === "k2r" && !v.kanji) tp = mode === "k2r" ? "w2m" : "m2w";
     return tp;
   };
-  const distractors = (v, keyFn, want) => {
+  const maxL = Math.max(...lessons);
+  // o'xshash so'zlar: ma'nosi yaqin va talaffuzi o'xshash (avval o'tilgan mavzulardan), keyin qolganlari
+  const distractors = (v, keyFn, want, mode) => {
     const syn = synOf(v.kana), used = new Set([keyFn(v)]), out = [];
     const ok = c => c.id !== v.id && c.kana !== v.kana && !syn.has(c.kana) && c.uz !== v.uz && !v.alt.includes(c.kana) && !used.has(keyFn(c)) && keyFn(c);
     const tryAdd = c => { if (out.length < want && ok(c)) { used.add(keyFn(c)); out.push(c); } };
-    shuffle(VOCAB.filter(c => c.l === v.l)).slice(0, Math.ceil(want / 2)).forEach(tryAdd);
+    const sim = similarVocab(v, mode);
+    sim.filter(c => c.l <= Math.max(maxL, v.l)).forEach(tryAdd);
+    sim.forEach(tryAdd);
     shuffle(lessonPool).forEach(tryAdd);
     shuffle(VOCAB).forEach(tryAdd);
     return out;
@@ -355,19 +360,21 @@ export async function viewVocabQuiz(params) {
     const qt = pickType(v);
     const base = { k: v.id, qt, explain: explain(v) };
     if (qt === "w2m") {
-      const opts = shuffle([v, ...distractors(v, c => c.uz, nOpt - 1)]);
+      const opts = shuffle([v, ...distractors(v, c => c.uz, nOpt - 1, "w2m")]);
       return { ...base, label: t("vq_w2m"), kind: "choice", answer: v.id, optClass: "mean-opts",
         prompt: `<div class="p-word">${wordHTML(v)}</div>`, options: opts.map(c => ({ key: c.id, text: c.uz })) };
     }
     if (qt === "m2w") {
-      const opts = shuffle([v, ...distractors(v, c => c.kana, nOpt - 1)]);
+      const opts = shuffle([v, ...distractors(v, c => c.kana, nOpt - 1, "m2w")]);
       return { ...base, label: t("vq_m2w"), kind: "choice", answer: v.id, optClass: "word-opts",
         prompt: `<div class="p-pic">${v.p || "❔"}</div><div class="p-mean">${esc(v.uz)}</div>`, options: opts.map(c => ({ key: c.id, text: c.kana, html: wordHTML(c) })) };
     }
     if (qt === "k2r") {
-      const opts = shuffle([v, ...distractors(v, c => c.kana, nOpt - 1)]);
+      const fakes = fakeVocabReadings(v, nOpt >= 8 ? 2 : 1);
+      const opts = [v, ...distractors(v, c => c.kana, nOpt - 1 - fakes.length, "k2r")];
       return { ...base, label: t("vq_k2r"), kind: "choice", answer: v.id, optClass: "read-opts",
-        prompt: `<div class="p-kanji p-kanji-w">${esc(v.kanji)}</div>`, options: opts.map(c => ({ key: c.id, text: c.kana })) };
+        prompt: `<div class="p-kanji p-kanji-w">${esc(v.kanji)}</div>`,
+        options: shuffle([...opts.map(c => ({ key: c.id, text: c.kana })), ...fakes.map((f, i) => ({ key: "fake" + i, text: f }))]) };
     }
     return { ...base, label: isKata(v.kana) ? t("vq_type_kata") : t("vq_type"), kind: "type", kata: isKata(v.kana),
       accepted: [v.kana, ...v.alt], prompt: `<div class="p-pic">${v.p || "❔"}</div><div class="p-mean">${esc(v.uz)}</div>` };
@@ -479,7 +486,9 @@ export async function viewSentQuiz(params) {
     if (tp === "u2j") {
       const want = nOpt - 1, used = new Set([key, ...s.alt.map(sentKey)]), opts = [];
       const add = ch => { const k = sentKey(ch); if (opts.length < want && !used.has(k)) { used.add(k); opts.push(ch); } };
-      corrupt(s).slice(0, Math.min(2, Math.floor(want / 2))).forEach(add);
+      // bitta detali o'zgargan variantlar (zamon, so'z, ko'makchi), keyin o'xshash gaplar
+      sentenceVariants(s, { maxL, particleSwaps: corrupt, isSyn: (a, b) => synOf(a).has(b) || (QSYN[a] || []).includes(b) }).forEach(add);
+      similarSentences(s).filter(x => x.l <= maxL).forEach(x => add(x.chunks));
       shuffle(lessonPool.filter(x => x.l === s.l && x.id !== s.id)).forEach(x => add(x.chunks));
       shuffle(lessonPool.filter(x => x.id !== s.id)).forEach(x => add(x.chunks));
       const all = shuffle([s.chunks, ...opts]);
@@ -489,6 +498,7 @@ export async function viewSentQuiz(params) {
     if (tp === "j2u") {
       const want = nOpt - 1, used = new Set([s.uz]), opts = [];
       const add = x => { if (opts.length < want && !used.has(x.uz)) { used.add(x.uz); opts.push(x); } };
+      similarSentences(s).filter(x => x.l <= maxL).forEach(add);
       shuffle(lessonPool.filter(x => x.l === s.l && x.id !== s.id)).forEach(add);
       shuffle(lessonPool).forEach(add); shuffle(SENTENCES).forEach(add);
       return { ...base, label: t("sq_j2u"), kind: "choice", optClass: "sent-opts uz-opts", answer: s.id,
