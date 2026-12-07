@@ -1,17 +1,18 @@
 // 対戦 Jonli o'yin (Kahoot uslubida): bir xona — hammaga bir xil savollar va variantlar,
 // to'g'ri javob uchun 1000 ballgacha (vaqt o'tishi bilan kamayadi, oxirida 500).
 import {
-  doc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
+  doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
+  orderBy, limitToLast,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=21";
-import { VOCAB } from "./vocab-data.js?v=21";
-import { SENTENCES } from "./sentence-data.js?v=21";
-import { GQ, GQMAP } from "./grammar-data.js?v=21";
-import { VMAP, SMAP, jpText } from "./practice.js?v=21";
-import { promptHTML, optText } from "./drills.js?v=21";
-import { t, addT } from "./i18n.js?v=21";
-import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=21";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=21";
+import { KANJI } from "./kanji-data.js?v=23";
+import { VOCAB } from "./vocab-data.js?v=23";
+import { SENTENCES } from "./sentence-data.js?v=23";
+import { GQ, GQMAP } from "./grammar-data.js?v=23";
+import { VMAP, SMAP, jpText } from "./practice.js?v=23";
+import { promptHTML, optText } from "./drills.js?v=23";
+import { t, addT } from "./i18n.js?v=23";
+import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=23";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=23";
 
 let C;
 export function initLive(ctx) { C = ctx; }
@@ -22,7 +23,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const readings = k => k.kun.length ? k.on.join("・") + " ／ " + k.kun.join("・") : k.on.join("・");
 const KMAP = {}; KANJI.forEach(k => KMAP[k.id] = k);
-const LS_ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+const LS_ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const KINDS = [["mix", "🎲"], ["kanji", "漢字"], ["vocab", "語彙"], ["sent", "文"], ["gram", "文法"]];
 const NS = [5, 10, 15, 20, 30], SECS = [5, 10, 15, 20, 30, 60];
 const SHAPES = ["▲", "◆", "●", "■"];
@@ -111,7 +112,7 @@ function qView(q) {
   const g = GQMAP[q.id];
   return { lbl: t("gq_" + g.type), p: `<div class="lq-sent jp gq-prompt">${promptHTML(g)}</div>`, o: q.o.map(i => `<span class="jp">${esc(optText(g.o[i]))}</span>`) };
 }
-const cfgLine = c => `${esc(t("live_k_" + c.kind))} · ${t("lessons_n", (c.ls || LS_ALL).length === 10 ? "1–10" : (c.ls || []).join(", "))} · ${t("live_n_q", c.n)} · ${t("live_sec_q", c.sec)}`;
+const cfgLine = c => `${esc(t("live_k_" + c.kind))} · ${t("lessons_n", (c.ls || LS_ALL).length === LS_ALL.length ? `1–${LS_ALL.length}` : (c.ls || []).join(", "))} · ${t("live_n_q", c.n)} · ${t("live_sec_q", c.sec)}`;
 
 // ---------------- Kirish sahifasi ----------------
 export async function viewLive() {
@@ -120,20 +121,54 @@ export async function viewLive() {
     <div><h1>対戦 · ${t("nav_live")}</h1><p class="muted">${t("live_sub")}</p></div>
     <button class="btn primary big" id="mkroom">🎮 ${t("live_new")}</button>
   </section>
+  <form class="card code-join" id="codef">
+    <div><h2>🔑 ${t("live_join_code")}</h2><p class="muted small">${t("live_join_code_d")}</p></div>
+    <div class="code-row"><input name="code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off" class="code-inp">
+      <button class="btn primary">${t("live_join")}</button></div>
+    <div id="codemsg"></div>
+  </form>
   <div class="live-how">
     <div class="card"><b>1</b><h3>${t("live_h1")}</h3><p class="muted">${t("live_h1d")}</p></div>
     <div class="card"><b>2</b><h3>${t("live_h2")}</h3><p class="muted">${t("live_h2d")}</p></div>
     <div class="card"><b>3</b><h3>${t("live_h3")}</h3><p class="muted">${t("live_h3d")}</p></div>
   </div>`, "live");
+  const cf = $("#codef");
+  cf.code.oninput = () => { cf.code.value = cf.code.value.replace(/\D/g, "").slice(0, 6); };
+  cf.onsubmit = async e => {
+    e.preventDefault();
+    const msg = m => { $("#codemsg").innerHTML = `<div class="flash error">${esc(m)}</div>`; };
+    const code = cf.code.value.trim();
+    if (!/^\d{6}$/.test(code)) return msg(t("live_code_bad"));
+    try { await joinByCode(code); } catch (er) { msg(er.message === "NOROOM" ? t("live_code_none") : er.message === "STARTED" ? t("live_started") : t("error") + ": " + er.message); }
+  };
   $("#mkroom").onclick = async e => { e.target.disabled = true; try { await createRoom(); } catch (er) { e.target.disabled = false; alert(t("error") + ": " + er.message); } };
 }
 
+const meP = () => ({ n: C.S.profile.username, pv: C.S.profile.photoV || 0 });
+export async function joinByCode(code) {
+  const c = await getDoc(doc(C.db, "codes", code));
+  if (!c.exists()) throw new Error("NOROOM");
+  const rid = c.data().room, r = await getDoc(doc(C.db, "rooms", rid));
+  if (!r.exists() || r.data().code !== code || r.data().st === "closed") throw new Error("NOROOM");
+  const uid = C.S.user.uid;
+  if (!(uid in (r.data().players || {}))) {
+    if (r.data().st !== "lobby") throw new Error("STARTED");
+    await updateDoc(doc(C.db, "rooms", rid), { [`players.${uid}`]: { ...meP(), c: code } });
+  }
+  C.go("#/live/" + rid);
+}
 export async function createRoom(inviteUser) {
   const uid = C.S.user.uid, me = C.S.profile, cfg = prefCfg();
   const ref = await addDoc(collection(C.db, "rooms"), {
-    host: uid, hostName: me.username, st: "lobby", cfg, players: { [uid]: { n: me.username } },
-    inv: [], qs: [], qi: -1, round: 0, at: Date.now(),
+    host: uid, hostName: me.username, st: "lobby", cfg, players: { [uid]: meP() },
+    inv: [], qs: [], qi: -1, round: 0, at: Date.now(), code: "",
   });
+  // 6 raqamli kirish kodi (band bo'lsa — boshqasi)
+  for (let i = 0; i < 6; i++) {
+    const code = String(Math.floor(100000 + Math.random() * 900000));
+    try { await setDoc(doc(C.db, "codes", code), { room: ref.id, host: uid, at: Date.now() }); await updateDoc(ref, { code }); break; }
+    catch (e) { console.warn("code busy", code); }
+  }
   if (inviteUser) await sendInvite(ref.id, cfg, inviteUser);
   C.go("#/live/" + ref.id);
 }
@@ -158,11 +193,54 @@ export async function viewRoom(rid) {
   const isHost = () => R && R.host === uid;
   const inRoom = () => R && R.players && uid in R.players;
   const pids = () => Object.keys((R && R.players) || {});
-  const ranking = () => pids().map(p => ({ uid: p, n: (R.players[p] || {}).n || (ANS[p] || {}).n || "?", s: (ANS[p] || {}).s || 0, a: (ANS[p] || {}).a || {} }))
+  const ranking = () => pids().map(p => ({ uid: p, pv: (R.players[p] || {}).pv || 0, n: (R.players[p] || {}).n || (ANS[p] || {}).n || "?", s: (ANS[p] || {}).s || 0, a: (ANS[p] || {}).a || {} }))
     .sort((a, b) => b.s - a.s || a.n.localeCompare(b.n));
+
+  // ---- Xona chati (Telegram guruhidek): har holatda yonda turadi ----
+  let chatEl = null, chatUnsub = null, chatN = 0, chatSeen = 0, chatOpen = innerWidth > 980;
+  function startChat() {
+    if (chatEl) return;
+    chatEl = document.createElement("div");
+    chatEl.className = "room-chat" + (chatOpen ? " open" : "");
+    chatEl.innerHTML = `<button class="rc-fab" title="${esc(t("chat"))}">💬<i class="rc-badge" hidden></i></button>
+      <div class="rc-panel"><div class="rc-head"><b>💬 ${t("chat")}</b><button class="rc-x" title="${esc(t("close"))}">✕</button></div>
+      <div class="rc-list"><p class="muted small center">${t("chat_empty")}</p></div>
+      <form class="rc-form"><input maxlength="300" placeholder="${esc(t("chat_ph"))}" autocomplete="off"><button class="btn primary sm">➤</button></form></div>`;
+    document.body.append(chatEl);
+    const list = $(".rc-list", chatEl), badge = $(".rc-badge", chatEl), inp = $("input", chatEl);
+    // keng ekranda chat yonda "qotib" turadi, sahifa mazmuni chapga suriladi (ustiga chiqmaydi)
+    const dock = () => { const d = chatOpen && innerWidth >= 1100; chatEl.classList.toggle("docked", d); document.body.classList.toggle("chat-docked", d); };
+    const setOpen = o => { chatOpen = o; chatEl.classList.toggle("open", o); dock(); if (o) { chatSeen = chatN; badge.hidden = true; list.scrollTop = list.scrollHeight; } };
+    addEventListener("resize", dock); chatEl._undock = () => { removeEventListener("resize", dock); document.body.classList.remove("chat-docked"); };
+    dock();
+    $(".rc-fab", chatEl).onclick = () => setOpen(!chatOpen);
+    $(".rc-x", chatEl).onclick = () => setOpen(false);
+    $(".rc-form", chatEl).onsubmit = async e => {
+      e.preventDefault();
+      const txt = inp.value.trim().slice(0, 300); if (!txt) return;
+      inp.value = "";
+      try { await addDoc(collection(db, "rooms", rid, "chat"), { u: uid, n: me.username, t: txt, at: Date.now() }); }
+      catch (er) { inp.value = txt; alert(t("error") + ": " + er.message); }
+    };
+    inp.addEventListener("keydown", e => e.stopPropagation());   // 1-4 tugmalari javob tanlamasin
+    chatUnsub = onSnapshot(query(collection(db, "rooms", rid, "chat"), orderBy("at"), limitToLast(150)), s => {
+      const msgs = s.docs.map(d => d.data());
+      chatN = msgs.length;
+      const atBottom = list.scrollHeight - list.scrollTop - list.clientHeight < 60;
+      list.innerHTML = msgs.length ? msgs.map((m, i) => {
+        const mine = m.u === uid, cont = i && msgs[i - 1].u === m.u && m.at - msgs[i - 1].at < 120000;
+        const p = (R && R.players && R.players[m.u]) || {};
+        return `<div class="rc-m ${mine ? "me" : ""} ${cont ? "cont" : ""}">${!mine && !cont ? avaHTML({ uid: m.u, username: m.n, photoV: p.pv }, "sm") : `<span class="ava-sp"></span>`}
+          <div class="rc-b">${!mine && !cont ? `<b>${esc(m.n)}</b>` : ""}<span>${esc(m.t)}</span><small>${new Date(m.at).toTimeString().slice(0, 5)}</small></div></div>`;
+      }).join("") : `<p class="muted small center">${t("chat_empty")}</p>`;
+      if (chatOpen) { chatSeen = chatN; if (atBottom || msgs.length && msgs[msgs.length - 1].u === uid) list.scrollTop = list.scrollHeight; }
+      else if (chatN > chatSeen) { badge.hidden = false; badge.textContent = chatN - chatSeen; }
+    }, e => console.warn("chat", e));
+  }
 
   C.setCleanup(() => {
     dead = true;
+    if (chatUnsub) chatUnsub(); if (chatEl) { chatEl._undock && chatEl._undock(); chatEl.remove(); }
     subs.forEach(f => f()); if (unsubAns) unsubAns();
     Object.keys(T).forEach(clear);
     document.removeEventListener("keydown", onKey);
@@ -203,6 +281,7 @@ export async function viewRoom(rid) {
     ["tick", "hostQ", "hostRev", "onl", "save"].forEach(clear);
     if (R.st === "closed") return C.page(`<div class="card narrow center"><div class="big-kanji">閉</div><p>${t("live_closed")}</p><a class="btn" href="#/live">${t("live_new")}</a> <a class="btn ghost" href="#/">${t("to_home")}</a></div>`, "live");
     if (!inRoom()) return renderOutsider();
+    startChat();
     if (R.st === "lobby") return renderLobby();
     if (R.st === "q") return renderQ();
     if (R.st === "rev") return renderRev();
@@ -220,7 +299,7 @@ export async function viewRoom(rid) {
     if (jb) jb.onclick = async () => {
       jb.disabled = true;
       try {
-        await updateDoc(rref, { [`players.${uid}`]: { n: me.username } });
+        await updateDoc(rref, { [`players.${uid}`]: meP() });
         setDoc(doc(db, "invites", `${rid}_${uid}`), { st: "a" }, { merge: true }).catch(() => {});
       } catch (e) { jb.disabled = false; alert(t("error") + ": " + e.message); }
     };
@@ -233,6 +312,8 @@ export async function viewRoom(rid) {
       <div class="live-acts">${host ? `<button class="btn primary big" id="startb">▶ ${t("live_start")}</button>` : ""}
         <button class="btn ghost" id="leaveb">${t(host ? "live_close" : "live_leave")}</button></div>
     </section>
+    ${R.code ? `<div class="room-code"><span>${t("live_code")}</span><b id="rcode">${R.code.slice(0, 3)} ${R.code.slice(3)}</b>
+      <button class="btn sm ghost" id="rcopy">📋 ${t("rc_copy_code")}</button><small class="muted">${t("live_code_d")}</small></div>` : ""}
     <div class="live-grid">
       <section class="card" id="lb-cfg"></section>
       <section class="card"><h2>👥 ${t("live_players")} <small class="muted" id="lb-pn"></small></h2><div id="lb-players"></div>
@@ -240,6 +321,8 @@ export async function viewRoom(rid) {
       ${host ? `<section class="card"><h2>🟢 ${t("live_online")}</h2><p class="muted small">${t("live_online_d")}</p><div id="lb-online"><p class="muted">${t("loading")}</p></div></section>` : ""}
     </div>`, "live");
     $("#leaveb").onclick = () => C.go(host ? "#/live" : "#/");
+    const rc = $("#rcopy");
+    if (rc) rc.onclick = async () => { try { await navigator.clipboard.writeText(R.code); rc.textContent = "✓ " + t("rc_copied"); } catch (e) {} };
     if (host) {
       $("#startb").onclick = startGame;
       loadOnline(); T.onl = setInterval(loadOnline, 15000);
@@ -266,13 +349,13 @@ export async function viewRoom(rid) {
         $("#c-sec").onclick = e => { const b = e.target.closest("[data-v]"); if (b) upd({ sec: +b.dataset.v }); };
         $("#c-ls").onclick = e => {
           const b = e.target.closest("[data-v]"); if (!b) return;
-          if (b.dataset.v === "all") return upd({ ls: R.cfg.ls.length === 10 ? [1] : LS_ALL.slice() });
+          if (b.dataset.v === "all") return upd({ ls: R.cfg.ls.length === LS_ALL.length ? [1] : LS_ALL.slice() });
           const v = +b.dataset.v, s = new Set(R.cfg.ls); s.has(v) ? s.delete(v) : s.add(v);
           upd({ ls: [...s].sort((a, b2) => a - b2) });
         };
       }
       cfgEl.querySelectorAll("#c-kind [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === c.kind));
-      cfgEl.querySelectorAll("#c-ls [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === "all" ? c.ls.length === 10 : c.ls.includes(+b.dataset.v)));
+      cfgEl.querySelectorAll("#c-ls [data-v]").forEach(b => b.classList.toggle("on", b.dataset.v === "all" ? c.ls.length === LS_ALL.length : c.ls.includes(+b.dataset.v)));
       cfgEl.querySelectorAll("#c-n [data-v]").forEach(b => b.classList.toggle("on", +b.dataset.v === c.n));
       cfgEl.querySelectorAll("#c-sec [data-v]").forEach(b => b.classList.toggle("on", +b.dataset.v === c.sec));
     } else {
@@ -282,8 +365,9 @@ export async function viewRoom(rid) {
     const ps = pids();
     $("#lb-pn").textContent = `(${ps.length})`;
     const pend = host ? Object.values(INV).filter(i => !ps.includes(i.to) && i.st !== "a") : [];
-    $("#lb-players").innerHTML = ps.map(p => `<div class="pl-row">${avaHTML({ username: R.players[p].n })}<b>${esc(R.players[p].n)}</b>${p === R.host ? ` <span title="host">👑</span>` : ""}${p === uid ? ` <small class="muted">(${t("you")})</small>` : ""}</div>`).join("")
+    $("#lb-players").innerHTML = ps.map(p => `<div class="pl-row">${avaHTML({ uid: p, username: R.players[p].n, photoV: R.players[p].pv })}<b class="pl-n">${esc(R.players[p].n)}</b>${p === R.host ? ` <span title="host">👑</span>` : ""}${p === uid ? ` <small class="muted">(${t("you")})</small>` : ""}${host && p !== uid ? `<button class="btn sm ghost kick-b" data-k="${p}" title="${esc(t("live_kick"))}">✕</button>` : ""}</div>`).join("")
       + pend.map(i => `<div class="pl-row dim">${avaHTML({ username: i.toName })}<b>${esc(i.toName)}</b> <small class="muted">${i.st === "d" ? "✗ " + t("live_declined") : i.st === "x" ? "— " + t("live_expired") : "⏳ " + t("live_pending")}</small></div>`).join("");
+    $("#lb-players").querySelectorAll(".kick-b").forEach(b => b.onclick = () => updateDoc(rref, { [`players.${b.dataset.k}`]: deleteField() }).catch(e => alert(e.message)));
     if (host) {
       const sb = $("#startb"); if (sb) sb.disabled = ps.length < 2;
       const h = $("#lb-hint"); if (h) h.textContent = ps.length < 2 ? t("live_need2") : t("live_ready", ps.length);
@@ -428,7 +512,7 @@ export async function viewRoom(rid) {
     C.page(`
     <section class="podium-wrap">
       <h1 class="center">🏁 ${t("live_over")}</h1>
-      <div class="podium">${pod.map((x, j) => x ? `<div class="pod p${[2, 1, 3][j]}">${avaHTML({ username: x.n }, "lg")}<b>${esc(x.n)}</b><span>${x.s.toLocaleString()}</span><div class="pod-bar">${[2, 1, 3][j]}</div></div>` : `<div class="pod empty"></div>`).join("")}</div>
+      <div class="podium">${pod.map((x, j) => x ? `<div class="pod p${[2, 1, 3][j]}">${avaHTML({ uid: x.uid, username: x.n, photoV: x.pv }, "lg")}<b>${esc(x.n)}</b><span>${x.s.toLocaleString()}</span><div class="pod-bar">${[2, 1, 3][j]}</div></div>` : `<div class="pod empty"></div>`).join("")}</div>
       ${meI >= 0 ? `<p class="center big-p">${t("live_your_place", meI + 1, rk.length, (rk[meI].s || 0).toLocaleString())}</p>` : ""}
     </section>
     <section class="card"><h2>🏆 ${t("live_final")}</h2><div class="scoreb" id="scoreb">${boardHTML(true)}</div></section>
@@ -477,6 +561,10 @@ addT({
     live_again_game: "Yana o'ynash", live_host_again: "Host yana o'ynashni bossa, shu xonada davom etasiz.", live_pts: "ball",
     live_closed: "Xona yopildi.", live_gone: "Xona topilmadi.", live_not_inv: "Bu xonaga taklif qilinmagansiz.", live_started: "Bu o'yin allaqachon boshlangan.",
     lq_vj2u: "Bu so'zning ma'nosi?", lq_vu2j: "Yaponchasi qaysi?", lq_sj2u: "Bu gapning tarjimasi?", lq_su2j: "Yaponchasi qaysi?",
+    live_join_code: "Kod bilan kirish", live_join_code_d: "Do'stingiz ochgan xonaning 6 raqamli kodini kiriting.", live_join: "Kirish",
+    live_code_bad: "Kod 6 ta raqamdan iborat bo'lishi kerak.", live_code_none: "Bunday kodli xona topilmadi yoki yopilgan.",
+    live_code: "Xona kodi", live_code_d: "Bu kod bilan istalgan o'yinchi xonaga kira oladi.", rc_copy_code: "Nusxalash", rc_copied: "Nusxalandi", live_kick: "Xonadan chiqarish",
+    chat: "Xona chati", chat_ph: "Xabar yozing…", chat_empty: "Hali xabar yo'q — birinchi bo'lib yozing!", close: "Yopish",
   },
   en: {
     live_sub: "Invite friends: everyone gets the same questions and the same options. Correct and fast answers score more — up to 1000 points per question.",
@@ -498,6 +586,10 @@ addT({
     live_again_game: "Play again", live_host_again: "If the host presses Play again, you'll continue in this room.", live_pts: "points",
     live_closed: "The room was closed.", live_gone: "Room not found.", live_not_inv: "You weren't invited to this room.", live_started: "This game has already started.",
     lq_vj2u: "What does this word mean?", lq_vu2j: "Which is the Japanese?", lq_sj2u: "Translate this sentence", lq_su2j: "Which is the Japanese?",
+    live_join_code: "Join with a code", live_join_code_d: "Enter the 6-digit code of a room your friend opened.", live_join: "Join",
+    live_code_bad: "The code must be 6 digits.", live_code_none: "No open room with this code.",
+    live_code: "Room code", live_code_d: "Anyone with this code can join the room.", rc_copy_code: "Copy", rc_copied: "Copied", live_kick: "Remove from room",
+    chat: "Room chat", chat_ph: "Write a message…", chat_empty: "No messages yet — be the first!", close: "Close",
   },
   ru: {
     live_sub: "Позовите друзей: всем одинаковые вопросы и одинаковые варианты. Кто отвечает верно и быстрее — получает больше, до 1000 очков за вопрос.",
@@ -519,5 +611,9 @@ addT({
     live_again_game: "Играть ещё", live_host_again: "Если хост нажмёт «Играть ещё», вы продолжите в этой комнате.", live_pts: "очков",
     live_closed: "Комната закрыта.", live_gone: "Комната не найдена.", live_not_inv: "Вас не приглашали в эту комнату.", live_started: "Эта игра уже началась.",
     lq_vj2u: "Что значит это слово?", lq_vu2j: "Как это по-японски?", lq_sj2u: "Переведите предложение", lq_su2j: "Как это по-японски?",
+    live_join_code: "Войти по коду", live_join_code_d: "Введите 6-значный код комнаты, которую открыл друг.", live_join: "Войти",
+    live_code_bad: "Код должен состоять из 6 цифр.", live_code_none: "Открытой комнаты с таким кодом нет.",
+    live_code: "Код комнаты", live_code_d: "По этому коду в комнату может войти любой игрок.", rc_copy_code: "Копировать", rc_copied: "Скопировано", live_kick: "Убрать из комнаты",
+    chat: "Чат комнаты", chat_ph: "Напишите сообщение…", chat_empty: "Сообщений пока нет — напишите первым!", close: "Закрыть",
   },
 });

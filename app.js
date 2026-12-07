@@ -1,28 +1,29 @@
 // MIRAI 未来 — GitHub Pages + Firebase (Auth + Firestore)
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  getAuth, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, deleteUser,
   setPersistence, browserLocalPersistence,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  getFirestore, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
+  getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=21";
-import { KANJI } from "./kanji-data.js?v=21";
-import { t, LANG, LANGS, setLang } from "./i18n.js?v=21";
-import { READINGS } from "./reading-data.js?v=21";
-import { GQ } from "./grammar-data.js?v=21";
-import { LISTEN } from "./listen-data.js?v=21";
-import { VOCAB } from "./vocab-data.js?v=21";
-import { SENTENCES } from "./sentence-data.js?v=21";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=21";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=21";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=21";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=21";
-import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline } from "./social.js?v=21";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=21";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=21";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=23";
+import { KANJI } from "./kanji-data.js?v=23";
+import { t, LANG, LANGS, setLang } from "./i18n.js?v=23";
+import { READINGS } from "./reading-data.js?v=23";
+import { GQ } from "./grammar-data.js?v=23";
+import { LISTEN } from "./listen-data.js?v=23";
+import { VOCAB } from "./vocab-data.js?v=23";
+import { SENTENCES } from "./sentence-data.js?v=23";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=23";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=23";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=23";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=23";
+import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=23";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=23";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=23";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -38,6 +39,8 @@ const UNIT_IDS = {}; UNITS.forEach(u => UNIT_IDS[u] = KANJI.filter(k => k.u === 
 const fbApp = initializeApp(firebaseConfig);
 const auth = getAuth(fbApp);
 const db = getFirestore(fbApp);
+// Faqat dasturchi sinovi: localhost + localStorage.emu bo'lsa mahalliy Firebase emulyatoriga ulanadi
+if (location.hostname === "localhost" && localStorage.getItem("emu")) { connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true }); connectFirestoreEmulator(db, "127.0.0.1", 8085); }
 setPersistence(auth, browserLocalPersistence).catch(() => {});
 
 // ---------------- Yordamchilar ----------------
@@ -107,8 +110,9 @@ function renderHeader(active) {
     admin: ["管理", t("nav_admin"), []],
     live: ["対戦", t("nav_live"), []],
     profile: ["人", t("nav_profile"), []],
+    contact: ["便", t("nav_contact"), []],
   };
-  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile" };
+  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact" };
   const sec = me && SEC[secOf[active]];
   $("#nav").innerHTML = sec ? `
     <a href="#/" class="nav-back">← ${t("nav_home")}</a>
@@ -119,9 +123,10 @@ function renderHeader(active) {
   $("#fb-link").hidden = !me; $("#fb-link").textContent = "💬 " + t("fb_link");
   $("#um-hist").textContent = "成績 · " + t("nav_history");
   $("#um-pfx").hidden = !(me && me.top3); $("#um-pfx").textContent = "🏷 " + t("pfx_menu");
-  if (me) $("#um-name").textContent = me.username;
+  if (me) $("#um-name").innerHTML = avaHTML({ uid: S.user.uid, ...me }, "xs") + `<span>${esc(me.username)}</span>`;
   $("#um-pw").textContent = t("change_pw");
   $("#um-prof").textContent = "👤 " + t("nav_profile");
+  $("#um-ct").textContent = "✉️ " + t("nav_contact");
   $("#logout").textContent = t("logout");
   const dark = document.documentElement.dataset.theme === "dark";
   $("#themesw").textContent = dark ? "☀️" : "🌙";
@@ -426,7 +431,7 @@ function boardHTML(key, list) {
       : key === "kanji"
         ? `<td class="r"><b>${u.mastered || 0}</b><small>/112</small></td><td class="r hide-m">${k.n || "—"}<small>${k.n ? t("lb_tests") : ""}</small></td><td class="r">${k.q ? pct(k.c, k.q) : pct(u.correct, u.total)}%</td>`
         : `<td class="r"><b>${k.c}</b><small>${t("lb_points")}</small></td><td class="r hide-m">${k.n}<small>${t("lb_tests")}</small></td><td class="r">${pct(k.c, k.q)}%</td>`;
-    return `<tr class="${u.uid === S.user.uid ? "me" : ""}"><td class="rank">${MEDAL[i] || i + 1}</td><td class="lb-name"><a href="#/u/${u.uid}" class="ulink">${dotHTML(u)}${nameHTML(u)}</a></td>${val}</tr>`;
+    return `<tr class="${u.uid === S.user.uid ? "me" : ""}"><td class="rank">${MEDAL[i] || i + 1}</td><td class="lb-name"><a href="#/u/${u.uid}" class="ulink">${avaHTML(u, "xs")}${dotHTML(u)}${nameHTML(u)}</a></td>${val}</tr>`;
   };
   const head = key === "overall"
     ? `<tr><th></th><th></th><th class="r">${t("lb_h_tests")}</th><th class="r hide-m">${t("lb_h_q")}</th><th class="r">${t("lb_h_time")}</th></tr>`
@@ -541,6 +546,9 @@ async function viewHub() {
   const pe = $("#pfx-edit"); if (pe) pe.onclick = () => showPrefix(false);
   adminBackfill(users, () => { B = boards(users); setLeaders(B); const el = $("#lb"); if (el) el.innerHTML = boardHTML(curTab, B[curTab]); });
   try { await trackRanks(B); pendingReward(); } catch (e) { console.warn("ranks", e); }
+  checkReplies();
+  if (me.isAdmin) loadMessages().then(ms => { const n = ms.filter(m => m.st === "new").length; if (n && location.hash.replace(/^#\/?$/, "") === "") { const a = document.createElement("a"); a.className = "reply-note"; a.href = "#/admin"; a.textContent = t("ct_admin_n", n) + " →"; $("#app").prepend(a); } });
+  setTimeout(maybePhotoTip, 1200);
 }
 
 function showPrefix(congrats) {
@@ -1019,6 +1027,7 @@ async function viewAdmin() {
   const snap = await getDocs(collection(db, "users"));
   const users = snap.docs.map(d => ({ uid: d.id, ...d.data() })).filter(u => !u.moved).sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
   const reqs = await loadResetReqs();
+  const msgs = await loadMessages();
   const tot = users.reduce((s, u) => ({ n: s.n + (u.attempts || 0), t: s.t + (u.total || 0), c: s.c + (u.correct || 0) }), { n: 0, t: 0, c: 0 });
   page(`<h1>${t("admin_panel")}</h1>
   <div class="kpis row">
@@ -1027,6 +1036,7 @@ async function viewAdmin() {
     <div class="kpi"><b>${tot.t}</b><span>${t("answers_l")}</span></div>
     <div class="kpi"><b>${pct(tot.c, tot.t)}<small>%</small></b><span>${t("avg_accuracy")}</span></div>
   </div>
+  ${messagesHTML(msgs)}
   ${reqs.length ? `<section class="card rr-card"><h2>🔑 ${t("reset_reqs")} <span class="tag bad">${reqs.length}</span></h2>
     ${reqs.map(r => { const u = users.find(x => x.username_lc === r.lc); return `<div class="rr-row"><b>${esc(u ? u.username : r.lc)}</b>
       <span class="muted small">${fmtDt(r.at)}${r.note ? " · " + esc(r.note) : ""}</span>
@@ -1041,6 +1051,7 @@ async function viewAdmin() {
   </table></div></section>
   <section class="card"><div class="sec-head"><h2>${t("hardest_kanji")}</h2><button class="btn sm" id="hardbtn">${t("calculate")}</button></div>
     <div id="hard"><p class="muted">${t("hardest_hint")}</p></div></section>`, "admin");
+  wireMessages(app);
   app.querySelectorAll("[data-rr]").forEach(b => b.onclick = async () => { try { await adminResetCode(b.dataset.rr, b.dataset.u, b.dataset.n); b.closest(".rr-row").remove(); } catch (e) { alert(t("error") + ": " + e.message); } });
   app.querySelectorAll("[data-rx]").forEach(b => b.onclick = async () => { try { await dismissResetReq(b.dataset.rx); b.closest(".rr-row").remove(); } catch (e) { alert(t("error") + ": " + e.message); } });
   $("#hardbtn").onclick = async () => {
@@ -1128,6 +1139,7 @@ async function route() {
       case "kanji": return await viewHome();
       case "login": case "register": case "forgot": return go("#/");
       case "profile": return viewMyProfile();
+      case "contact": return await viewContact();
       case "u": return await viewUser(parts[1]);
       case "live": return parts[1] ? await viewRoom(parts[1]) : await viewLive();
       case "study": return await viewStudy(params);

@@ -1,4 +1,4 @@
-// Gaplar va grammatika: 1–10 mavzu.
+// Gaplar va grammatika: 1–11 mavzu.
 // Gap: [id, mavzu, "bo'laklar|bilan|ajratilgan", "o'zbekcha tarjima", [grammatika id], [muqobil to'g'ri tartiblar]]
 // "w" = Word fayldagi (darslik) gap, "x" = qo'shimcha gap (faqat shu mavzugacha bo'lgan so'zlardan).
 
@@ -84,6 +84,14 @@ export const GRAMMAR = {
     { id: "10d", p: "N の うえ／した／まえ／うしろ／なか／そと／となり／ちかく／あいだ", uz: "Joylashuv so'zlari ot hisoblanadi: N の うえに — N ning ustida. あいだ: N1 と N2 の あいだ — N1 va N2 orasida. いちばん うえ — eng yuqori, ～だんめ — ~qatorda.", ex: ["つくえの うえに しゃしんが あります。", "ほんやは ぎんこうと スーパーの あいだに あります。"] },
     { id: "10e", p: "N1 や N2 (など)", uz: "や — sanab o'tish, lekin hammasi emas (と esa hammasini sanaydi): \"N1, N2 va boshqalar\". など — \"kabilar, va hokazo\".", ex: ["れいぞうこの なかに たまごや ぎゅうにゅうが あります。"] },
     { id: "10f", p: "だれも／なにも ＋ inkor", uz: "\"Hech kim / hech narsa\": だれも いません, なにも ありません.", ex: ["きょうしつに だれも いません。", "はこの なかに なにも ありません。"] },
+  ],
+  11: [
+    { id: "11a", p: "ひとつ・ふたつ … とお ／ いくつ", uz: "Jonsiz narsalarni 1 dan 10 gacha ひとつ, ふたつ … とお bilan sanaymiz; 11 dan boshlab oddiy raqam: じゅういち. \"Nechta?\" — いくつ.", ex: ["りんごを みっつ ください。", "みかんが いくつ ありますか。"] },
+    { id: "11b", p: "～にん・～だい・～まい・～かい", uz: "Sanoq qo'shimchalari: odamlar — ～にん (lekin ひとり, ふたり), mashina va texnika — ～だい, yupqa narsalar (qog'oz, marka, ko'ylak) — ～まい, takror — ～かい. Savolda: なんにん, なんだい, なんまい, なんかい.", ex: ["きってを 5まい かいました。", "クラスに がくせいが なんにん いますか。"] },
+    { id: "11c", p: "N を ＋ son ＋ fe'l", uz: "Son-miqdor so'zi ko'makchidan keyin, fe'ldan oldin turadi va o'zi ko'makchi olmaydi: りんごを よっつ かいました — 4 ta olma sotib oldim.", ex: ["りんごを よっつ かいました。", "がいこくじんの がくせいが ふたり います。"] },
+    { id: "11d", p: "Muddat ＋ に ＋ ～かい", uz: "Ma'lum muddat ichida necha marta: 1しゅうかんに 2かい — haftasiga 2 marta, 1かげつに 1かい — oyiga 1 marta.", ex: ["1しゅうかんに 2かい テニスを します。", "1かげつに なんかい えいがを みますか。"] },
+    { id: "11e", p: "～じかん・～しゅうかん・～かげつ・～ねん ／ どのぐらい・～ぐらい", uz: "Davomiylik: ～じかん (soat), ～しゅうかん (hafta), ～かげつ (oy), ～ねん (yil). \"Qancha vaqt ketadi?\" — どのぐらい (どのくらい) かかりますか; taxminan — ～ぐらい (～くらい). Davomiylik so'zlari ham ko'makchisiz ishlatiladi.", ex: ["くにで 2ねん にほんごを べんきょうしました。", "おおさかまで どのぐらい かかりますか。…3じかん ぐらい かかります。"] },
+    { id: "11f", p: "～だけ ／ ぜんぶで", uz: "だけ — \"faqat\": やすみは にちようびだけです. ぜんぶで — \"hammasi bo'lib\" (narx, son): ぜんぶで いくらですか.", ex: ["やすみは にちようびだけです。", "ぜんぶで 500えんです。"] },
   ],
 };
 
@@ -397,6 +405,57 @@ const RAW = [
   ["x10-38", 10, "デパート|の|となり|に|きっさてん|が|あります。", "Univermagning yonida qahvaxona bor.", ["10b", "10d"]],
   ["x10-39", 10, "あの|ビル|の|なか|に|ほんや|が|ありますか。", "Anavi binoning ichida kitob do'koni bormi?", ["10b", "10d"]],
   ["x10-40", 10, "いいえ、|ありません。", "Yo'q, u yerda yo'q.", ["10a"]],
+  // ---------- 11-mavzu ----------
+  ["x11-1", 11, "りんご|を|よっつ|かいました。", "To'rtta olma sotib oldim.", ["11a", "11c"]],
+  ["x11-2", 11, "みかん|を|いつつ|ください。", "Beshta mandarin bering.", ["11a", "11c"]],
+  ["x11-3", 11, "サンドイッチ|を|ふたつ|ください。", "Ikkita sendvich bering.", ["11a", "11c"]],
+  ["x11-4", 11, "アイスクリーム|は|いくつ|ありますか。", "Muzqaymoq nechta bor?", ["11a"]],
+  ["x11-5", 11, "ななつ|あります。", "Yettita bor.", ["11a"]],
+  ["x11-6", 11, "この|りんご|は|ひとつ|いくら|ですか。", "Bu olmaning bittasi qancha turadi?", ["11a"]],
+  ["x11-7", 11, "カレーライス|を|ひとつ|と|アイスクリーム|を|ふたつ|ください。", "Bitta karerays va ikkita muzqaymoq bering.", ["11a", "11c"]],
+  ["x11-8", 11, "きって|を|5まい|かいました。", "5 ta marka sotib oldim.", ["11b", "11c"]],
+  ["x11-9", 11, "はがき|を|10まい|ください。", "10 ta otkritka bering.", ["11b", "11c"]],
+  ["x11-10", 11, "80えん|の|きって|を|3まい|ください。", "80 iyenlik markadan 3 ta bering.", ["11b", "11c"]],
+  ["x11-11", 11, "ふうとう|を|2まい|ください。", "2 ta konvert bering.", ["11b", "11c"]],
+  ["x11-12", 11, "クラス|に|がくせい|が|なんにん|いますか。", "Sinfda nechta talaba bor?", ["11b"]],
+  ["x11-13", 11, "30にん|います。", "30 kishi bor.", ["11b"]],
+  ["x11-14", 11, "わたし|は|きょうだい|が|3にん|います。", "Mening uchta aka-uka, opa-singlim bor.", ["11b", "11c"]],
+  ["x11-15", 11, "あに|が|ひとり、|いもうと|が|ふたり|います。", "Bitta akam va ikkita singlim bor.", ["11b", "11c"]],
+  ["x11-16", 11, "おにいさん|が|いますか。", "Akangiz bormi?", []],
+  ["x11-17", 11, "いいえ、|あね|が|ひとり|います。", "Yo'q, bitta opam bor.", ["11b"]],
+  ["x11-18", 11, "うち|に|くるま|が|2だい|あります。", "Uyda 2 ta mashina bor.", ["11b", "11c"]],
+  ["x11-19", 11, "きょうしつ|に|コンピューター|が|なんだい|ありますか。", "Sinfxonada nechta kompyuter bor?", ["11b"]],
+  ["x11-20", 11, "1しゅうかん|に|2かい|テニス|を|します。", "Haftasiga 2 marta tennis o'ynayman.", ["11d"]],
+  ["x11-21", 11, "1かげつ|に|なんかい|えいが|を|みますか。", "Oyiga necha marta kino ko'rasiz?", ["11d"]],
+  ["x11-22", 11, "1かげつ|に|1かい|ぐらい|みます。", "Oyiga taxminan bir marta ko'raman.", ["11d", "11e"]],
+  ["x11-23", 11, "くに|で|2ねん|にほんご|を|べんきょうしました。", "Vatanimda 2 yil yapon tilini o'rgandim.", ["11e"]],
+  ["x11-24", 11, "まいにち|8じかん|はたらきます。", "Har kuni 8 soat ishlayman.", ["11e"]],
+  ["x11-25", 11, "とうきょう|から|おおさか|まで|しんかんせん|で|どのぐらい|かかりますか。", "Tokiodan Osakagacha shinkansenda qancha vaqt ketadi?", ["11e"], ["とうきょう|から|おおさか|まで|しんかんせん|で|どのくらい|かかりますか。"]],
+  ["x11-26", 11, "2じかんはん|ぐらい|かかります。", "Taxminan ikki yarim soat ketadi.", ["11e"]],
+  ["x11-27", 11, "うち|から|がっこう|まで|じてんしゃ|で|15ふん|かかります。", "Uydan maktabgacha velosipedda 15 daqiqa ketadi.", ["11e"]],
+  ["x11-28", 11, "ふなびん|で|1かげつ|ぐらい|かかります。", "Dengiz pochtasida taxminan bir oy ketadi.", ["11e"]],
+  ["x11-29", 11, "エアメール|で|1しゅうかん|ぐらい|かかります。", "Avia pochtada taxminan bir hafta ketadi.", ["11e"]],
+  ["x11-30", 11, "これ|を|そくたつ|で|おねがいします。", "Buni tezkor pochta bilan jo'nating, iltimos.", []],
+  ["x11-31", 11, "やすみ|は|にちようび|だけ|です。", "Dam olish kuni faqat yakshanba.", ["11f"]],
+  ["x11-32", 11, "がいこくじん|は|ひとり|だけ|います。", "Chet ellik faqat bitta kishi bor.", ["11f", "11b"]],
+  ["x11-33", 11, "ぜんぶで|いくら|ですか。", "Hammasi bo'lib qancha bo'ladi?", ["11f"]],
+  ["x11-34", 11, "ぜんぶで|500えん|です。", "Hammasi bo'lib 500 iyen.", ["11f"]],
+  ["x11-35", 11, "きのう|かいしゃ|を|やすみました。", "Kecha ishga chiqmadim.", []],
+  ["x11-36", 11, "りょうしん|は|がいこく|に|います。", "Ota-onam chet elda.", []],
+  ["x11-37", 11, "あね|は|がいこく|で|2ねん|はたらきました。", "Opam chet elda 2 yil ishladi.", ["11e"]],
+  ["x11-38", 11, "いもうとさん|は|なんさい|ですか。", "Singlingiz necha yoshda?", []],
+  ["x11-39", 11, "みんな|げんき|です。", "Hammasi sog'-salomat.", []],
+  ["x11-40", 11, "いらっしゃいませ。", "Xush kelibsiz.", []],
+  ["x11-41", 11, "みかん|が|いつつ|あります。", "Beshta mandarin bor.", ["11a"]],
+  ["x11-42", 11, "みかん|が|いくつ|ありますか。", "Mandarin nechta bor?", ["11a"]],
+  ["x11-43", 11, "80えん|の|きって|を|なんまい|かいましたか。", "80 iyenlik markadan nechta sotib oldingiz?", ["11b", "11c"]],
+  ["x11-44", 11, "この|クラス|に|りゅうがくせい|が|ふたり|います。", "Bu sinfda ikkita chet ellik talaba bor.", ["11b", "11c"]],
+  ["x11-45", 11, "1ねん|に|なんかい|えいが|を|みますか。", "Yiliga necha marta kino ko'rasiz?", ["11d"]],
+  ["x11-46", 11, "1しゅうかん|に|5かい|ぐらい|えいが|を|みます。", "Haftasiga taxminan 5 marta kino ko'raman.", ["11d", "11e"]],
+  ["x11-47", 11, "くに|で|どのくらい|にほんご|を|べんきょうしましたか。", "Vatanizda qancha vaqt yapon tilini o'rgandingiz?", ["11e"], ["くに|で|どのぐらい|にほんご|を|べんきょうしましたか。"]],
+  ["x11-48", 11, "くに|で|6かげつ|にほんご|を|べんきょうしました。", "Vatanimda 6 oy yapon tilini o'rgandim.", ["11e"]],
+  ["x11-49", 11, "わたし|の|くに|から|にほん|まで|ひこうき|で|5じかんはん|かかります。", "Mening vatanimdan Yaponiyagacha samolyotda 5 yarim soat ketadi.", ["11e"]],
+  ["x11-50", 11, "あなた|の|くに|から|にほん|まで|ひこうき|で|どのくらい|かかりますか。", "Sizning vatanizdan Yaponiyagacha samolyotda qancha vaqt ketadi?", ["11e"], ["あなた|の|くに|から|にほん|まで|ひこうき|で|どのぐらい|かかりますか。"]],
 ];
 
 export const SENTENCES = RAW.map(([id, l, jp, uz, g, alt]) => ({

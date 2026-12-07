@@ -1,10 +1,10 @@
 // Profil (bio, login, parol), onlayn holat, parolni admin kodi bilan tiklash, o'yinga taklif oynasi
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch,
-  serverTimestamp, Timestamp,
+  serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=21";
+import { t, addT } from "./i18n.js?v=23";
 
 let C;
 export function initSocial(ctx) { C = ctx; }
@@ -94,7 +94,7 @@ function showInvite(inv) {
         await updateDoc(ref, { st: "x" }).catch(() => {});
         closeInvite(); alert(t("inv_expired")); return;
       }
-      await updateDoc(doc(C.db, "rooms", inv.room), { [`players.${C.S.user.uid}`]: { n: C.S.profile.username } });
+      await updateDoc(doc(C.db, "rooms", inv.room), { [`players.${C.S.user.uid}`]: { n: C.S.profile.username, pv: C.S.profile.photoV || 0 } });
       await updateDoc(ref, { st: "a" });
       closeInvite();
       C.go("#/live/" + inv.room);
@@ -104,7 +104,56 @@ function showInvite(inv) {
 
 // ---------------- Profil ----------------
 const AVA_HUE = s => [...String(s)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7);
-export const avaHTML = (u, cls = "") => `<span class="ava ${cls}" style="--ah:${AVA_HUE(u.username_lc || u.username || "?")}">${esc((u.username || "?")[0].toUpperCase())}</span>`;
+// Profil rasmi: avatars/{uid} da (kichik JPEG). Sahifada [data-av] elementlar avtomatik to'ldiriladi.
+export const avaHTML = (u, cls = "") => `<span class="ava ${cls}" style="--ah:${AVA_HUE(u.username_lc || u.username || "?")}"${u.uid && u.photoV ? ` data-av="${u.uid}" data-pv="${u.photoV}"` : ""}>${esc((u.username || "?")[0].toUpperCase())}</span>`;
+const AVC = {}, AVP = {};
+function avCache(uid, v) {
+  if (AVC[uid] && AVC[uid].v === v) return AVC[uid].d;
+  try { const x = JSON.parse(localStorage.getItem("av_" + uid) || "null"); if (x && x.v === v) { AVC[uid] = x; return x.d; } } catch (e) {}
+  return null;
+}
+function avStore(uid, x) { AVC[uid] = x; try { localStorage.setItem("av_" + uid, JSON.stringify(x)); } catch (e) {} }
+async function avGet(uid, v) {
+  const c = avCache(uid, v); if (c) return c;
+  if (!AVP[uid + v]) AVP[uid + v] = getDoc(doc(C.db, "avatars", uid)).then(s => { const x = s.exists() ? s.data() : null; if (x) avStore(uid, x); return x && x.d; }).catch(() => null);
+  return AVP[uid + v];
+}
+function hydrateAvatars(root = document) {
+  if (!C || !C.S.user) return;
+  root.querySelectorAll("[data-av]:not([data-h])").forEach(async el => {
+    el.dataset.h = 1;
+    const d = await avGet(el.dataset.av, +el.dataset.pv);
+    if (d) { el.style.backgroundImage = `url("${d}")`; el.classList.add("has-img"); }
+  });
+}
+new MutationObserver(() => hydrateAvatars()).observe(document.documentElement, { childList: true, subtree: true });
+
+async function toAvatar(file) {
+  const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = URL.createObjectURL(file); });
+  const S = Math.min(img.naturalWidth, img.naturalHeight), cv = document.createElement("canvas"); cv.width = cv.height = 192;
+  const g = cv.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, 192, 192);
+  g.drawImage(img, (img.naturalWidth - S) / 2, (img.naturalHeight - S) / 2, S, S, 0, 0, 192, 192);
+  URL.revokeObjectURL(img.src);
+  for (const q of [0.85, 0.75, 0.6, 0.45]) { const d = cv.toDataURL("image/jpeg", q); if (d.length < 85000) return d; }
+  throw new Error("too big");
+}
+
+// Avvaldan ro'yxatdan o'tgan foydalanuvchilarga — bir marta: "profilga rasm qo'yish mumkin"
+const PHOTO_LAUNCH = Date.UTC(2026, 11, 7, 14, 0);   // 2026-12-07 19:00 (Toshkent) — shundan oldin ro'yxatdan o'tganlarga
+export function maybePhotoTip() {
+  const me = C.S.profile;
+  const created = me && ms(me.createdAt);   // yangi ro'yxatdan o'tganlarda vaqt hali yo'q yoki yangi — ularga ko'rsatilmaydi
+  if (!me || me.photoTip || me.photoV || !created || created >= PHOTO_LAUNCH || document.querySelector(".modal:not([hidden])")) return;
+  me.photoTip = true;
+  updateDoc(doc(C.db, "users", C.S.user.uid), { photoTip: true }).catch(() => {});
+  const m = document.createElement("div");
+  m.className = "modal"; m.id = "ptm";
+  m.innerHTML = `<div class="modal-box inv-box"><div class="inv-ico">📷</div><h2>${t("pt_title")}</h2><p>${t("pt_text")}</p>
+    <div class="modal-acts"><button class="btn primary" id="pt-go">📷 ${t("pt_go")}</button><button class="btn ghost" id="pt-no">${t("pt_later")}</button></div></div>`;
+  document.body.append(m);
+  $("#pt-no", m).onclick = () => m.remove();
+  $("#pt-go", m).onclick = () => { m.remove(); C.go("#/profile"); };
+}
 const KIND_JP = [["kanji", "漢字"], ["vocab", "語彙"], ["sent", "文"], ["read", "読解"], ["listen", "聴解"], ["gram", "文法"]];
 
 export async function viewUser(uid) {
@@ -152,9 +201,15 @@ export async function viewMyProfile() {
   C.page(`
   <h1>${t("prof_my")}</h1>
   <section class="card prof-head sm">
-    ${avaHTML(me, "lg")}
+    ${avaHTML({ uid, ...me }, "lg")}
     <div class="ph-main"><h2>${C.nameHTML({ uid, ...me })}</h2><p class="ph-status on">${dotHTML(me)} ${esc(statusText(me))}</p></div>
     <div class="ph-acts"><a class="btn ghost" href="#/u/${uid}">👁 ${t("prof_public")}</a></div>
+  </section>
+  <section class="card" id="phc"><h2>📷 ${t("photo")}</h2>
+    <div class="ph-up">${avaHTML({ uid, ...me }, "xl")}
+      <div><p class="muted small">${t("photo_hint")}</p>
+        <label class="btn primary">${t(me.photoV ? "photo_change" : "photo_add")}<input type="file" accept="image/*" id="phf" hidden></label>
+        ${me.photoV ? `<button class="btn ghost" id="phdel">${t("photo_del")}</button>` : ""}<p id="phmsg" class="small"></p></div></div>
   </section>
   <form class="card" id="biof"><h2>📝 ${t("bio")}</h2>
     <p class="muted small">${t("bio_hint")}</p>
@@ -170,6 +225,22 @@ export async function viewMyProfile() {
     <p class="muted small">${t("pw_prof_hint")}</p>
     <a class="btn" href="#/password">${t("change_pw")}</a>
   </section>`, "profile");
+  $("#phf").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    $("#phmsg").textContent = t("photo_saving");
+    try {
+      const d = await toAvatar(f), v = Date.now();
+      await setDoc(doc(C.db, "avatars", uid), { d, v });
+      await updateDoc(doc(C.db, "users", uid), { photoV: v, photoTip: true });
+      avStore(uid, { d, v }); me.photoV = v; me.photoTip = true;
+      C.flash(t("photo_saved")); C.route();
+    } catch (er) { console.error(er); $("#phmsg").textContent = t("photo_fail"); }
+  };
+  const pd = $("#phdel");
+  if (pd) pd.onclick = async () => {
+    try { await updateDoc(doc(C.db, "users", uid), { photoV: 0 }); await deleteDoc(doc(C.db, "avatars", uid)); me.photoV = 0; C.flash(t("photo_deleted")); C.route(); }
+    catch (er) { alert(t("error") + ": " + er.message); }
+  };
   const bf = $("#biof");
   bf.bio.oninput = () => { $("#biocnt").textContent = `${bf.bio.value.length}/200`; };
   bf.onsubmit = async e => {
@@ -207,6 +278,80 @@ export async function viewMyProfile() {
       err((er.code || "").includes("permission") ? t("uname_fail") : t("error") + ": " + er.message);
     }
   };
+}
+
+// ---------------- Adminga murojaat ----------------
+const CATS = [["bug", "🐞"], ["idea", "💡"], ["q", "❓"], ["other", "💬"]];
+export async function viewContact() {
+  const uid = C.S.user.uid;
+  C.loading();
+  let mine = [];
+  try { mine = (await getDocs(query(collection(C.db, "messages"), where("uid", "==", uid)))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.at - a.at); } catch (e) { console.warn(e); }
+  C.page(`
+  <h1>✉️ ${t("ct_title")}</h1>
+  <form class="card" id="ctf"><p class="muted">${t("ct_intro")}</p>
+    <div class="chips" id="ctcat">${CATS.map(([k, e], i) => `<button type="button" data-v="${k}" class="${i ? "" : "on"}">${e} ${t("ct_" + k)}</button>`).join("")}</div>
+    <textarea name="text" maxlength="1000" rows="5" required placeholder="${esc(t("ct_ph"))}"></textarea>
+    <div class="row-end"><small class="muted" id="ctcnt">0/1000</small><button class="btn primary">${t("ct_send")}</button></div>
+  </form>
+  ${mine.length ? `<section class="card"><h2>${t("ct_mine")}</h2>${mine.map(m => `<div class="msg-row">
+      <div class="msg-h"><b>${(CATS.find(c => c[0] === m.cat) || ["", "💬"])[1]} ${t("ct_" + (m.cat || "other"))}</b><span class="muted small">${fmtDt(m.at)}</span>
+        <span class="tag ${m.reply ? "ok" : m.st === "done" ? "" : "warn"}">${t(m.reply ? "ct_answered" : m.st === "done" ? "ct_done" : "ct_waiting")}</span></div>
+      <p class="msg-t">${esc(m.text)}</p>
+      ${m.reply ? `<div class="msg-reply"><b>👤 kenjayev:</b> ${esc(m.reply)}<span class="muted small"> · ${fmtDt(m.replyAt)}</span></div>` : ""}</div>`).join("")}</section>` : ""}`, "contact");
+  let cat = "bug";
+  $("#ctcat").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; cat = b.dataset.v; $("#ctcat").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
+  const f = $("#ctf");
+  f.text.oninput = () => { $("#ctcnt").textContent = `${f.text.value.length}/1000`; };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const text = f.text.value.trim().slice(0, 1000); if (!text) return;
+    f.querySelector("button.primary").disabled = true;
+    try { await addDoc(collection(C.db, "messages"), { uid, name: C.S.profile.username, cat, text, at: Date.now(), st: "new" }); C.flash(t("ct_sent")); C.route(); }
+    catch (er) { f.querySelector("button.primary").disabled = false; alert(t("error") + ": " + er.message); }
+  };
+  // javoblar ko'rildi
+  mine.filter(m => m.reply && !m.seen).forEach(m => updateDoc(doc(C.db, "messages", m.id), { seen: true }).catch(() => {}));
+}
+// Bosh sahifada: admin javob bergan bo'lsa xabar
+export async function checkReplies() {
+  try {
+    const s = await getDocs(query(collection(C.db, "messages"), where("uid", "==", C.S.user.uid)));
+    const n = s.docs.filter(d => d.data().reply && !d.data().seen).length;
+    if (n && location.hash.replace(/^#\/?$/, "") === "") {
+      const app = document.getElementById("app"), b = document.createElement("a");
+      b.className = "reply-note"; b.href = "#/contact"; b.innerHTML = `✉️ ${t("ct_new_reply", n)} →`;
+      app.prepend(b);
+    }
+  } catch (e) {}
+}
+export async function loadMessages() {
+  try { return (await getDocs(collection(C.db, "messages"))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => ((b.st === "new") - (a.st === "new")) || b.at - a.at); }
+  catch (e) { return []; }
+}
+export function messagesHTML(list) {
+  if (!list.length) return "";
+  const nn = list.filter(m => m.st === "new").length;
+  return `<section class="card msg-card"><h2>✉️ ${t("ct_admin")} ${nn ? `<span class="tag bad">${nn} ${t("ct_new")}</span>` : ""}</h2>
+    ${list.map(m => `<div class="msg-row ${m.st === "new" ? "new" : ""}" data-mid="${m.id}">
+      <div class="msg-h"><a href="#/u/${m.uid}"><b>${esc(m.name)}</b></a><span>${(CATS.find(c => c[0] === m.cat) || ["", "💬"])[1]} ${t("ct_" + (m.cat || "other"))}</span><span class="muted small">${fmtDt(m.at)}</span></div>
+      <p class="msg-t">${esc(m.text)}</p>
+      ${m.reply ? `<div class="msg-reply"><b>↩︎</b> ${esc(m.reply)}</div>` : ""}
+      <div class="msg-acts"><input class="msg-in" placeholder="${esc(t("ct_reply_ph"))}" maxlength="1000">
+        <button class="btn sm primary" data-ma="reply">${t("ct_reply")}</button>
+        ${m.st === "new" ? `<button class="btn sm ghost" data-ma="done">✓ ${t("ct_mark")}</button>` : ""}
+        <button class="btn sm ghost" data-ma="del">🗑</button></div></div>`).join("")}</section>`;
+}
+export function wireMessages(root) {
+  root.querySelectorAll("[data-ma]").forEach(b => b.onclick = async () => {
+    const row = b.closest("[data-mid]"), id = row.dataset.mid, ref = doc(C.db, "messages", id), act = b.dataset.ma;
+    try {
+      if (act === "reply") { const v = row.querySelector(".msg-in").value.trim(); if (!v) return; await updateDoc(ref, { reply: v, replyAt: Date.now(), st: "done", seen: false }); C.flash(t("ct_replied")); }
+      if (act === "done") await updateDoc(ref, { st: "done" });
+      if (act === "del") { if (!confirm(t("ct_del_q"))) return; await deleteDoc(ref); }
+      C.route();
+    } catch (e) { alert(t("error") + ": " + e.message); }
+  });
 }
 
 // ---------------- Parolni tiklash (kirish sahifasidan) ----------------
@@ -380,6 +525,14 @@ addT({
     inv_title: "O'yinga taklif!", inv_text: "{0} sizni jonli o'yinga chaqiryapti.", inv_accept: "Qo'shilish", inv_decline: "Rad etish",
     inv_expired: "Bu o'yin allaqachon boshlangan yoki yopilgan.", hub_live_d: "Do'stlar bilan bir xil savollarga bellashing — tezroq topgan ko'proq ball oladi",
     hub_online_n: "🟢 {0} kishi onlayn",
+    photo: "Profil rasmi", photo_hint: "Rasm kvadrat qilib qirqiladi va kichraytiriladi. Hamma ko'radi.", photo_add: "Rasm qo'yish", photo_change: "Rasmni almashtirish",
+    photo_del: "O'chirish", photo_saving: "Saqlanmoqda…", photo_saved: "Profil rasmi saqlandi!", photo_fail: "Rasmni saqlab bo'lmadi — boshqa rasm tanlang.", photo_deleted: "Rasm o'chirildi.",
+    pt_title: "Yangilik: profil rasmi!", pt_text: "Endi profilingizga o'z rasmingizni qo'yishingiz mumkin — u reytingda, profilingizda va jonli o'yinda ko'rinadi.", pt_go: "Rasm qo'yish", pt_later: "Keyinroq",
+    nav_contact: "Adminga murojaat", ct_title: "Adminga murojaat", ct_intro: "Saytda xato yoki muammo ko'rdingizmi, taklifingiz yoki savolingiz bormi? Shu yerga yozing — admin (kenjayev) o'qiydi va javob beradi. Javob shu sahifada chiqadi.",
+    ct_bug: "Xato / muammo", ct_idea: "Taklif", ct_q: "Savol", ct_other: "Boshqa", ct_ph: "Xabaringizni yozing… (qaysi sahifada, nima bo'ldi)", ct_send: "Yuborish",
+    ct_sent: "Xabaringiz adminga yuborildi. Rahmat!", ct_mine: "Mening murojaatlarim", ct_waiting: "kutilmoqda", ct_answered: "javob berildi", ct_done: "ko'rildi",
+    ct_new_reply: "Admin murojaatingizga javob berdi ({0})", ct_admin: "Foydalanuvchi murojaatlari", ct_new: "yangi", ct_reply_ph: "Javob yozing…", ct_reply: "Javob berish",
+    ct_mark: "Ko'rildi", ct_del_q: "Murojaat o'chirilsinmi?", ct_replied: "Javob yuborildi.", ct_admin_n: "✉️ {0} ta yangi murojaat",
   },
   en: {
     online: "Online", ago_now: "just now", ago_m: "{0} min ago", ago_h: "{0} h ago", ago_d: "{0} days ago",
@@ -405,6 +558,14 @@ addT({
     inv_title: "Game invite!", inv_text: "{0} invites you to a live game.", inv_accept: "Join", inv_decline: "Decline",
     inv_expired: "This game has already started or was closed.", hub_live_d: "Answer the same questions as your friends — faster correct answers score more",
     hub_online_n: "🟢 {0} online",
+    photo: "Profile photo", photo_hint: "The photo is cropped square and resized. Everyone can see it.", photo_add: "Add photo", photo_change: "Change photo",
+    photo_del: "Remove", photo_saving: "Saving…", photo_saved: "Profile photo saved!", photo_fail: "Couldn't save the photo — try another one.", photo_deleted: "Photo removed.",
+    pt_title: "New: profile photos!", pt_text: "You can now add your own photo to your profile — it shows in the leaderboard, on your profile and in live games.", pt_go: "Add a photo", pt_later: "Later",
+    nav_contact: "Contact admin", ct_title: "Contact the admin", ct_intro: "Found a bug or a problem on the site, have an idea or a question? Write here — the admin (kenjayev) reads it and replies. The reply appears on this page.",
+    ct_bug: "Bug / problem", ct_idea: "Idea", ct_q: "Question", ct_other: "Other", ct_ph: "Write your message… (which page, what happened)", ct_send: "Send",
+    ct_sent: "Your message was sent to the admin. Thank you!", ct_mine: "My messages", ct_waiting: "waiting", ct_answered: "answered", ct_done: "seen",
+    ct_new_reply: "The admin replied to your message ({0})", ct_admin: "User messages", ct_new: "new", ct_reply_ph: "Write a reply…", ct_reply: "Reply",
+    ct_mark: "Seen", ct_del_q: "Delete this message?", ct_replied: "Reply sent.", ct_admin_n: "✉️ {0} new messages",
   },
   ru: {
     online: "В сети", ago_now: "только что", ago_m: "{0} мин назад", ago_h: "{0} ч назад", ago_d: "{0} дн. назад",
@@ -430,5 +591,13 @@ addT({
     inv_title: "Приглашение в игру!", inv_text: "{0} зовёт вас в живую игру.", inv_accept: "Присоединиться", inv_decline: "Отказаться",
     inv_expired: "Эта игра уже началась или закрыта.", hub_live_d: "Отвечайте на одни и те же вопросы с друзьями — кто быстрее и верно, тот получает больше",
     hub_online_n: "🟢 в сети: {0}",
+    photo: "Фото профиля", photo_hint: "Фото обрезается до квадрата и уменьшается. Его видят все.", photo_add: "Добавить фото", photo_change: "Сменить фото",
+    photo_del: "Удалить", photo_saving: "Сохраняем…", photo_saved: "Фото профиля сохранено!", photo_fail: "Не удалось сохранить фото — выберите другое.", photo_deleted: "Фото удалено.",
+    pt_title: "Новое: фото профиля!", pt_text: "Теперь можно поставить своё фото в профиль — оно видно в рейтинге, в профиле и в живой игре.", pt_go: "Добавить фото", pt_later: "Позже",
+    nav_contact: "Написать админу", ct_title: "Обращение к админу", ct_intro: "Заметили ошибку или проблему на сайте, есть идея или вопрос? Напишите здесь — админ (kenjayev) прочитает и ответит. Ответ появится на этой странице.",
+    ct_bug: "Ошибка / проблема", ct_idea: "Идея", ct_q: "Вопрос", ct_other: "Другое", ct_ph: "Напишите сообщение… (на какой странице, что случилось)", ct_send: "Отправить",
+    ct_sent: "Сообщение отправлено админу. Спасибо!", ct_mine: "Мои обращения", ct_waiting: "ожидает", ct_answered: "есть ответ", ct_done: "просмотрено",
+    ct_new_reply: "Админ ответил на ваше обращение ({0})", ct_admin: "Обращения пользователей", ct_new: "новых", ct_reply_ph: "Напишите ответ…", ct_reply: "Ответить",
+    ct_mark: "Просмотрено", ct_del_q: "Удалить обращение?", ct_replied: "Ответ отправлен.", ct_admin_n: "✉️ новых обращений: {0}",
   },
 });

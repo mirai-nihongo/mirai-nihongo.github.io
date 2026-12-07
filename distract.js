@@ -3,10 +3,10 @@
 //  • so'zlar — ma'nosi yaqin (きのう/きょう/あした) va talaffuzi o'xshash (せんせい/せんげつ) so'zlar + soxta o'qilishlar
 //  • gaplar — to'g'ri gapdan BITTA detal bilan farq qiladigan gaplar (zamon, ko'makchi, bitta so'z)
 // O'xshashlik jadvali build/sim.py da oldindan hisoblangan (sim-data.js).
-import { KANJI } from "./kanji-data.js?v=21";
-import { VOCAB } from "./vocab-data.js?v=21";
-import { SENTENCES } from "./sentence-data.js?v=21";
-import { SK, SV, SS } from "./sim-data.js?v=21";
+import { KANJI } from "./kanji-data.js?v=23";
+import { VOCAB } from "./vocab-data.js?v=23";
+import { SENTENCES } from "./sentence-data.js?v=23";
+import { SK, SV, SS } from "./sim-data.js?v=23";
 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KMAP = {}, KIDX = {}; KANJI.forEach((k, i) => { KMAP[k.id] = k; KIDX[k.id] = i; });
@@ -113,7 +113,7 @@ export function sentenceVariants(s, opt = {}) {
     const core = c.replace(PUNCT, ""), punct = c.slice(core.length);
     const hit = VOCAB.find(v => v.kana === core || v.kanji === core) ||
       VOCAB.find(v => v.kana.endsWith("ます") && v.kana.length > 3 && core.startsWith(v.kana.slice(0, -2)) && /^(ます|ました|ません|ませんでした|ましょう|ませんか|ますか|ましたか|ませんでしたか)$/.test(core.slice(v.kana.length - 2)));
-    if (hit && !FUNC.has(hit.kana) && !/^(は|も|の|を|に|へ|で|と|が|や|か)$/.test(core)) {
+    if (hit && !FUNC.has(hit.kana) && !/^(は|も|の|を|に|へ|で|と|が|や|か|から|まで|より|ね|よ|だけ|ぐらい|くらい|ごろ)$/.test(core)) {
       const isVerb = hit.kana.endsWith("ます") && core !== hit.kana && core !== hit.kanji;
       for (const w of similarVocab(hit, "sem")) {
         if (out.word.length >= 6) break;
