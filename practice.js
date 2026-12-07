@@ -2,12 +2,12 @@
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=23";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=23";
-import { attachKana, normJP, toHira } from "./kana.js?v=23";
-import { t } from "./i18n.js?v=23";
-import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=23";
-import { kindUpd, kindLocal } from "./stats.js?v=23";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=24";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=24";
+import { attachKana, normJP, toHira } from "./kana.js?v=24";
+import { t } from "./i18n.js?v=24";
+import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=24";
+import { kindUpd, kindLocal } from "./stats.js?v=24";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }

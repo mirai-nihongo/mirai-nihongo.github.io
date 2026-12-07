@@ -1,5 +1,5 @@
 // Romaji → kana konvertor va ekrandagi hiragana/katakana klaviatura.
-import { t } from "./i18n.js?v=23";
+import { t } from "./i18n.js?v=24";
 
 // ---------- Romaji jadvali ----------
 const T = {};

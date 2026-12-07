@@ -8,22 +8,22 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=23";
-import { KANJI } from "./kanji-data.js?v=23";
-import { t, LANG, LANGS, setLang } from "./i18n.js?v=23";
-import { READINGS } from "./reading-data.js?v=23";
-import { GQ } from "./grammar-data.js?v=23";
-import { LISTEN } from "./listen-data.js?v=23";
-import { VOCAB } from "./vocab-data.js?v=23";
-import { SENTENCES } from "./sentence-data.js?v=23";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=23";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=23";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=23";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=23";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=24";
+import { KANJI } from "./kanji-data.js?v=24";
+import { t, LANG, LANGS, setLang } from "./i18n.js?v=24";
+import { READINGS } from "./reading-data.js?v=24";
+import { GQ } from "./grammar-data.js?v=24";
+import { LISTEN } from "./listen-data.js?v=24";
+import { VOCAB } from "./vocab-data.js?v=24";
+import { SENTENCES } from "./sentence-data.js?v=24";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=24";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=24";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=24";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=24";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=23";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=23";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=23";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=24";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=24";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=24";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -1204,6 +1204,10 @@ document.title = SITE_NAME;
 renderHeader();
 startTimeTracker(db, () => (S.user && S.profile ? { uid: S.user.uid, p: S.profile } : null));
 $("#fb-link").onclick = e => { e.preventDefault(); if (S.profile) showFeedback(true); };
+// Foydalanuvchi menyusi: bandni bosganda, sahifa almashganda yoki tashqariga bosganda yopiladi
+$("#usermenu .menu").addEventListener("click", e => { if (e.target.closest("a,button")) $("#usermenu").open = false; });
+addEventListener("hashchange", () => { $("#usermenu").open = false; });
+document.addEventListener("click", e => { const m = $("#usermenu"); if (m.open && !m.contains(e.target)) m.open = false; });
 $("#um-pfx").onclick = () => { $("#usermenu").open = false; if (S.profile && S.profile.top3) showPrefix(false); };
 
 async function onAuth(user) {
