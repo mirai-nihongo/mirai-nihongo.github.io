@@ -81,8 +81,19 @@ service cloud.firestore {
       allow update: if signedIn() && (resource.data.host == me()
         || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['players'])
             && request.resource.data.players.diff(resource.data.players).affectedKeys().hasOnly([me()])
-            && (me() in resource.data.get('inv', []) || !(me() in request.resource.data.players))));
+            && (me() in resource.data.get('inv', []) || !(me() in request.resource.data.players)
+                || (resource.data.st == 'lobby' && resource.data.get('code', '') != ''
+                    && request.resource.data.players[me()].get('c', '') == resource.data.code))));
       allow delete: if signedIn() && resource.data.host == me();
+      // xona chati: faqat xonadagilar yozadi
+      match /chat/{mid} {
+        allow read: if signedIn();
+        allow create: if signedIn() && request.resource.data.u == me()
+          && request.resource.data.keys().hasOnly(['u', 'n', 't', 'at'])
+          && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 300
+          && me() in get(/databases/$(database)/documents/rooms/$(rid)).data.players;
+        allow delete: if signedIn() && get(/databases/$(database)/documents/rooms/$(rid)).data.host == me();
+      }
       // javoblar: har o'yin (round) uchun alohida hujjat "{round}_{uid}"
       match /ans/{aid} {
         allow read: if signedIn();
@@ -90,6 +101,35 @@ service cloud.firestore {
           && aid == string(request.resource.data.r) + '_' + me()
           && me() in get(/databases/$(database)/documents/rooms/$(rid)).data.players;
       }
+    }
+    // Xonaga kirish kodi → xona (6 raqam). Eski (1 kundan ortiq) kodni qayta ishlatish mumkin
+    match /codes/{code} {
+      allow read: if signedIn();
+      allow create: if signedIn() && code.matches('^[0-9]{6}$') && request.resource.data.host == me()
+        && request.resource.data.keys().hasOnly(['room', 'host', 'at']);
+      allow update: if signedIn() && request.resource.data.host == me()
+        && request.resource.data.keys().hasOnly(['room', 'host', 'at'])
+        && (resource.data.host == me() || resource.data.at < request.time.toMillis() - 86400000);
+    }
+    // Adminga murojaat: foydalanuvchi yozadi, faqat o'zi va admin ko'radi; admin javob beradi
+    match /messages/{mid} {
+      allow read: if signedIn() && (resource.data.uid == me() || isAdmin());
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'cat', 'text', 'at', 'st'])
+        && request.resource.data.st == 'new'
+        && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000;
+      allow update: if isAdmin() || (signedIn() && resource.data.uid == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['seen']));
+      allow delete: if isAdmin();
+    }
+    // Profil rasmi (kichik JPEG, base64)
+    match /avatars/{uid} {
+      allow read: if signedIn();
+      allow create, update: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['d', 'v'])
+        && request.resource.data.d is string && request.resource.data.d.size() < 90000
+        && request.resource.data.d.matches('^data:image/(jpeg|webp|png);base64,[A-Za-z0-9+/=]+$');
+      allow delete: if signedIn() && (uid == me() || isAdmin());
     }
     // O'yinga taklif: host yuboradi, taklif qilingan qabul/rad qiladi
     match /invites/{id} {
@@ -120,7 +160,7 @@ service cloud.firestore {
              .hasOnly(['attempts', 'total', 'correct', 'mastered', 'review', 'lastSeen',
                        'kinds', 'time', 'days', 'lastDay', 'statsV', 'fbDone',
                        'top3', 'gold', 'goldOn', 'goldAsked', 'prefix', 'pfxColor', 'pfxAsked',
-                       'bio', 'on', 'live', 'username', 'username_lc', 'unameAt'])
+                       'bio', 'on', 'live', 'username', 'username_lc', 'unameAt', 'photoV', 'photoTip'])
         // prefiks: faqat top 3 ga kirganlar, 14 belgigacha
         && (request.resource.data.get('prefix', '') == ''
             || (request.resource.data.prefix is string && request.resource.data.prefix.size() <= 14
