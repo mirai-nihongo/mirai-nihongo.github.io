@@ -4,7 +4,7 @@ import {
   serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=24";
+import { t, addT } from "./i18n.js?v=25";
 
 let C;
 export function initSocial(ctx) { C = ctx; }
@@ -290,6 +290,7 @@ export async function viewContact() {
   C.page(`
   <h1>✉️ ${t("ct_title")}</h1>
   <form class="card" id="ctf"><p class="muted">${t("ct_intro")}</p>
+    ${tgBox()}
     <div class="chips" id="ctcat">${CATS.map(([k, e], i) => `<button type="button" data-v="${k}" class="${i ? "" : "on"}">${e} ${t("ct_" + k)}</button>`).join("")}</div>
     <textarea name="text" maxlength="1000" rows="5" required placeholder="${esc(t("ct_ph"))}"></textarea>
     <div class="row-end"><small class="muted" id="ctcnt">0/1000</small><button class="btn primary">${t("ct_send")}</button></div>
@@ -358,6 +359,8 @@ export function wireMessages(root) {
 const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => { const a = new Uint32Array(8); crypto.getRandomValues(a); return [...a].map(x => CODE_ABC[x % CODE_ABC.length]).join(""); };
 const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+export const ADMIN_TG = "kfurqatt";   // admin Telegrami (kod so'rovchilar va murojaatlar uchun)
+const tgBox = () => `<a class="tg-box" href="https://t.me/${ADMIN_TG}" target="_blank" rel="noopener"><span class="tg-ico">✈️</span><span><b>${t("tg_admin")}</b><br>@${ADMIN_TG}</span><span class="tg-go">${t("tg_write")} →</span></a>`;
 const META = ["kstats", "vstats", "sstats", "rstats", "gstats", "lstats"];
 
 export function viewForgot() {
@@ -367,11 +370,13 @@ export function viewForgot() {
     <h1>${t("fp_title")}</h1>
     <p class="muted">${t("fp_intro")}</p>
     <ol class="fp-steps"><li>${t("fp_s1")}</li><li>${t("fp_s2")}</li><li>${t("fp_s3")}</li></ol>
+    ${tgBox()}
     <div class="seg fp-tabs" id="fptabs"><button type="button" data-t="req" class="on">1. ${t("fp_tab_req")}</button><button type="button" data-t="code">2. ${t("fp_tab_code")}</button></div>
     <form id="fpreq">
       <div id="fpmsg1"></div>
       <label>${t("username")}<input name="un" autocomplete="username" required></label>
-      <label>${t("fp_note")} <small class="muted">${t("optional")}</small><input name="note" maxlength="200" placeholder="${esc(t("fp_note_ph"))}"></label>
+      <label>${t("fp_name")}<input name="who" maxlength="60" required placeholder="${esc(t("fp_name_ph"))}"></label>
+      <label>${t("fp_note")}<input name="note" maxlength="100" required placeholder="${esc(t("fp_note_ph"))}"></label>
       <button class="btn primary wide">${t("fp_send")}</button>
     </form>
     <form id="fpcode" hidden>
@@ -398,11 +403,12 @@ export function viewForgot() {
     try {
       const un = await getDoc(doc(C.db, "usernames", lc));
       if (!un.exists()) return msg("#fpmsg1", t("fp_no_user"));
-      await setDoc(doc(C.db, "resetReq", lc), { lc, note: fr.note.value.trim().slice(0, 200), at: Date.now() });
-      fr.reset(); msg("#fpmsg1", t("fp_sent"), "ok");
+      const note = `${fr.who.value.trim().slice(0, 60)} · ${fr.note.value.trim().slice(0, 100)}`;
+      await setDoc(doc(C.db, "resetReq", lc), { lc, note, at: Date.now() });
+      fr.reset(); msg("#fpmsg1", t("fp_sent", "@" + ADMIN_TG), "ok");
     } catch (er) {
       console.warn(er);
-      msg("#fpmsg1", (er.code || "").includes("permission") ? t("fp_already") : t("error") + ": " + er.message);
+      msg("#fpmsg1", (er.code || "").includes("permission") ? t("fp_already", "@" + ADMIN_TG) : t("error") + ": " + er.message);
     }
   };
   const fc = $("#fpcode");
@@ -512,10 +518,11 @@ addT({
     uname_confirm: "Loginingiz \"{0}\" ga o'zgarsinmi? Keyingi 24 soat ichida yana o'zgartira olmaysiz.", uname_done: "Login o'zgardi: {0}. Endi shu login bilan kirasiz.",
     uname_fail: "Login o'zgartirilmadi (24 soat o'tmagan yoki login band).", pw_prof_hint: "Hozirgi parolingizni bilsangiz — shu yerdan yangisini qo'ying.",
     forgot_link: "Parolni unutdingizmi?", fp_title: "Parolni tiklash", fp_intro: "Parolni faqat admin (kenjayev) tiklay oladi. Tartibi:",
-    fp_s1: "Pastda loginingizni yozib so'rov yuboring.", fp_s2: "Admin sizga 8 belgili tiklash kodini beradi (24 soat amal qiladi).",
+    fp_s1: "Pastda loginingizni yozib so'rov yuboring.", fp_s2: "Admin sizga 8 belgili tiklash kodini beradi (24 soat amal qiladi). Tezroq olish uchun adminga Telegramda yozing.",
     fp_s3: "\"Kod bor\" bo'limida kodni kiriting va yangi parol qo'ying — natijalaringiz saqlanadi.",
-    fp_tab_req: "So'rov yuborish", fp_tab_code: "Kod bor", fp_note: "Admin uchun izoh", optional: "(ixtiyoriy)", fp_note_ph: "Masalan: Telegram @username",
-    fp_send: "So'rov yuborish", fp_sent: "So'rov adminga yuborildi. Admin sizga tiklash kodini beradi.", fp_already: "So'rovingiz allaqachon yuborilgan — admin javobini kuting.",
+    fp_tab_req: "So'rov yuborish", fp_tab_code: "Kod bor", fp_note: "Siz bilan bog'lanish uchun (Telegram yoki telefon)", optional: "(ixtiyoriy)", fp_note_ph: "Masalan: @username yoki +998 90 123 45 67",
+    fp_name: "Ismingiz", fp_name_ph: "Masalan: Aziz Karimov", tg_admin: "Admin Telegrami", tg_write: "Yozish",
+    fp_send: "So'rov yuborish", fp_sent: "So'rov adminga yuborildi. Kodni tezroq olish uchun Telegramda {0} ga yozing.", fp_already: "So'rovingiz allaqachon yuborilgan — admin javobini kuting yoki Telegramda {0} ga yozing.",
     fp_no_user: "Bunday login topilmadi.", fp_code: "Tiklash kodi", fp_reset: "Parolni yangilash", fp_bad_code: "Kod noto'g'ri yoki muddati o'tgan. Admindan yangi kod so'rang.",
     fp_working: "Profilingiz yangilanmoqda… sahifani yopmang.", fp_done: "Parol yangilandi! Natijalaringiz joyida.", account_moved: "Parolingiz yangilangan — yangi parol bilan kiring.",
     rc_title: "{0} uchun tiklash kodi", rc_hint: "Kodni foydalanuvchiga bering. 24 soat amal qiladi va faqat bir marta ishlatiladi.",
@@ -545,10 +552,11 @@ addT({
     uname_confirm: "Change your login to \"{0}\"? You won't be able to change it again for 24 hours.", uname_done: "Login changed: {0}. Sign in with it from now on.",
     uname_fail: "Login not changed (24 hours haven't passed or it's taken).", pw_prof_hint: "If you know your current password, set a new one here.",
     forgot_link: "Forgot password?", fp_title: "Reset password", fp_intro: "Only the admin (kenjayev) can reset passwords. How it works:",
-    fp_s1: "Enter your login below and send a request.", fp_s2: "The admin gives you an 8-character reset code (valid for 24 hours).",
+    fp_s1: "Enter your login below and send a request.", fp_s2: "The admin gives you an 8-character reset code (valid for 24 hours). Message the admin on Telegram to get it faster.",
     fp_s3: "In \"I have a code\", enter the code and a new password — your results are kept.",
-    fp_tab_req: "Send request", fp_tab_code: "I have a code", fp_note: "Note for the admin", optional: "(optional)", fp_note_ph: "E.g.: Telegram @username",
-    fp_send: "Send request", fp_sent: "Request sent to the admin. They'll give you a reset code.", fp_already: "Your request was already sent — wait for the admin.",
+    fp_tab_req: "Send request", fp_tab_code: "I have a code", fp_note: "How to contact you (Telegram or phone)", optional: "(optional)", fp_note_ph: "E.g.: @username or +998 90 123 45 67",
+    fp_name: "Your name", fp_name_ph: "E.g.: Aziz Karimov", tg_admin: "Admin on Telegram", tg_write: "Message",
+    fp_send: "Send request", fp_sent: "Request sent to the admin. To get the code faster, message {0} on Telegram.", fp_already: "Your request was already sent — wait for the admin or message {0} on Telegram.",
     fp_no_user: "No such login.", fp_code: "Reset code", fp_reset: "Set new password", fp_bad_code: "The code is wrong or expired. Ask the admin for a new one.",
     fp_working: "Updating your profile… don't close the page.", fp_done: "Password updated! Your results are all here.", account_moved: "Your password was reset — sign in with the new one.",
     rc_title: "Reset code for {0}", rc_hint: "Give the code to the user. Valid for 24 hours, single use.",
@@ -578,10 +586,11 @@ addT({
     uname_confirm: "Сменить логин на «{0}»? Следующие 24 часа сменить его снова будет нельзя.", uname_done: "Логин изменён: {0}. Теперь входите с ним.",
     uname_fail: "Логин не изменён (не прошло 24 часа или он занят).", pw_prof_hint: "Если помните текущий пароль — задайте новый здесь.",
     forgot_link: "Забыли пароль?", fp_title: "Восстановление пароля", fp_intro: "Пароль может восстановить только админ (kenjayev). Порядок:",
-    fp_s1: "Введите логин ниже и отправьте запрос.", fp_s2: "Админ даст вам 8-значный код восстановления (действует 24 часа).",
+    fp_s1: "Введите логин ниже и отправьте запрос.", fp_s2: "Админ даст вам 8-значный код восстановления (действует 24 часа). Чтобы получить быстрее, напишите админу в Telegram.",
     fp_s3: "Во вкладке «Есть код» введите код и новый пароль — результаты сохранятся.",
-    fp_tab_req: "Отправить запрос", fp_tab_code: "Есть код", fp_note: "Комментарий для админа", optional: "(необязательно)", fp_note_ph: "Например: Telegram @username",
-    fp_send: "Отправить запрос", fp_sent: "Запрос отправлен админу. Он даст вам код восстановления.", fp_already: "Запрос уже отправлен — дождитесь ответа админа.",
+    fp_tab_req: "Отправить запрос", fp_tab_code: "Есть код", fp_note: "Как с вами связаться (Telegram или телефон)", optional: "(необязательно)", fp_note_ph: "Например: @username или +998 90 123 45 67",
+    fp_name: "Ваше имя", fp_name_ph: "Например: Азиз Каримов", tg_admin: "Админ в Telegram", tg_write: "Написать",
+    fp_send: "Отправить запрос", fp_sent: "Запрос отправлен админу. Чтобы получить код быстрее, напишите {0} в Telegram.", fp_already: "Запрос уже отправлен — дождитесь ответа админа или напишите {0} в Telegram.",
     fp_no_user: "Такой логин не найден.", fp_code: "Код восстановления", fp_reset: "Задать новый пароль", fp_bad_code: "Код неверный или истёк. Попросите у админа новый.",
     fp_working: "Обновляем профиль… не закрывайте страницу.", fp_done: "Пароль обновлён! Все результаты на месте.", account_moved: "Пароль был восстановлен — войдите с новым паролем.",
     rc_title: "Код восстановления для {0}", rc_hint: "Передайте код пользователю. Действует 24 часа, одноразовый.",

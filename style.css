@@ -990,3 +990,6 @@ textarea:focus{outline:2px solid rgba(200,64,47,.25);border-color:var(--red)}
 }
 body.chat-docked main.wrap,body.chat-docked .foot{max-width:min(1080px,calc(100vw - 390px));margin-left:max(0px,calc((100vw - 390px - 1080px) / 2))}
 .room-chat.docked .rc-panel{position:fixed;right:18px;top:76px;bottom:88px;height:auto;max-height:none;margin:0}
+.tg-box{display:flex;align-items:center;gap:12px;margin:10px 0 16px;padding:12px 14px;border-radius:14px;background:#229ED9;color:#fff;text-decoration:none;box-shadow:0 4px 14px rgba(34,158,217,.3)}
+.tg-box:hover{filter:brightness(1.06)}.tg-ico{font-size:26px}.tg-box span:nth-child(2){flex:1;line-height:1.35}
+.tg-go{font-weight:800;background:rgba(255,255,255,.2);padding:6px 12px;border-radius:10px}

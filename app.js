@@ -8,22 +8,22 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=24";
-import { KANJI } from "./kanji-data.js?v=24";
-import { t, LANG, LANGS, setLang } from "./i18n.js?v=24";
-import { READINGS } from "./reading-data.js?v=24";
-import { GQ } from "./grammar-data.js?v=24";
-import { LISTEN } from "./listen-data.js?v=24";
-import { VOCAB } from "./vocab-data.js?v=24";
-import { SENTENCES } from "./sentence-data.js?v=24";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=24";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=24";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=24";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=24";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=25";
+import { KANJI } from "./kanji-data.js?v=25";
+import { t, LANG, LANGS, setLang } from "./i18n.js?v=25";
+import { READINGS } from "./reading-data.js?v=25";
+import { GQ } from "./grammar-data.js?v=25";
+import { LISTEN } from "./listen-data.js?v=25";
+import { VOCAB } from "./vocab-data.js?v=25";
+import { SENTENCES } from "./sentence-data.js?v=25";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=25";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=25";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=25";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=25";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=24";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=24";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=24";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=25";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=25";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=25";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
