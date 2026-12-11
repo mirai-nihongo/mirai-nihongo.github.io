@@ -4,8 +4,9 @@ import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, orderBy, limit, limitToLast,
   addDoc, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=29";
-import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=29";
+import { t, addT } from "./i18n.js?v=30";
+import { botPing } from "./tgbot.js?v=30";
+import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=30";
 
 let C;
 export function initFriends(ctx) { C = ctx; }
@@ -91,6 +92,7 @@ export function friendState(uid) {
 export async function addFriend(uid) {
   const me = C.S.user.uid;
   await setDoc(doc(C.db, "friends", pairId(me, uid)), { m: [me, uid], from: me, to: uid, st: "p", at: Date.now() });
+  botPing();
 }
 export async function acceptFriend(uid) { await updateDoc(doc(C.db, "friends", pairId(C.S.user.uid, uid)), { st: "a" }); }
 export async function removeFriend(uid) { await deleteDoc(doc(C.db, "friends", pairId(C.S.user.uid, uid))); }
@@ -287,6 +289,7 @@ export async function viewChat(id) {
       b.set(doc(collection(ref, "msgs")), { u: me, t: txt, at });
       b.update(ref, { last: txt.slice(0, 80), lastAt: at, lastBy: me, [`seen.${me}`]: at });
       await b.commit();
+      botPing();
     } catch (err) { inp.value = txt; toast(String(err.code).includes("permission") ? t("ch_need_friend") : t("error") + ": " + err.message); }
   };
   $("#ch-text").focus();

@@ -1,8 +1,11 @@
 // Telegram bot bilan bog'lanish: Mini App ichida avtomatik ulash, saytdan esa "Telegramga ulash" tugmasi
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=29";
+import { t, addT } from "./i18n.js?v=30";
 
 export const BOT_USER = "learn_mirai_bot";   // @ belgisisiz
+export const BOT_URL = "https://mirai-bot.okabrat707.workers.dev";
+// Botga "tekshir" signali: oflayn odamga Telegram bildirishnomasi darhol ketadi
+export function botPing() { try { fetch(BOT_URL + "/ping", { method: "POST", keepalive: true }).catch(() => {}); } catch (e) {} }
 let C;
 export function initTg(ctx) { C = ctx; }
 const TW = () => window.Telegram && window.Telegram.WebApp;
@@ -12,13 +15,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 addT({
   uz: { tg_title: "Telegram bildirishnomalari", tg_desc: "Yangi xabarlar, do'stlik so'rovlari va kunlik eslatma (19:00) Telegram'ga keladi.",
     tg_link: "📲 Telegramga ulash", tg_linked: "✅ Ulangan", tg_off: "🔕 O'chirilgan", tg_turn_on: "Yoqish", tg_turn_off: "O'chirish", tg_unlink: "Uzish",
-    tg_wait: "Botda «Start» ni bosing — 10 daqiqa ichida ulanish tasdiqlanadi.", tg_open_bot: "Botni ochish" },
+    tg_wait: "Botda «Start» ni bosing — ulanish darhol tasdiqlanadi.", tg_open_bot: "Botni ochish" },
   en: { tg_title: "Telegram notifications", tg_desc: "New messages, friend requests and a daily reminder (19:00) are sent to Telegram.",
     tg_link: "📲 Connect Telegram", tg_linked: "✅ Connected", tg_off: "🔕 Off", tg_turn_on: "Turn on", tg_turn_off: "Turn off", tg_unlink: "Disconnect",
-    tg_wait: "Press «Start» in the bot — the connection is confirmed within 10 minutes.", tg_open_bot: "Open bot" },
+    tg_wait: "Press «Start» in the bot — the connection is confirmed instantly.", tg_open_bot: "Open bot" },
   ru: { tg_title: "Уведомления в Telegram", tg_desc: "Новые сообщения, запросы в друзья и ежедневное напоминание (19:00) приходят в Telegram.",
     tg_link: "📲 Подключить Telegram", tg_linked: "✅ Подключено", tg_off: "🔕 Выключено", tg_turn_on: "Включить", tg_turn_off: "Выключить", tg_unlink: "Отключить",
-    tg_wait: "Нажмите «Start» в боте — подключение подтвердится в течение 10 минут.", tg_open_bot: "Открыть бота" },
+    tg_wait: "Нажмите «Start» в боте — подключение подтвердится сразу.", tg_open_bot: "Открыть бота" },
 });
 
 // Mini App: sahifa ochilganda
@@ -35,6 +38,7 @@ export async function tgAutoLink() {
     if (sessionStorage.getItem(key)) return;
     await setDoc(doc(C.db, "tglink", uid), { uid, init: w.initData, at: Date.now() });
     sessionStorage.setItem(key, 1);
+    botPing();
   } catch (e) { console.warn("tg link", e); }
 }
 
