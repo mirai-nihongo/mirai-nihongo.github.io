@@ -1075,3 +1075,23 @@ body.chat-docked main.wrap,body.chat-docked .foot{max-width:min(1080px,calc(100v
 @media (max-width:600px){.us-pop{position:fixed;left:4vw;right:4vw;top:64px;width:auto}}
 .us-pop{background:var(--card)!important;backdrop-filter:none;opacity:1}
 @media (max-width:600px){.fr-btn{padding:6px 9px;margin-right:4px}.us-wrap{margin-left:auto}}
+/* Do'stlar: chiroyli qidiruv */
+.fr-search{position:relative;overflow:hidden}
+.fr-search::after{content:"友";position:absolute;right:-10px;top:-30px;font:900 170px var(--jp-serif);color:var(--red);opacity:.06;pointer-events:none}
+.fs-head{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.fs-head h1{margin:0;font-size:26px}
+.fs-head p{margin:2px 0 0}
+.fs-ico{width:52px;height:52px;border-radius:14px;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:700;font-family:var(--jp-serif);flex-shrink:0;box-shadow:0 6px 16px rgba(215,58,49,.3)}
+.sbar{position:relative;display:flex;align-items:center}
+.sbar svg{position:absolute;left:16px;width:20px;height:20px;fill:none;stroke:var(--ink2);stroke-width:2.2;stroke-linecap:round;pointer-events:none;transition:stroke .15s}
+.sbar input{width:100%;margin:0;padding:14px 18px 14px 48px;font:500 16px Sora,sans-serif;border:2px solid var(--line);border-radius:999px;background:var(--field);color:var(--ink);transition:border-color .15s,box-shadow .15s;-webkit-appearance:none;appearance:none}
+.sbar input::placeholder{color:var(--ink2);opacity:.75}
+.sbar input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 4px rgba(215,58,49,.15)}
+.sbar:focus-within svg{stroke:var(--red)}
+.sbar input::-webkit-search-cancel-button{cursor:pointer}
+.sbar.sm input{padding:10px 14px 10px 42px;font-size:15px}
+.sbar.sm svg{left:14px;width:18px;height:18px}
+.fs-hint{margin:12px 4px 0}
+#fr-res .fr-row,#us-res .fr-row{transition:border-color .15s,transform .15s}
+#fr-res .fr-row:hover,#us-res .fr-row:hover{border-color:var(--sakura);transform:translateY(-1px)}
+input[type=search]{font-family:inherit}
