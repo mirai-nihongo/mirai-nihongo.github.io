@@ -160,6 +160,7 @@ service cloud.firestore {
     }
     match /botstate/{uid} { allow read, write: if isBot(); }
     match /botmeta/{id} { allow read, write: if isBot(); }
+    match /botsubs/{id} { allow read, write: if isBot(); }
 
     // Do'stlik: id = ikki uid (alifbo tartibida) "_" bilan; from so'rov yuboradi, to qabul qiladi
     function pid(a, b) { return a < b ? a + '_' + b : b + '_' + a; }

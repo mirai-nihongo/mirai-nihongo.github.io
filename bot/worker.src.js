@@ -125,10 +125,71 @@ async function linkUser(uid, from) {
 }
 
 // ---------- Telegram buyruqlari (webhook) ----------
-async function onUpdate(up) {
-  const m = up.message; if (!m || !m.text || m.chat.type !== "private") return;
-  const [cmd, arg] = m.text.trim().split(/\s+/);
+// ---------- Admin: yangilik tarqatish, statistika ----------
+async function isAdminChat(chatId) {
+  const mine = (await list("tgusers")).filter(x => x.chat === chatId);
+  if (!mine.length) return false;
+  const us = await getMany("users", mine.map(x => x.id));
+  return Object.values(us).some(u => u.username_lc === "kenjayev");
+}
+async function audience() {          // botni boshlaganlar + saytga ulanganlar (bildirishnoma yoqilgan)
+  const [subs, tus] = await Promise.all([list("botsubs"), list("tgusers")]);
+  const ids = new Set(subs.filter(x => !x.blocked).map(x => Number(x.id)));
+  tus.forEach(t => { if (t.chat) { if (t.on) ids.add(t.chat); else ids.delete(t.chat); } });
+  return [...ids];
+}
+const ADMIN_HELP = `🛡 <b>Admin buyruqlari</b>
+/yangilik matn — hammaga yangilik yuborish
+yoki: rasm/video/matnni botga yuboring va unga <b>javob</b> (reply) qilib /yangilik yozing — aynan o'sha xabar tarqatiladi
+/stat — obunachilar soni`;
+async function onAdmin(m, cmd) {
+  if (cmd === "/stat") {
+    const [subs, tus] = await Promise.all([list("botsubs"), list("tgusers")]);
+    return send(m.chat.id, `📊 Botni boshlaganlar: <b>${subs.length}</b> (bloklagan: ${subs.filter(x => x.blocked).length})\nSaytga ulanganlar: <b>${tus.length}</b> (bildirishnoma yoqilgan: ${tus.filter(t => t.on).length})\nYangilik oladiganlar: <b>${(await audience()).length}</b>`);
+  }
+  // /yangilik
+  const text = m.text.replace(/^\/yangilik(@\w+)?\s*/, "").trim();
+  let src;
+  if (m.reply_to_message) src = { chat: m.chat.id, id: m.reply_to_message.message_id };
+  else if (text) {
+    const r = await send(m.chat.id, "📢 " + h(text));
+    src = { chat: m.chat.id, id: r.result.message_id };
+  } else return send(m.chat.id, ADMIN_HELP);
+  const n = (await audience()).length;
+  await setDoc("botmeta/pending", { chat: src.chat, id: src.id, at: Date.now() });
+  return tg("sendMessage", { chat_id: m.chat.id, reply_to_message_id: src.id, text: `Yuqoridagi xabar <b>${n}</b> kishiga yuborilsinmi?`, parse_mode: "HTML",
+    reply_markup: { inline_keyboard: [[{ text: "✅ Yuborish", callback_data: "bc_yes" }, { text: "❌ Bekor qilish", callback_data: "bc_no" }]] } });
+}
+async function onCallback(q) {
   await login();
+  if (!(await isAdminChat(q.from.id))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Faqat admin uchun" });
+  const p = await getDoc("botmeta/pending");
+  await tg("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
+  if (q.data !== "bc_yes" || !p) { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Bekor qilindi" }); return delDoc("botmeta/pending"); }
+  await delDoc("botmeta/pending");
+  await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Yuborilmoqda…" });
+  const ids = await audience();
+  let ok = 0, bad = 0;
+  for (const id of ids) {
+    const r = await tg("copyMessage", { chat_id: id, from_chat_id: p.chat, message_id: p.id,
+      reply_markup: { inline_keyboard: [[appBtn("🌸 MIRAI ni ochish")]] } });
+    if (r.ok) ok++; else { bad++; if (r.error_code === 403) await setDoc(`botsubs/${id}`, { blocked: true }).catch(() => {}); }
+    await new Promise(r => setTimeout(r, 40));
+  }
+  return send(q.message.chat.id, `✅ Yuborildi: <b>${ok}</b>${bad ? ` · yetmadi: ${bad} (botni bloklaganlar)` : ""}`);
+}
+
+async function onUpdate(up) {
+  if (up.callback_query) return onCallback(up.callback_query);
+  const m = up.message; if (!m || m.chat.type !== "private") return;
+  await login();
+  await setDoc(`botsubs/${m.chat.id}`, { name: [m.from.first_name, m.from.last_name].filter(Boolean).join(" "), user: m.from.username || "", at: Date.now(), blocked: false }).catch(() => {});
+  if (!m.text) return;
+  const [cmd, arg] = m.text.trim().split(/\s+/);
+  if (["/yangilik", "/stat", "/admin"].includes(cmd.replace(/@\w+$/, ""))) {
+    if (!(await isAdminChat(m.chat.id))) return send(m.chat.id, "Bu buyruq faqat admin uchun.");
+    return cmd.startsWith("/admin") ? send(m.chat.id, ADMIN_HELP) : onAdmin(m, cmd.replace(/@\w+$/, ""));
+  }
   if (cmd === "/start") {
     if (arg && /^[A-Za-z0-9_-]{8,40}$/.test(arg)) {
       const l = await getDoc(`tglink/${arg}`);
@@ -219,7 +280,7 @@ async function daily() {
 async function setup(origin) {
   const secret = hex(await hmac(TOKEN, "webhook")).slice(0, 48);
   const out = {};
-  out.webhook = await tg("setWebhook", { url: origin + "/tg", secret_token: secret, allowed_updates: ["message"], drop_pending_updates: false });
+  out.webhook = await tg("setWebhook", { url: origin + "/tg", secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: false });
   out.menu = await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "MIRAI", web_app: { url: SITE } } });
   out.cmds = await tg("setMyCommands", { commands: [{ command: "start", description: "Boshlash" }, { command: "on", description: "Bildirishnomalarni yoqish" },
     { command: "stop", description: "Bildirishnomalarni o'chirish" }, { command: "help", description: "Yordam" }] });
