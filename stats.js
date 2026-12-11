@@ -1,7 +1,7 @@
 // Foydalanuvchi faolligi: bo'limlar bo'yicha testlar (kinds), saytda o'tkazilgan vaqt, faol kunlar.
 // Bu maydonlar users/{uid} hujjatida turadi — reyting (liderlar) shulardan tuziladi.
 import { doc, getDocs, collection, updateDoc, increment } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { SCORE_V, recomputeAll } from "./scoring.js?v=28";
+import { SCORE_V, recomputeAll } from "./scoring.js?v=29";
 
 export const KINDS = ["kanji", "vocab", "sent", "read"];
 export const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };

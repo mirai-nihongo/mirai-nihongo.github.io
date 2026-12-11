@@ -8,25 +8,26 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=28";
-import { KANJI } from "./kanji-data.js?v=28";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=28";
-import { READINGS } from "./reading-data.js?v=28";
-import { GQ } from "./grammar-data.js?v=28";
-import { LISTEN } from "./listen-data.js?v=28";
-import { VOCAB } from "./vocab-data.js?v=28";
-import { SENTENCES } from "./sentence-data.js?v=28";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=28";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=28";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=28";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=28";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=28";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=29";
+import { KANJI } from "./kanji-data.js?v=29";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=29";
+import { READINGS } from "./reading-data.js?v=29";
+import { GQ } from "./grammar-data.js?v=29";
+import { LISTEN } from "./listen-data.js?v=29";
+import { VOCAB } from "./vocab-data.js?v=29";
+import { SENTENCES } from "./sentence-data.js?v=29";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=29";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=29";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=29";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=29";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=29";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=28";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=28";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=28";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=28";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=28";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=29";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=29";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=29";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=29";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=29";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=29";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -1154,6 +1155,8 @@ async function viewStudy(params) {
 initPractice({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 initReading({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 initDrills({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
+initTg({ db, S });
+tgReady();
 initMod1({ db, S, page, errorPage: (m, k) => errorPage(m, k) });
 initFriends({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k) });
 initSocial({ db, auth, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k), route: () => route(), onAuth: u => onAuth(u), EMAIL_DOMAIN, createRoom: u => createRoom(u) });
@@ -1177,7 +1180,7 @@ async function route() {
       case undefined: return await viewHub();
       case "kanji": return await viewHome();
       case "login": case "register": case "forgot": return go("#/");
-      case "profile": return viewMyProfile();
+      case "profile": { await viewMyProfile(); app.insertAdjacentHTML("beforeend", tgCardHTML()); return tgCardWire(); }
       case "contact": return await viewContact();
       case "friends": return await viewFriends();
       case "chat": return await viewChat(parts[1]);
@@ -1260,7 +1263,7 @@ async function onAuth(user) {
       if (!S.profile) { flash(t("account_deleted"), "error"); await signOut(auth); return; }
       if (S.profile.disabled) { flash(t(S.profile.moved ? "account_moved" : "account_blocked"), "error"); S.profile = null; await signOut(auth); return; }
       try { await syncStats(db, user.uid, S.profile); } catch (e) { console.warn("stats", e); }
-      startPresence(); startInvites(); startFriends();
+      startPresence(); startInvites(); startFriends(); tgAutoLink();
     } catch (e) { console.error(e); flash(t("load_failed") + ": " + e.message, "error"); }
   }
   S.ready = true;
