@@ -133,7 +133,7 @@ function renderHeader(active) {
   $("#um-prof").textContent = "👤 " + t("nav_profile");
   $("#um-ct").textContent = "✉️ " + t("nav_contact");
   $("#um-fr").textContent = "👥 " + t("nav_friends");
-  frBadge(); searchBtn(); initSearch();
+  frBadge();
   $("#logout").textContent = t("logout");
   const dark = document.documentElement.dataset.theme === "dark";
   $("#themesw").textContent = dark ? "☀️" : "🌙";
