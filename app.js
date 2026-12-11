@@ -8,26 +8,26 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=30";
-import { KANJI } from "./kanji-data.js?v=30";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=30";
-import { READINGS } from "./reading-data.js?v=30";
-import { GQ } from "./grammar-data.js?v=30";
-import { LISTEN } from "./listen-data.js?v=30";
-import { VOCAB } from "./vocab-data.js?v=30";
-import { SENTENCES } from "./sentence-data.js?v=30";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=30";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=30";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=30";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=30";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=30";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=31";
+import { KANJI } from "./kanji-data.js?v=31";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=31";
+import { READINGS } from "./reading-data.js?v=31";
+import { GQ } from "./grammar-data.js?v=31";
+import { LISTEN } from "./listen-data.js?v=31";
+import { VOCAB } from "./vocab-data.js?v=31";
+import { SENTENCES } from "./sentence-data.js?v=31";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=31";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=31";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=31";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=31";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=31";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=30";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=30";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=30";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=30";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=30";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=30";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=31";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=31";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=31";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=31";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=31";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=31";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;

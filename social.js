@@ -4,8 +4,8 @@ import {
   serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=30";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=30";
+import { t, addT } from "./i18n.js?v=31";
+import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=31";
 
 let C;
 export function initSocial(ctx) { C = ctx; }
@@ -384,6 +384,7 @@ export function viewForgot() {
     <h1>${t("fp_title")}</h1>
     <p class="muted">${t("fp_intro")}</p>
     <ol class="fp-steps"><li>${t("fp_s1")}</li><li>${t("fp_s2")}</li><li>${t("fp_s3")}</li></ol>
+    <a class="tg-box tg-bot" href="https://t.me/learn_mirai_bot?start=parol" target="_blank" rel="noopener"><span class="tg-ico">🤖</span><span><b>${t("fp_bot")}</b><br>${t("fp_bot_d")}</span><span class="tg-go">@learn_mirai_bot →</span></a>
     ${tgBox()}
     <div class="seg fp-tabs" id="fptabs"><button type="button" data-t="req" class="on">1. ${t("fp_tab_req")}</button><button type="button" data-t="code">2. ${t("fp_tab_code")}</button></div>
     <form id="fpreq">
@@ -536,7 +537,7 @@ addT({
     fp_s3: "\"Kod bor\" bo'limida kodni kiriting va yangi parol qo'ying — natijalaringiz saqlanadi.",
     fp_tab_req: "So'rov yuborish", fp_tab_code: "Kod bor", fp_note: "Siz bilan bog'lanish uchun (Telegram yoki telefon)", optional: "(ixtiyoriy)", fp_note_ph: "Masalan: @username yoki +998 90 123 45 67",
     fp_name: "Ismingiz", fp_name_ph: "Masalan: Aziz Karimov", tg_admin: "Admin Telegrami", tg_write: "Yozish",
-    fp_send: "So'rov yuborish", fp_sent: "So'rov adminga yuborildi. Kodni tezroq olish uchun Telegramda {0} ga yozing.", fp_already: "So'rovingiz allaqachon yuborilgan — admin javobini kuting yoki Telegramda {0} ga yozing.",
+    fp_bot: "Eng tezi — Telegram bot orqali", fp_bot_d: "Botda /parol yozing: Telegram hisobingizga ulangan bo'lsa kod darhol keladi, bo'lmasa admin tasdiqlaydi.", fp_send: "So'rov yuborish", fp_sent: "So'rov adminga yuborildi. Kodni tezroq olish uchun Telegramda {0} ga yozing.", fp_already: "So'rovingiz allaqachon yuborilgan — admin javobini kuting yoki Telegramda {0} ga yozing.",
     fp_no_user: "Bunday login topilmadi.", fp_code: "Tiklash kodi", fp_reset: "Parolni yangilash", fp_bad_code: "Kod noto'g'ri yoki muddati o'tgan. Admindan yangi kod so'rang.",
     fp_working: "Profilingiz yangilanmoqda… sahifani yopmang.", fp_done: "Parol yangilandi! Natijalaringiz joyida.", account_moved: "Parolingiz yangilangan — yangi parol bilan kiring.",
     rc_title: "{0} uchun tiklash kodi", rc_hint: "Kodni foydalanuvchiga bering. 24 soat amal qiladi va faqat bir marta ishlatiladi.",
@@ -570,7 +571,7 @@ addT({
     fp_s3: "In \"I have a code\", enter the code and a new password — your results are kept.",
     fp_tab_req: "Send request", fp_tab_code: "I have a code", fp_note: "How to contact you (Telegram or phone)", optional: "(optional)", fp_note_ph: "E.g.: @username or +998 90 123 45 67",
     fp_name: "Your name", fp_name_ph: "E.g.: Aziz Karimov", tg_admin: "Admin on Telegram", tg_write: "Message",
-    fp_send: "Send request", fp_sent: "Request sent to the admin. To get the code faster, message {0} on Telegram.", fp_already: "Your request was already sent — wait for the admin or message {0} on Telegram.",
+    fp_bot: "Fastest — via our Telegram bot", fp_bot_d: "Send /parol to the bot: if your account is linked to Telegram you get the code instantly, otherwise the admin approves it.", fp_send: "Send request", fp_sent: "Request sent to the admin. To get the code faster, message {0} on Telegram.", fp_already: "Your request was already sent — wait for the admin or message {0} on Telegram.",
     fp_no_user: "No such login.", fp_code: "Reset code", fp_reset: "Set new password", fp_bad_code: "The code is wrong or expired. Ask the admin for a new one.",
     fp_working: "Updating your profile… don't close the page.", fp_done: "Password updated! Your results are all here.", account_moved: "Your password was reset — sign in with the new one.",
     rc_title: "Reset code for {0}", rc_hint: "Give the code to the user. Valid for 24 hours, single use.",
@@ -604,7 +605,7 @@ addT({
     fp_s3: "Во вкладке «Есть код» введите код и новый пароль — результаты сохранятся.",
     fp_tab_req: "Отправить запрос", fp_tab_code: "Есть код", fp_note: "Как с вами связаться (Telegram или телефон)", optional: "(необязательно)", fp_note_ph: "Например: @username или +998 90 123 45 67",
     fp_name: "Ваше имя", fp_name_ph: "Например: Азиз Каримов", tg_admin: "Админ в Telegram", tg_write: "Написать",
-    fp_send: "Отправить запрос", fp_sent: "Запрос отправлен админу. Чтобы получить код быстрее, напишите {0} в Telegram.", fp_already: "Запрос уже отправлен — дождитесь ответа админа или напишите {0} в Telegram.",
+    fp_bot: "Быстрее всего — через Telegram-бота", fp_bot_d: "Напишите боту /parol: если аккаунт привязан к Telegram, код придёт сразу, иначе его подтвердит админ.", fp_send: "Отправить запрос", fp_sent: "Запрос отправлен админу. Чтобы получить код быстрее, напишите {0} в Telegram.", fp_already: "Запрос уже отправлен — дождитесь ответа админа или напишите {0} в Telegram.",
     fp_no_user: "Такой логин не найден.", fp_code: "Код восстановления", fp_reset: "Задать новый пароль", fp_bad_code: "Код неверный или истёк. Попросите у админа новый.",
     fp_working: "Обновляем профиль… не закрывайте страницу.", fp_done: "Пароль обновлён! Все результаты на месте.", account_moved: "Пароль был восстановлен — войдите с новым паролем.",
     rc_title: "Код восстановления для {0}", rc_hint: "Передайте код пользователю. Действует 24 часа, одноразовый.",

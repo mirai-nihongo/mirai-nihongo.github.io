@@ -6,10 +6,10 @@
 // • Variant ko'p bo'lsa qiyinroq: 4 ta ×1.0, 6 ta ×1.1, 8 ta ×1.2; ○/× ×0.8
 // • Bir xil narsa allaqachon o'zlashtirilgan bo'lsa (ketma-ket 3 marta to'g'ri) — ×0.6
 // • Aniqlik: ×(0.4 + 0.6 × aniqlik) — tavakkal bosib chiqish foyda bermaydi; 90%+ bo'lsa +10% bonus
-import { KANJI } from "./kanji-data.js?v=30";
-import { LESSONS } from "./vocab-data.js?v=30";
-import { LMAP } from "./listen-data.js?v=30";
-import { READINGS } from "./reading-data.js?v=30";
+import { KANJI } from "./kanji-data.js?v=31";
+import { LESSONS } from "./vocab-data.js?v=31";
+import { LMAP } from "./listen-data.js?v=31";
+import { READINGS } from "./reading-data.js?v=31";
 
 export const SCORE_V = 2;
 const KU = {}; KANJI.forEach(k => KU[k.id] = k.u);

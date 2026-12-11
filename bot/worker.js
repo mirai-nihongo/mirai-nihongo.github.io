@@ -65,6 +65,7 @@ function enc(v) {
   if (typeof v === "boolean") return { booleanValue: v };
   if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
   if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
+  if (v.__ts) return { timestampValue: new Date(v.__ts).toISOString() };
   return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } };
 }
 const docOut = d => ({ id: d.name.split("/").pop(), ...decF(d.fields || {}) });
@@ -115,6 +116,7 @@ const WELCOME = `🌸 <b>MIRAI 未来</b> — yapon tilini o'rganish sayti botig
 • Saytga kirsangiz, hisobingiz shu Telegram bilan avtomatik bog'lanadi
 • Shundan keyin yangi xabarlar, do'stlik so'rovlari va kunlik eslatmalar shu yerga keladi
 
+/parol — parolni unutdingizmi? Tiklash kodi oling
 /stop — bildirishnomalarni o'chirish · /help — yordam`;
 
 async function linkUser(uid, from) {
@@ -125,6 +127,78 @@ async function linkUser(uid, from) {
 }
 
 // ---------- Telegram buyruqlari (webhook) ----------
+// ---------- Parolni tiklash ----------
+const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const newCode = () => [...crypto.getRandomValues(new Uint32Array(8))].map(x => CODE_ABC[x % CODE_ABC.length]).join("");
+const FORGOT = SITE + "#/forgot";
+async function adminChat() {
+  const un = await getDoc("usernames/kenjayev"); if (!un) return null;
+  const tus = (await list("tgusers")).filter(t => t.chat);
+  const us = await getMany("users", tus.map(t => t.id));
+  const t = tus.find(t => us[t.id] && us[t.id].username_lc === "kenjayev");
+  return t ? t.chat : null;
+}
+async function issueCode(lc) {
+  const un = await getDoc(`usernames/${lc}`); if (!un) return null;
+  const code = newCode();
+  await setDoc(`resets/${lc}`, { uid: un.uid, code, exp: { __ts: Date.now() + 864e5 }, at: Date.now() });
+  await delDoc(`resetReq/${lc}`).catch(() => {});
+  return code.slice(0, 4) + "-" + code.slice(4);
+}
+const codeMsg = (lc, code) => `🔑 <b>${h(lc)}</b> uchun tiklash kodi:\n\n<code>${code}</code>\n\nKod 24 soat amal qiladi. Saytda «Parolni unutdim» → «2. Kodni kiritish» bo'limiga login, shu kod va yangi parolni kiriting. Natijalaringiz saqlanib qoladi.`;
+const codeBtn = [[{ text: "🔐 Parolni tiklash sahifasi", url: FORGOT }]];
+// /parol — Telegram hisobga ulangan bo'lsa kod darhol, aks holda admin tasdiqlaydi
+async function onParol(m, lcArg) {
+  const chat = m.chat.id;
+  const mine = (await list("tgusers")).filter(x => x.chat === chat);
+  const us = await getMany("users", mine.map(x => x.id));
+  const linked = Object.values(us).filter(u => !u.moved && !u.disabled).map(u => u.username_lc).filter(Boolean);
+  let lc = (lcArg || "").trim().toLowerCase().replace(/^@/, "");
+  if (!lc && linked.length === 1) lc = linked[0];
+  if (!lc) {
+    await setDoc(`botsubs/${chat}`, { await: "parol" });
+    return send(chat, "🔑 <b>Parolni tiklash</b>\nSaytdagi loginingizni yozing (masalan: <code>aziza</code>).");
+  }
+  if (!/^[a-z0-9_.]{3,20}$/.test(lc)) return send(chat, "⚠️ Login noto'g'ri. Qaytadan /parol deb yozing.");
+  const un = await getDoc(`usernames/${lc}`);
+  if (!un) return send(chat, `⚠️ <b>${h(lc)}</b> degan foydalanuvchi topilmadi. Loginni tekshirib, qaytadan /parol deb yozing.`);
+  if (linked.includes(lc)) {                       // Telegram shu hisobga ulangan — shaxs tasdiqlangan
+    const code = await issueCode(lc);
+    return send(chat, codeMsg(lc, code), codeBtn);
+  }
+  const prev = await getDoc(`tgreset/${lc}`);
+  if (prev && Date.now() - prev.at < 30 * 60e3) return send(chat, "⏳ So'rovingiz allaqachon adminga yuborilgan. Tez orada kod shu yerga keladi.");
+  const adm = await adminChat();
+  if (!adm) return send(chat, `Admin hozir botga ulanmagan. Iltimos, Telegramda @kfurqatt ga yozing.`);
+  const name = [m.from.first_name, m.from.last_name].filter(Boolean).join(" ");
+  await setDoc(`tgreset/${lc}`, { chat, name, user: m.from.username || "", at: Date.now() });
+  await tg("sendMessage", { chat_id: adm, parse_mode: "HTML",
+    text: `🔑 <b>Parol tiklash so'rovi</b>\nLogin: <b>${h(lc)}</b>\nTelegram: ${h(name)}${m.from.username ? " (@" + h(m.from.username) + ")" : ""}\n\nBu hisob Telegramga ulanmagan — shaxsini tekshirib, kod bering.`,
+    reply_markup: { inline_keyboard: [[{ text: "✅ Kod berish", callback_data: "rc_ok:" + lc }, { text: "❌ Rad etish", callback_data: "rc_no:" + lc }]] } });
+  return send(chat, "📨 So'rovingiz adminga yuborildi. Admin tasdiqlashi bilan kod shu yerga keladi.");
+}
+async function onResetCallback(q) {
+  const [act, lc] = q.data.split(":");
+  const done = txt => tg("editMessageText", { chat_id: q.message.chat.id, message_id: q.message.message_id, text: txt, parse_mode: "HTML" });
+  if (act === "rc_adm") {                          // saytdan kelgan so'rov: kod adminga beriladi
+    const code = await issueCode(lc);
+    await tg("answerCallbackQuery", { callback_query_id: q.id });
+    return done(code ? `✅ <b>${h(lc)}</b> uchun kod: <code>${code}</code>\n(24 soat amal qiladi — foydalanuvchiga yuboring)` : "Foydalanuvchi topilmadi.");
+  }
+  const r = await getDoc(`tgreset/${lc}`);
+  await tg("answerCallbackQuery", { callback_query_id: q.id });
+  if (!r) return done(`So'rov topilmadi (${h(lc)}).`);
+  await delDoc(`tgreset/${lc}`);
+  if (act === "rc_no") {
+    await send(r.chat, "❌ Admin parol tiklash so'rovingizni rad etdi. Savollar bo'lsa @kfurqatt ga yozing.");
+    return done(`❌ <b>${h(lc)}</b> so'rovi rad etildi.`);
+  }
+  const code = await issueCode(lc);
+  if (!code) return done("Foydalanuvchi topilmadi.");
+  await send(r.chat, codeMsg(lc, code), codeBtn);
+  return done(`✅ <b>${h(lc)}</b> uchun kod ${h(r.name)} ga yuborildi.`);
+}
+
 // ---------- Admin: yangilik tarqatish, statistika ----------
 async function isAdminChat(chatId) {
   const mine = (await list("tgusers")).filter(x => x.chat === chatId);
@@ -163,6 +237,7 @@ async function onAdmin(m, cmd) {
 async function onCallback(q) {
   await login();
   if (!(await isAdminChat(q.from.id))) return tg("answerCallbackQuery", { callback_query_id: q.id, text: "Faqat admin uchun" });
+  if (/^rc_/.test(q.data)) return onResetCallback(q);
   const p = await getDoc("botmeta/pending");
   await tg("editMessageReplyMarkup", { chat_id: q.message.chat.id, message_id: q.message.message_id, reply_markup: { inline_keyboard: [] } });
   if (q.data !== "bc_yes" || !p) { await tg("answerCallbackQuery", { callback_query_id: q.id, text: "Bekor qilindi" }); return delDoc("botmeta/pending"); }
@@ -186,6 +261,11 @@ async function onUpdate(up) {
   await setDoc(`botsubs/${m.chat.id}`, { name: [m.from.first_name, m.from.last_name].filter(Boolean).join(" "), user: m.from.username || "", at: Date.now(), blocked: false }).catch(() => {});
   if (!m.text) return;
   const [cmd, arg] = m.text.trim().split(/\s+/);
+  if (cmd === "/parol" || (cmd === "/start" && arg === "parol")) return onParol(m, cmd === "/parol" ? arg : "");
+  if (!cmd.startsWith("/")) {
+    const sub = await getDoc(`botsubs/${m.chat.id}`);
+    if (sub && sub.await === "parol") { await setDoc(`botsubs/${m.chat.id}`, { await: "" }); return onParol(m, cmd); }
+  }
   if (["/yangilik", "/stat", "/admin"].includes(cmd.replace(/@\w+$/, ""))) {
     if (!(await isAdminChat(m.chat.id))) return send(m.chat.id, "Bu buyruq faqat admin uchun.");
     return cmd.startsWith("/admin") ? send(m.chat.id, ADMIN_HELP) : onAdmin(m, cmd.replace(/@\w+$/, ""));
@@ -207,7 +287,7 @@ async function onUpdate(up) {
     if (!mine.length) return send(m.chat.id, "Bu Telegram hali hech qaysi hisobga ulanmagan. Pastdagi tugma orqali saytga kiring — hisob avtomatik ulanadi.", [[appBtn("🌸 MIRAI ni ochish")]]);
     return send(m.chat.id, cmd === "/on" ? "🔔 Bildirishnomalar yoqildi." : "🔕 Bildirishnomalar o'chirildi. Qayta yoqish: /on");
   }
-  return send(m.chat.id, `ℹ️ <b>Buyruqlar</b>\n/start — boshlash\n/on — bildirishnomalarni yoqish\n/stop — o'chirish\n\nSaytni ochish uchun pastdagi tugmani bosing.`, [[appBtn("🌸 MIRAI ni ochish")]]);
+  return send(m.chat.id, `ℹ️ <b>Buyruqlar</b>\n/start — boshlash\n/parol — parolni tiklash kodi olish\n/on — bildirishnomalarni yoqish\n/stop — o'chirish\n\nSaytni ochish uchun pastdagi tugmani bosing.`, [[appBtn("🌸 MIRAI ni ochish")]]);
 }
 
 // ---------- Bildirishnomalar ----------
@@ -224,6 +304,19 @@ async function scan(instant) {
       if (u && (!was || was.chat !== fromU.id)) await send(fromU.id, `✅ Hisobingiz ulandi: <b>${h(u.username)}</b>\nYangi xabarlar, do'stlik so'rovlari va kunlik eslatmalar shu yerga keladi. O'chirish: /stop`);
     }
     await delDoc(`tglink/${l.id}`);
+  }
+  // 1b) saytdan "parolni unutdim" so'rovlari → adminga Telegramda
+  const reqs = await since("resetReq", "at", from);
+  if (reqs.length) {
+    const seen = (await getDoc("botmeta/resetreq")) || {};
+    const fresh = reqs.filter(r => r.at > (seen.last || 0));
+    if (fresh.length) {
+      const adm = await adminChat();
+      if (adm) for (const r of fresh) await tg("sendMessage", { chat_id: adm, parse_mode: "HTML",
+        text: `🔑 <b>Saytdan parol tiklash so'rovi</b>\nLogin: <b>${h(r.lc)}</b>\nIzoh: ${h(r.note)}`,
+        reply_markup: { inline_keyboard: [[{ text: "🔑 Kod yaratish", callback_data: "rc_adm:" + r.lc }]] } });
+      await setDoc("botmeta/resetreq", { last: Math.max(...fresh.map(r => r.at)) });
+    }
   }
   // 2) yangi xabarlar va so'rovlar
   const [chats, frs] = await Promise.all([since("chats", "lastAt", from), since("friends", "at", from)]);
@@ -283,7 +376,7 @@ async function setup(origin) {
   out.webhook = await tg("setWebhook", { url: origin + "/tg", secret_token: secret, allowed_updates: ["message", "callback_query"], drop_pending_updates: false });
   out.menu = await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "MIRAI", web_app: { url: SITE } } });
   out.cmds = await tg("setMyCommands", { commands: [{ command: "start", description: "Boshlash" }, { command: "on", description: "Bildirishnomalarni yoqish" },
-    { command: "stop", description: "Bildirishnomalarni o'chirish" }, { command: "help", description: "Yordam" }] });
+    { command: "parol", description: "Parolni tiklash kodi" }, { command: "stop", description: "Bildirishnomalarni o'chirish" }, { command: "help", description: "Yordam" }] });
   return out;
 }
 

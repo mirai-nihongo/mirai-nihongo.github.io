@@ -4,9 +4,9 @@ import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, orderBy, limit, limitToLast,
   addDoc, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=30";
-import { botPing } from "./tgbot.js?v=30";
-import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=30";
+import { t, addT } from "./i18n.js?v=31";
+import { botPing } from "./tgbot.js?v=31";
+import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=31";
 
 let C;
 export function initFriends(ctx) { C = ctx; }

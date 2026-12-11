@@ -10,6 +10,8 @@ service cloud.firestore {
       return signedIn() && get(/databases/$(database)/documents/users/$(me())).data.isAdmin == true;
     }
     // Parolni tiklash: yangi akkaunt admin bergan kod bilan eski profilni o'ziga oladi
+    // Telegram bot (Cloudflare Worker) hisobi
+    function isBot() { return signedIn() && request.auth.uid == 'WtwaN64CXTX3P6qJSfaMgWhfaXq1'; }
     function hasClaim() { return signedIn() && exists(/databases/$(database)/documents/claims/$(me())); }
     function claim() { return get(/databases/$(database)/documents/claims/$(me())).data; }
 
@@ -36,7 +38,7 @@ service cloud.firestore {
 
     // Admin bergan tiklash kodi (faqat admin ko'radi)
     match /resets/{lc} {
-      allow read, create, update: if isAdmin();
+      allow read, create, update: if isAdmin() || isBot();
       allow delete: if (hasClaim() && claim().lc == lc) || isAdmin();
     }
     // Kod bilan tiklash: kod to'g'ri va muddati o'tmagan bo'lsagina yoziladi
@@ -57,7 +59,7 @@ service cloud.firestore {
         && request.resource.data.note is string && request.resource.data.note.size() <= 200
         && request.resource.data.at is number
         && exists(/databases/$(database)/documents/usernames/$(lc));
-      allow read, delete: if isAdmin();
+      allow read, delete: if isAdmin() || isBot();
     }
 
     // 1-o'rin egasi va qachondan beri (oltin nom uchun 1 hafta hisoblanadi)
@@ -142,7 +144,6 @@ service cloud.firestore {
     }
 
     // ---- Telegram bot (GitHub Actions'da ishlaydi, o'z Firebase hisobi bilan) ----
-    function isBot() { return signedIn() && request.auth.uid == 'WtwaN64CXTX3P6qJSfaMgWhfaXq1'; }
     // Ulash so'rovi: Mini App initData (id = uid) yoki /start kodi (id = tasodifiy kod)
     match /tglink/{id} {
       allow create: if signedIn() && request.resource.data.uid == me()
@@ -161,6 +162,7 @@ service cloud.firestore {
     match /botstate/{uid} { allow read, write: if isBot(); }
     match /botmeta/{id} { allow read, write: if isBot(); }
     match /botsubs/{id} { allow read, write: if isBot(); }
+    match /tgreset/{lc} { allow read, write: if isBot(); }
 
     // Do'stlik: id = ikki uid (alifbo tartibida) "_" bilan; from so'rov yuboradi, to qabul qiladi
     function pid(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
