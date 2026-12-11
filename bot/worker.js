@@ -1,0 +1,255 @@
+// MIRAI Telegram bot — Cloudflare Worker (bepul). Yashirin sozlama: BOT_TOKEN.
+// • /tg     — Telegram webhook: /start, /on, /stop, /help — bir zumda javob
+// • /ping   — sayt xabar/so'rov yuborganda chaqiradi: oflayn foydalanuvchiga darhol bildirishnoma
+// • cron    — har daqiqada: o'qilmagan xabarlar, do'stlik so'rovlari, Mini App ulanishlari, 19:00 eslatma
+// • /setup  — bir marta: webhook, menyu tugmasi, buyruqlarni o'rnatadi
+const API_KEY = "AIzaSyBTOHbFPMPa9v-y9WAW5qSF8ibftyscTK4", PROJECT = "kanji-dojo-a6cd7";
+const SITE = "https://mirai-nihongo.github.io/", BOT_EMAIL = "mirai-bot@kanjidojo.app";
+const REMIND_HOUR = 19, TZ_OFF = 5 * 3600e3;
+const KJ = [["日","kun, quyosh","にち、じつ","ひ","日曜日","にちようび","yakshanba"],["月","oy","げつ、がつ","つき","月曜日","げつようび","dushanba"],["火","olov","か","ひ","火曜日","かようび","seshanba"],["水","suv","すい","みず","水曜日","すいようび","chorshanba"],["木","daraxt","もく","き","木曜日","もくようび","payshanba"],["金","oltin, pul","きん","かね","金曜日","きんようび","juma"],["土","yer, tuproq","ど","つち","土曜日","どようび","shanba"],["山","tog'","さん","やま","富士山","ふじさん","Fudzi tog'i"],["川","daryo","せん","かわ","小川","おがわ","soy, ariq"],["田","sholipoya, dala","でん","た","田中","たなか","Tanaka (familiya)"],["一","bir","いち","ひと(つ)","一つ","ひとつ","bitta"],["二","ikki","に","ふた(つ)","二つ","ふたつ","ikkita"],["三","uch","さん","みっ(つ)","三月","さんがつ","mart"],["四","to'rt","し","よん、よっ(つ)","四月","しがつ","aprel"],["五","besh","ご","いつ(つ)","五つ","いつつ","beshta"],["六","olti","ろく","むっ(つ)","六つ","むっつ","oltita"],["七","yetti","しち","なな","七月","しちがつ","iyul"],["八","sakkiz","はち","やっ(つ)","八つ","やっつ","sakkizta"],["九","to'qqiz","きゅう、く","ここの(つ)","九月","くがつ","sentyabr"],["十","o'n","じゅう","とお","十日","とおか","10-kun / 10 kun"],["百","yuz","ひゃく","","三百","さんびゃく","uch yuz"],["千","ming","せん","","千円","せんえん","ming iyen"],["万","o'n ming","まん","","一万円","いちまんえん","o'n ming iyen"],["円","iyen; doira","えん","まる(い)","百円","ひゃくえん","yuz iyen"],["学","o'qish, bilim","がく","まな(ぶ)","学生","がくせい","talaba"],["生","hayot, tug'ilmoq","せい、しょう","い(きる)、う(まれる)","先生","せんせい","o'qituvchi"],["先","oldin, oldingi","せん","さき","先月","せんげつ","o'tgan oy"],["会","uchrashmoq","かい","あ(う)","会社","かいしゃ","kompaniya"],["社","kompaniya, jamiyat","しゃ","","会社","かいしゃ","kompaniya"],["員","xodim, a'zo","いん","","会社員","かいしゃいん","kompaniya xodimi"],["医","tibbiyot, shifo","い","","医者","いしゃ","shifokor"],["者","kishi, odam","しゃ","もの","医者","いしゃ","shifokor"],["本","kitob, asos","ほん","もと","日本","にほん","Yaponiya"],["中","o'rta, ichida","ちゅう","なか","中国","ちゅうごく","Xitoy"],["国","mamlakat","こく","くに","外国","がいこく","chet el"],["人","odam","じん、にん","ひと","日本人","にほんじん","yapon"],["今","hozir","こん","いま","今日","きょう","bugun"],["朝","ertalab","ちょう","あさ","毎朝","まいあさ","har ertalab"],["昼","tush payti, kunduz","ちゅう","ひる","昼ごはん","ひるごはん","tushlik"],["晩","kechqurun","ばん","","今晩","こんばん","bu kecha"],["時","vaqt, soat","じ","とき","時間","じかん","vaqt"],["分","daqiqa; bo'lmoq","ふん、ぶん","わ(かる)","五分","ごふん","5 daqiqa"],["半","yarim","はん","","三時半","さんじはん","soat 3:30"],["午","peshin (tush)","ご","","午前","ごぜん","tushgacha, AM"],["前","old, oldin","ぜん","まえ","午前","ごぜん","tushgacha, AM"],["後","keyin, orqa","ご、こう","あと、うし(ろ)","午後","ごご","tushdan keyin, PM"],["休","dam olmoq","きゅう","やす(む)","休み","やすみ","dam olish"],["毎","har (bir)","まい","","毎日","まいにち","har kuni"],["何","nima","か","なに、なん","何時","なんじ","soat necha"],["行","bormoq","こう","い(く)","行く","いく","bormoq"],["来","kelmoq","らい","く(る)","来年","らいねん","kelasi yil"],["校","maktab","こう","","学校","がっこう","maktab"],["週","hafta","しゅう","","来週","らいしゅう","kelasi hafta"],["去","o'tgan, ketmoq","きょ","さ(る)","去年","きょねん","o'tgan yil"],["年","yil","ねん","とし","今年","ことし","bu yil"],["駅","bekat, vokzal","えき","","駅員","えきいん","bekat xodimi"],["電","elektr","でん","","電車","でんしゃ","elektropoyezd"],["車","mashina, arava","しゃ","くるま","電車","でんしゃ","elektropoyezd"],["自","o'z","じ","","自分","じぶん","o'zi"],["転","aylanmoq; yiqilmoq","てん","ころ(ぶ)","自転車","じてんしゃ","velosiped"],["動","harakatlanmoq","どう","うご(く)","自動車","じどうしゃ","avtomobil"],["高","baland; qimmat","こう","たか(い)","高校","こうこう","litsey (o'rta maktab)"],["安","arzon; xotirjam","あん","やす(い)","安い","やすい","arzon"],["大","katta","だい、たい","おお(きい)","大学","だいがく","universitet"],["小","kichik","しょう","ちい(さい)、こ","小学校","しょうがっこう","boshlang'ich maktab"],["新","yangi","しん","あたら(しい)","新聞","しんぶん","gazeta"],["古","eski","こ","ふる(い)","古い","ふるい","eski"],["青","ko'k","せい","あお(い)","青い","あおい","ko'k"],["白","oq","はく","しろ(い)","白い","しろい","oq"],["赤","qizil","せき","あか(い)","赤ちゃん","あかちゃん","chaqaloq"],["黒","qora","こく","くろ(い)","黒い","くろい","qora"],["上","yuqori, ust","じょう","うえ","上手","じょうず","usta, mohir"],["下","past, ost","か、げ","した","下さい","ください","bering, iltimos"],["父","ota","ふ","ちち","お父さん","おとうさん","ota"],["母","ona","ぼ","はは","お母さん","おかあさん","ona"],["子","bola","し","こ","子ども","こども","bola"],["手","qo'l","しゅ","て","上手","じょうず","usta, mohir"],["好","yoqtirmoq","こう","す(き)","好き","すき","yoqadi"],["主","asosiy; xo'jayin","しゅ","おも","主人","しゅじん","eri, xo'jayin"],["肉","go'sht","にく","","肉","にく","go'sht"],["魚","baliq","ぎょ","さかな","金魚","きんぎょ","oltin baliq"],["食","yemoq","しょく","た(べる)","食べ物","たべもの","ovqat"],["飲","ichmoq","いん","の(む)","飲み物","のみもの","ichimlik"],["物","narsa, buyum","ぶつ、もつ","もの","買い物","かいもの","xarid"],["近","yaqin","きん","ちか(い)","近い","ちかい","yaqin"],["間","oraliq, vaqt","かん","あいだ、ま","時間","じかん","vaqt"],["右","o'ng","う、ゆう","みぎ","右手","みぎて","o'ng qo'l"],["左","chap","さ","ひだり","左手","ひだりて","chap qo'l"],["外","tashqari","がい","そと","外国人","がいこくじん","chet ellik"],["男","erkak","だん","おとこ","男の人","おとこのひと","erkak kishi"],["女","ayol","じょ","おんな","女の子","おんなのこ","qizcha"],["犬","it","けん","いぬ","子犬","こいぬ","kuchukcha"],["書","yozmoq","しょ","か(く)","辞書","じしょ","lug'at"],["聞","eshitmoq, so'ramoq","ぶん","き(く)","新聞","しんぶん","gazeta"],["読","o'qimoq","どく","よ(む)","読書","どくしょ","kitob o'qish"],["見","ko'rmoq","けん","み(る)","見物","けんぶつ","tomosha"],["話","gapirmoq; hikoya","わ","はな(す)、はなし","電話","でんわ","telefon"],["買","sotib olmoq","ばい","か(う)","買い物","かいもの","xarid"],["起","turmoq, uyg'onmoq","き","お(きる)","起きる","おきる","uyg'onmoq"],["帰","qaytmoq","き","かえ(る)","帰国","きこく","vatanga qaytish"],["友","do'st","ゆう","とも","友達","ともだち","do'st"],["達","yetmoq; …lar","たつ","(だち)","友達","ともだち","do'st"],["茶","choy","ちゃ、さ","","お茶","おちゃ","choy"],["酒","sake, spirtli ichimlik","しゅ","さけ","お酒","おさけ","sake"],["写","nusxa olmoq, suratga olmoq","しゃ","うつ(す)","写真","しゃしん","fotosurat"],["真","haqiqiy, rost","しん","ま","写真","しゃしん","fotosurat"],["紙","qog'oz","し","かみ","手紙","てがみ","xat"],["映","aks etmoq","えい","うつ(る)","映画","えいが","kino"],["画","rasm","が、かく","","映画","えいが","kino"],["店","do'kon","てん","みせ","店員","てんいん","sotuvchi"],["英","Angliya; a'lo","えい","","英語","えいご","ingliz tili"],["語","til, so'z","ご","","日本語","にほんご","yapon tili"]];
+
+let TOKEN = "", ID_TOKEN = "", ID_EXP = 0;
+const enc8 = s => new TextEncoder().encode(s);
+async function hmac(key, data) {
+  const k = await crypto.subtle.importKey("raw", typeof key === "string" ? enc8(key) : key, { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  return new Uint8Array(await crypto.subtle.sign("HMAC", k, enc8(data)));
+}
+const hex = b => [...b].map(x => x.toString(16).padStart(2, "0")).join("");
+const b64u = b => btoa(String.fromCharCode(...b)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const h = s => String(s ?? "").replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+// ---------- Telegram ----------
+async function tg(method, body) {
+  if (globalThis.__TGMOCK) return globalThis.__TGMOCK(method, body);
+  const r = await fetch(`https://api.telegram.org/bot${TOKEN}/${method}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body || {}) });
+  return r.json();
+}
+const appBtn = (text, path = "") => ({ text, web_app: { url: SITE + (path ? "?go=" + encodeURIComponent(path) : "") } });
+const send = (chat, text, buttons) => tg("sendMessage", { chat_id: chat, text, parse_mode: "HTML", disable_web_page_preview: true,
+  ...(buttons ? { reply_markup: { inline_keyboard: buttons } } : {}) });
+
+// ---------- Firestore REST ----------
+async function login() {
+  if (ID_TOKEN && Date.now() < ID_EXP) return;
+  const pass = b64u(await hmac(TOKEN, "mirai-firebase-bot"));
+  const r = await fetch(`${globalThis.__AUTH || "https://identitytoolkit.googleapis.com"}/v1/accounts:signInWithPassword?key=${API_KEY}`, {
+    method: "POST", headers: { "Content-Type": "application/json", Referer: SITE },
+    body: JSON.stringify({ email: BOT_EMAIL, password: pass, returnSecureToken: true }) });
+  const j = await r.json();
+  if (!j.idToken) throw new Error("Firebase login: " + JSON.stringify(j.error || j));
+  ID_TOKEN = j.idToken; ID_EXP = Date.now() + 50 * 60e3;
+}
+const ROOT = `projects/${PROJECT}/databases/(default)/documents`, BASE = `${globalThis.__FS || "https://firestore.googleapis.com"}/v1/${ROOT}`;
+async function fsReq(url, opt = {}) {
+  const r = await fetch(url, { ...opt, headers: { Authorization: "Bearer " + ID_TOKEN, "Content-Type": "application/json", Referer: SITE } });
+  if (r.status === 404) return null;
+  const j = await r.json();
+  if (!r.ok) throw new Error(`Firestore ${r.status}: ${JSON.stringify(j.error || j)}`);
+  return j;
+}
+function dec(v) {
+  if (!v) return null;
+  if ("stringValue" in v) return v.stringValue;
+  if ("integerValue" in v) return Number(v.integerValue);
+  if ("doubleValue" in v) return v.doubleValue;
+  if ("booleanValue" in v) return v.booleanValue;
+  if ("nullValue" in v) return null;
+  if ("arrayValue" in v) return (v.arrayValue.values || []).map(dec);
+  if ("mapValue" in v) return decF(v.mapValue.fields || {});
+  return null;
+}
+const decF = f => Object.fromEntries(Object.entries(f).map(([k, v]) => [k, dec(v)]));
+function enc(v) {
+  if (v === null || v === undefined) return { nullValue: null };
+  if (typeof v === "string") return { stringValue: v };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (Array.isArray(v)) return { arrayValue: { values: v.map(enc) } };
+  return { mapValue: { fields: Object.fromEntries(Object.entries(v).map(([k, x]) => [k, enc(x)])) } };
+}
+const docOut = d => ({ id: d.name.split("/").pop(), ...decF(d.fields || {}) });
+const getDoc = async path => { const d = await fsReq(`${BASE}/${path}`); return d ? docOut(d) : null; };
+async function list(coll) {
+  const out = []; let page = "";
+  do {
+    const j = await fsReq(`${BASE}/${coll}?pageSize=300${page ? "&pageToken=" + page : ""}`);
+    (j && j.documents || []).forEach(d => out.push(docOut(d)));
+    page = j && j.nextPageToken;
+  } while (page);
+  return out;
+}
+// coll ichida field > val bo'lgan hujjatlar (kam o'qish: faqat yangi o'zgarishlar)
+async function since(coll, field, val) {
+  const j = await fsReq(`${BASE}:runQuery`, { method: "POST", body: JSON.stringify({ structuredQuery: {
+    from: [{ collectionId: coll }], where: { fieldFilter: { field: { fieldPath: field }, op: "GREATER_THAN", value: enc(val) } }, limit: 200 } }) });
+  return (j || []).filter(x => x.document).map(x => docOut(x.document));
+}
+async function getMany(coll, ids) {
+  ids = [...new Set(ids)]; if (!ids.length) return {};
+  const j = await fsReq(`${BASE}:batchGet`, { method: "POST", body: JSON.stringify({ documents: ids.map(id => `${ROOT}/${coll}/${id}`) }) });
+  return Object.fromEntries((j || []).filter(x => x.found).map(x => { const d = docOut(x.found); return [d.id, d]; }));
+}
+async function setDoc(path, data) {
+  const mask = Object.keys(data).map(k => "updateMask.fieldPaths=" + encodeURIComponent("`" + k + "`")).join("&");
+  return fsReq(`${BASE}/${path}?${mask}`, { method: "PATCH", body: JSON.stringify({ fields: Object.fromEntries(Object.entries(data).map(([k, v]) => [k, enc(v)])) }) });
+}
+const delDoc = path => fsReq(`${BASE}/${path}`, { method: "DELETE" });
+
+const tashDay = (t = Date.now()) => new Date(t + TZ_OFF).toISOString().slice(0, 10);
+const online = u => !!u && u.on === true && Date.now() - (u.lastSeen || 0) < 3 * 60e3;
+
+async function checkInit(init) {
+  try {
+    const p = new URLSearchParams(init), hash = p.get("hash"); p.delete("hash");
+    const dcs = [...p.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("\n");
+    const secret = await hmac("WebAppData", TOKEN);
+    if (hex(await hmac(secret, dcs)) !== hash) return null;
+    if (Date.now() / 1000 - Number(p.get("auth_date")) > 86400 * 2) return null;
+    return JSON.parse(p.get("user"));
+  } catch (e) { return null; }
+}
+
+const WELCOME = `🌸 <b>MIRAI 未来</b> — yapon tilini o'rganish sayti botiga xush kelibsiz!
+
+• Pastdagi <b>MIRAI</b> tugmasi saytni shu yerning o'zida ochadi
+• Saytga kirsangiz, hisobingiz shu Telegram bilan avtomatik bog'lanadi
+• Shundan keyin yangi xabarlar, do'stlik so'rovlari va kunlik eslatmalar shu yerga keladi
+
+/stop — bildirishnomalarni o'chirish · /help — yordam`;
+
+async function linkUser(uid, from) {
+  const u = await getDoc(`users/${uid}`);
+  if (!u) return null;
+  await setDoc(`tgusers/${uid}`, { chat: from.id, tgName: [from.first_name, from.last_name].filter(Boolean).join(" "), on: true, at: Date.now() });
+  return u;
+}
+
+// ---------- Telegram buyruqlari (webhook) ----------
+async function onUpdate(up) {
+  const m = up.message; if (!m || !m.text || m.chat.type !== "private") return;
+  const [cmd, arg] = m.text.trim().split(/\s+/);
+  await login();
+  if (cmd === "/start") {
+    if (arg && /^[A-Za-z0-9_-]{8,40}$/.test(arg)) {
+      const l = await getDoc(`tglink/${arg}`);
+      if (l && Date.now() - (l.at || 0) < 3 * 3600e3) {
+        const u = await linkUser(l.uid, m.from); await delDoc(`tglink/${arg}`);
+        if (u) return send(m.chat.id, `✅ Hisobingiz ulandi: <b>${h(u.username)}</b>\nEndi bildirishnomalar shu yerga keladi.`, [[appBtn("🌸 MIRAI ni ochish")]]);
+      }
+      return send(m.chat.id, "⚠️ Ulash kodi eskirgan yoki noto'g'ri. Saytdagi tugmani qayta bosing.");
+    }
+    return send(m.chat.id, WELCOME, [[appBtn("🌸 MIRAI ni ochish")]]);
+  }
+  if (cmd === "/stop" || cmd === "/on") {
+    const mine = (await list("tgusers")).filter(x => x.chat === m.chat.id);
+    for (const x of mine) await setDoc(`tgusers/${x.id}`, { on: cmd === "/on" });
+    if (!mine.length) return send(m.chat.id, "Bu Telegram hali hech qaysi hisobga ulanmagan. Pastdagi tugma orqali saytga kiring — hisob avtomatik ulanadi.", [[appBtn("🌸 MIRAI ni ochish")]]);
+    return send(m.chat.id, cmd === "/on" ? "🔔 Bildirishnomalar yoqildi." : "🔕 Bildirishnomalar o'chirildi. Qayta yoqish: /on");
+  }
+  return send(m.chat.id, `ℹ️ <b>Buyruqlar</b>\n/start — boshlash\n/on — bildirishnomalarni yoqish\n/stop — o'chirish\n\nSaytni ochish uchun pastdagi tugmani bosing.`, [[appBtn("🌸 MIRAI ni ochish")]]);
+}
+
+// ---------- Bildirishnomalar ----------
+// instant=true (sayt /ping): faqat oflayn qabul qiluvchiga darhol; qolganlari cron'da 45 soniyadan keyin, agar o'qilmagan bo'lsa
+async function scan(instant) {
+  await login();
+  const now = Date.now(), from = now - 15 * 60e3;
+  // 1) Mini App orqali ulanishlar
+  for (const l of await list("tglink")) {
+    if (!l.init) { if (now - (l.at || 0) > 3 * 3600e3) await delDoc(`tglink/${l.id}`); continue; }
+    const fromU = await checkInit(l.init);
+    if (fromU) {
+      const was = await getDoc(`tgusers/${l.uid}`), u = await linkUser(l.uid, fromU);
+      if (u && (!was || was.chat !== fromU.id)) await send(fromU.id, `✅ Hisobingiz ulandi: <b>${h(u.username)}</b>\nYangi xabarlar, do'stlik so'rovlari va kunlik eslatmalar shu yerga keladi. O'chirish: /stop`);
+    }
+    await delDoc(`tglink/${l.id}`);
+  }
+  // 2) yangi xabarlar va so'rovlar
+  const [chats, frs] = await Promise.all([since("chats", "lastAt", from), since("friends", "at", from)]);
+  const cand = [];
+  for (const c of chats) { const to = (c.m || []).find(x => x !== c.lastBy); if (to && c.lastBy) cand.push({ type: "msg", to, at: c.lastAt, c }); }
+  for (const f of frs) if (f.st === "p") cand.push({ type: "fr", to: f.to, at: f.at, f });
+  if (cand.length) {
+    const tus = await getMany("tgusers", cand.map(x => x.to));
+    const live = cand.filter(x => tus[x.to] && tus[x.to].on);
+    if (live.length) {
+      const users = await getMany("users", live.flatMap(x => [x.to, x.c ? x.c.lastBy : x.f.from]));
+      const sts = await getMany("botstate", live.map(x => x.to));
+      const upd = {};
+      for (const x of live.sort((a, b) => a.at - b.at)) {
+        const t = tus[x.to], st = { ...(sts[x.to] || {}), ...(upd[x.to] || {}) }, base = t.at || 0;
+        if (x.type === "msg") {
+          const c = x.c, seen = (c.seen || {})[x.to] || 0;
+          if (c.lastAt <= Math.max(st.msg || 0, base, seen)) continue;
+          if (instant ? online(users[x.to]) : now - c.lastAt < 45e3 && online(users[x.to])) continue;   // saytda bo'lsa — kutamiz
+          const o = users[c.lastBy] || {};
+          await send(t.chat, `✉️ <b>${h(o.username || "?")}</b>${o.username_lc === "kenjayev" ? " (admin)" : ""}:\n${h(c.last)}`, [[appBtn("💬 Javob yozish", "/chat/" + c.id)]]);
+          (upd[x.to] = upd[x.to] || {}).msg = c.lastAt;
+        } else {
+          if (x.f.at <= Math.max(st.fr || 0, base)) continue;
+          const o = users[x.f.from] || {};
+          await send(t.chat, `👥 <b>${h(o.username || "?")}</b> sizga do'stlik so'rovini yubordi.`, [[appBtn("✅ Ko'rish", "/friends")]]);
+          (upd[x.to] = upd[x.to] || {}).fr = x.f.at;
+        }
+      }
+      for (const [uid, d] of Object.entries(upd)) await setDoc(`botstate/${uid}`, d);
+    }
+  }
+}
+
+// 3) kunlik eslatma — 19:00 dan keyin, kuniga bir marta
+async function daily() {
+  const today = tashDay(), hour = new Date(Date.now() + TZ_OFF).getUTCHours();
+  if (hour < REMIND_HOUR) return;
+  await login();
+  const meta = await getDoc("botmeta/daily");
+  if (meta && meta.day === today) return;
+  await setDoc("botmeta/daily", { day: today });
+  const tus = (await list("tgusers")).filter(t => t.on && t.chat);
+  if (!tus.length) return;
+  const users = await getMany("users", tus.map(t => t.id));
+  const k = KJ[Math.floor((Date.now() + TZ_OFF) / 864e5) % KJ.length];
+  for (const t of tus) {
+    const u = users[t.id]; if (!u || u.lastDay === today) continue;
+    await send(t.chat, `🌙 <b>Bugun hali mashq qilmadingiz!</b>\nKuniga 10 daqiqa ham katta natija beradi 💪\n\n📖 <b>Kunning kanjisi: ${h(k[0])}</b> — ${h(k[1])}\n音: ${h(k[2] || "—")}　訓: ${h(k[3] || "—")}\n${k[4] ? `Misol: ${h(k[4])}（${h(k[5])}）— ${h(k[6])}` : ""}`,
+      [[appBtn("🎯 Mashq qilish")]]);
+  }
+}
+
+async function setup(origin) {
+  const secret = hex(await hmac(TOKEN, "webhook")).slice(0, 48);
+  const out = {};
+  out.webhook = await tg("setWebhook", { url: origin + "/tg", secret_token: secret, allowed_updates: ["message"], drop_pending_updates: false });
+  out.menu = await tg("setChatMenuButton", { menu_button: { type: "web_app", text: "MIRAI", web_app: { url: SITE } } });
+  out.cmds = await tg("setMyCommands", { commands: [{ command: "start", description: "Boshlash" }, { command: "on", description: "Bildirishnomalarni yoqish" },
+    { command: "stop", description: "Bildirishnomalarni o'chirish" }, { command: "help", description: "Yordam" }] });
+  return out;
+}
+
+let lastPing = 0;
+const CORS = { "Access-Control-Allow-Origin": "https://mirai-nihongo.github.io", "Access-Control-Allow-Methods": "POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type" };
+export default {
+  async fetch(req, env, ctx) {
+    TOKEN = env.BOT_TOKEN;
+    if (!TOKEN) return new Response("BOT_TOKEN yo'q", { status: 500 });
+    const url = new URL(req.url);
+    if (req.method === "OPTIONS") return new Response(null, { headers: CORS });
+    if (url.pathname === "/tg" && req.method === "POST") {
+      const secret = hex(await hmac(TOKEN, "webhook")).slice(0, 48);
+      if (req.headers.get("X-Telegram-Bot-Api-Secret-Token") !== secret) return new Response("forbidden", { status: 403 });
+      const up = await req.json();
+      ctx.waitUntil(onUpdate(up).catch(e => console.error(e)));
+      return new Response("ok");
+    }
+    if (url.pathname === "/ping") {
+      if (Date.now() - lastPing > 2000) { lastPing = Date.now(); ctx.waitUntil(scan(true).catch(e => console.error(e))); }
+      return new Response("ok", { headers: CORS });
+    }
+    if (url.pathname === "/setup") return Response.json(await setup(url.origin));
+    return new Response("MIRAI bot ishlayapti 🌸");
+  },
+  async scheduled(ev, env, ctx) {
+    TOKEN = env.BOT_TOKEN;
+    ctx.waitUntil((async () => { await scan(false); await daily(); })().catch(e => console.error(e)));
+  },
+};
