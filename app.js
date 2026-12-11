@@ -8,22 +8,25 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=25";
-import { KANJI } from "./kanji-data.js?v=25";
-import { t, LANG, LANGS, setLang } from "./i18n.js?v=25";
-import { READINGS } from "./reading-data.js?v=25";
-import { GQ } from "./grammar-data.js?v=25";
-import { LISTEN } from "./listen-data.js?v=25";
-import { VOCAB } from "./vocab-data.js?v=25";
-import { SENTENCES } from "./sentence-data.js?v=25";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=25";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=25";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=25";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=25";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=26";
+import { KANJI } from "./kanji-data.js?v=26";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=26";
+import { READINGS } from "./reading-data.js?v=26";
+import { GQ } from "./grammar-data.js?v=26";
+import { LISTEN } from "./listen-data.js?v=26";
+import { VOCAB } from "./vocab-data.js?v=26";
+import { SENTENCES } from "./sentence-data.js?v=26";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=26";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=26";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=26";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=26";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=26";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=25";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=25";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=25";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=26";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat } from "./friends.js?v=26";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=26";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=26";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=26";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -111,8 +114,10 @@ function renderHeader(active) {
     live: ["対戦", t("nav_live"), []],
     profile: ["人", t("nav_profile"), []],
     contact: ["便", t("nav_contact"), []],
+    friends: ["友", t("nav_friends"), []],
+    mod1: ["試", "Mod 1", []],
   };
-  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact" };
+  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact", friends: "friends", mod1: "mod1" };
   const sec = me && SEC[secOf[active]];
   $("#nav").innerHTML = sec ? `
     <a href="#/" class="nav-back">← ${t("nav_home")}</a>
@@ -127,6 +132,8 @@ function renderHeader(active) {
   $("#um-pw").textContent = t("change_pw");
   $("#um-prof").textContent = "👤 " + t("nav_profile");
   $("#um-ct").textContent = "✉️ " + t("nav_contact");
+  $("#um-fr").textContent = "👥 " + t("nav_friends");
+  frBadge();
   $("#logout").textContent = t("logout");
   const dark = document.documentElement.dataset.theme === "dark";
   $("#themesw").textContent = dark ? "☀️" : "🌙";
@@ -140,7 +147,7 @@ function page(html, active) {
   renderHeader(active);
   const f = flashMsg ? `<div class="flash ${flashMsg.cat}">${esc(flashMsg.m)}</div>` : "";
   flashMsg = null;
-  app.innerHTML = f + html;
+  app.innerHTML = f + (S.profile ? mod1Banner(active) : "") + html;
   addEyes(app);
   window.scrollTo(0, 0);
 }
@@ -391,7 +398,33 @@ async function viewHome() {
 // ---------------- Asosiy sahifa (hub): bo'limlar + liderlar ----------------
 const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLScRHQaIzMTQvO6BI21BFxOAA8Tra7fcvfBgtXlNr7_QSgtC5w/viewform?usp=publish-editor";
 const fmtTime = sec => { const m = Math.round((sec || 0) / 60); return m >= 60 ? t("t_hm", Math.floor(m / 60), m % 60) : t("t_m", m); };
-const kd = (u, k) => (u.kinds && u.kinds[k]) || { n: 0, q: 0, c: 0 };
+// Ball tizimi (v2) matnlari
+addT({
+  uz: {
+    lb_d_overall: "Top 10 — jami ball bo'yicha. Ball har bir to'g'ri javob uchun beriladi: qiyin usul, yangi mavzu va yuqori aniqlik ko'proq ball olib keladi. Top 3 ga kirganlar prefiks oladi, 1 hafta 1-o'rinda turgan — oltin nom!",
+    lb_d_kanji: "Kanji bo'yicha top 5 — kanji testlaridan yig'ilgan ball bo'yicha.", lb_d_vocab: "Lug'at bo'yicha top 5 — ball bo'yicha.", lb_d_sent: "Gaplar bo'yicha top 5 — ball bo'yicha.",
+    lb_d_read: "O'qish bo'yicha top 5 — ball bo'yicha.", lb_d_listen: "Tinglash bo'yicha top 5 — ball bo'yicha.", lb_d_gram: "Grammatika bo'yicha top 5 — ball bo'yicha.",
+    pts_how: "Ball qanday hisoblanadi?", res_pts: "+{0} ball",
+    pts_rules: "<p>Har bir <b>to'g'ri javob</b> — 10 ball, keyin ko'paytiriladi:</p><ul><li><b>Javob usuli:</b> klaviaturada yozish ×1.8–2, so'z terish ×1.5, o'qilishni topish ×1.2–1.25, variant tanlash ×1.</li><li><b>Mavzu:</b> yangi mavzular qimmatroq — 1-mavzu ×0.75 … 11-mavzu ×1.25.</li><li><b>Variantlar soni:</b> 4 ta ×1, 6 ta ×1.1, 8 ta ×1.2 (○/× ×0.8).</li><li><b>Tinglash:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>O'qish:</b> matn qiyinligi va vaqt (5 daqiqa ×1.2).</li><li><b>O'zlashtirilgan</b> (ketma-ket 3 marta to'g'ri topilgan) narsa ×0.6 — yangisini o'rganish foydaliroq.</li><li><b>Aniqlik:</b> test balli ×(0.4 + 0.6 × aniqlik); 90% va undan yuqori bo'lsa +10% bonus. Tavakkal bosish foyda bermaydi.</li></ul><p>Ko'p savolli test — ko'p ball: 50 savollik test 5 savollikdan 10 barobar ko'p beradi.</p>",
+  },
+  en: {
+    lb_d_overall: "Top 10 — by total points. Points are given for every correct answer: harder methods, newer lessons and higher accuracy earn more. The top 3 earn a prefix; a week at #1 earns a golden name!",
+    lb_d_kanji: "Kanji top 5 — by points from kanji tests.", lb_d_vocab: "Vocabulary top 5 — by points.", lb_d_sent: "Sentences top 5 — by points.",
+    lb_d_read: "Reading top 5 — by points.", lb_d_listen: "Listening top 5 — by points.", lb_d_gram: "Grammar top 5 — by points.",
+    pts_how: "How are points calculated?", res_pts: "+{0} points",
+    pts_rules: "<p>Every <b>correct answer</b> = 10 points, then multiplied:</p><ul><li><b>Answer method:</b> typing ×1.8–2, building a sentence ×1.5, readings ×1.2–1.25, choosing ×1.</li><li><b>Lesson:</b> newer lessons are worth more — lesson 1 ×0.75 … lesson 11 ×1.25.</li><li><b>Number of options:</b> 4 ×1, 6 ×1.1, 8 ×1.2 (○/× ×0.8).</li><li><b>Listening:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>Reading:</b> text difficulty and time limit (5 min ×1.2).</li><li><b>Already mastered</b> items (3 correct in a row) ×0.6 — learning new things pays more.</li><li><b>Accuracy:</b> test score ×(0.4 + 0.6 × accuracy); 90%+ gives a +10% bonus. Random clicking doesn't pay.</li></ul><p>More questions — more points: a 50-question test gives 10× a 5-question one.</p>",
+  },
+  ru: {
+    lb_d_overall: "Топ-10 — по сумме баллов. Баллы даются за каждый верный ответ: сложный способ, новые уроки и высокая точность приносят больше. Топ-3 получают префикс, неделя на 1-м месте — золотое имя!",
+    lb_d_kanji: "Топ-5 по кандзи — по баллам за тесты кандзи.", lb_d_vocab: "Топ-5 по словам — по баллам.", lb_d_sent: "Топ-5 по предложениям — по баллам.",
+    lb_d_read: "Топ-5 по чтению — по баллам.", lb_d_listen: "Топ-5 по аудированию — по баллам.", lb_d_gram: "Топ-5 по грамматике — по баллам.",
+    pts_how: "Как считаются баллы?", res_pts: "+{0} баллов",
+    pts_rules: "<p>Каждый <b>верный ответ</b> = 10 баллов, затем умножается:</p><ul><li><b>Способ ответа:</b> ввод с клавиатуры ×1.8–2, сборка предложения ×1.5, чтения ×1.2–1.25, выбор ×1.</li><li><b>Урок:</b> новые уроки ценнее — урок 1 ×0.75 … урок 11 ×1.25.</li><li><b>Число вариантов:</b> 4 ×1, 6 ×1.1, 8 ×1.2 (○/× ×0.8).</li><li><b>Аудирование:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>Чтение:</b> сложность текста и лимит времени (5 мин ×1.2).</li><li><b>Уже освоенное</b> (3 раза подряд верно) ×0.6 — учить новое выгоднее.</li><li><b>Точность:</b> балл теста ×(0.4 + 0.6 × точность); от 90% — бонус +10%. Случайные нажатия не окупаются.</li></ul><p>Больше вопросов — больше баллов: тест из 50 вопросов даёт в 10 раз больше, чем из 5.</p>",
+  },
+});
+const kd = (u, k) => ({ n: 0, q: 0, c: 0, p: 0, ...((u.kinds && u.kinds[k]) || {}) });
+const totQ = u => Object.values(u.kinds || {}).reduce((s, k) => s + (k.q || 0), 0);
+const totC = u => Object.values(u.kinds || {}).reduce((s, k) => s + (k.c || 0), 0);
 const countMastered = ks => Object.values(ks || {}).filter(s => s.s >= MASTER_STREAK && !s.rv).length;
 async function loadMeta(name) { try { const s = await getDoc(doc(db, "users", S.user.uid, "meta", name)); return s.exists() ? (s.data().k || {}) : {}; } catch (e) { return {}; } }
 
@@ -413,12 +446,11 @@ function nameHTML(u) {
 }
 
 function boards(users) {
-  const act = users.filter(u => !u.disabled && (u.attempts || 0) > 0);
-  const overall = act.slice().sort((a, b) => (b.attempts || 0) - (a.attempts || 0) || (b.time || 0) - (a.time || 0) || (b.total || 0) - (a.total || 0));
-  const kanji = act.filter(u => (u.mastered || 0) > 0 || kd(u, "kanji").c > 0)
-    .sort((a, b) => (b.mastered || 0) - (a.mastered || 0) || kd(b, "kanji").c - kd(a, "kanji").c);
-  const cat = k => act.filter(u => kd(u, k).c > 0).sort((a, b) => kd(b, k).c - kd(a, k).c || kd(b, k).n - kd(a, k).n);
-  return { overall, kanji, vocab: cat("vocab"), sent: cat("sent"), read: cat("read"), listen: cat("listen"), gram: cat("gram") };
+  // Ball tizimi v2: umumiy — jami ball, bo'limlar — shu bo'limdagi ball (scoring.js)
+  const act = users.filter(u => !u.disabled && !u.moved && (u.pts || 0) > 0);
+  const overall = act.slice().sort((a, b) => (b.pts || 0) - (a.pts || 0) || totC(b) - totC(a));
+  const cat = k => act.filter(u => kd(u, k).p > 0).sort((a, b) => kd(b, k).p - kd(a, k).p || kd(b, k).c - kd(a, k).c);
+  return { overall, kanji: cat("kanji"), vocab: cat("vocab"), sent: cat("sent"), read: cat("read"), listen: cat("listen"), gram: cat("gram") };
 }
 const MEDAL = ["🥇", "🥈", "🥉"];
 function boardHTML(key, list) {
@@ -427,22 +459,21 @@ function boardHTML(key, list) {
   const row = (u, i) => {
     const k = kd(u, key);
     const val = key === "overall"
-      ? `<td class="r"><b>${u.attempts || 0}</b><small>${t("lb_tests")}</small></td><td class="r hide-m">${u.total || 0}<small>${t("lb_q")}</small></td><td class="r">${u.time ? fmtTime(u.time) : "—"}</td>`
+      ? `<td class="r"><b>${(u.pts || 0).toLocaleString()}</b><small>${t("lb_points")}</small></td><td class="r hide-m">${totQ(u)}<small>${t("lb_q")}</small></td><td class="r">${pct(totC(u), totQ(u))}%</td>`
       : key === "kanji"
-        ? `<td class="r"><b>${u.mastered || 0}</b><small>/112</small></td><td class="r hide-m">${k.n || "—"}<small>${k.n ? t("lb_tests") : ""}</small></td><td class="r">${k.q ? pct(k.c, k.q) : pct(u.correct, u.total)}%</td>`
-        : `<td class="r"><b>${k.c}</b><small>${t("lb_points")}</small></td><td class="r hide-m">${k.n}<small>${t("lb_tests")}</small></td><td class="r">${pct(k.c, k.q)}%</td>`;
+        ? `<td class="r"><b>${k.p.toLocaleString()}</b><small>${t("lb_points")}</small></td><td class="r hide-m">${u.mastered || 0}<small>/112</small></td><td class="r">${pct(k.c, k.q)}%</td>`
+        : `<td class="r"><b>${k.p.toLocaleString()}</b><small>${t("lb_points")}</small></td><td class="r hide-m">${k.q}<small>${t("lb_q")}</small></td><td class="r">${pct(k.c, k.q)}%</td>`;
     return `<tr class="${u.uid === S.user.uid ? "me" : ""}"><td class="rank">${MEDAL[i] || i + 1}</td><td class="lb-name"><a href="#/u/${u.uid}" class="ulink">${avaHTML(u, "xs")}${dotHTML(u)}${nameHTML(u)}</a></td>${val}</tr>`;
   };
-  const head = key === "overall"
-    ? `<tr><th></th><th></th><th class="r">${t("lb_h_tests")}</th><th class="r hide-m">${t("lb_h_q")}</th><th class="r">${t("lb_h_time")}</th></tr>`
-    : key === "kanji"
-      ? `<tr><th></th><th></th><th class="r">${t("mastered")}</th><th class="r hide-m">${t("lb_h_tests")}</th><th class="r">${t("accuracy")}</th></tr>`
-      : `<tr><th></th><th></th><th class="r">${t("lb_h_points")}</th><th class="r hide-m">${t("lb_h_tests")}</th><th class="r">${t("accuracy")}</th></tr>`;
+  const head = key === "kanji"
+    ? `<tr><th></th><th></th><th class="r">${t("lb_h_points")}</th><th class="r hide-m">${t("mastered")}</th><th class="r">${t("accuracy")}</th></tr>`
+    : `<tr><th></th><th></th><th class="r">${t("lb_h_points")}</th><th class="r hide-m">${t("lb_h_q")}</th><th class="r">${t("accuracy")}</th></tr>`;
   if (!list.length) return `<p class="muted lb-empty">${t("lb_empty")}</p>`;
   return `<p class="muted lb-desc">${t("lb_d_" + key)}</p>
     <div class="tbl-wrap"><table class="tbl lb">${head}${list.slice(0, top).map(row).join("")}
     ${meIdx >= top ? `<tr class="lb-gap"><td colspan="5">⋯</td></tr>${row(list[meIdx], meIdx)}` : ""}</table></div>
-    ${meIdx < 0 ? `<p class="muted small lb-you">${t("lb_not_yet")}</p>` : ""}`;
+    ${meIdx < 0 ? `<p class="muted small lb-you">${t("lb_not_yet")}</p>` : ""}
+    <details class="pts-help"><summary>ℹ️ ${t("pts_how")}</summary><div>${t("pts_rules")}</div></details>`;
 }
 
 // Admin kirganda: hali yig'ilmagan foydalanuvchilar statistikasini (bo'limlar, vaqt) eski testlardan to'ldirish
@@ -450,21 +481,21 @@ let backfillDone = false;
 async function adminBackfill(users, onDone) {
   if (backfillDone || !S.profile.isAdmin) return;
   backfillDone = true;
-  const todo = users.filter(u => !u.statsV && (u.attempts || 0) > 0 && u.uid !== S.user.uid);
+  const todo = users.filter(u => (u.statsV || 0) < SCORE_V && (u.attempts || 0) > 0 && u.uid !== S.user.uid && !u.moved);
   let changed = 0;
   for (const u of todo) {
     try {
       const snap = await getDocs(collection(db, "users", u.uid, "attempts"));
-      const kinds = {}; let time = 0, last = 0; const days = new Set();
-      snap.forEach(d => {
-        const a = d.data(), k = a.kind || "kanji";
-        const x = kinds[k] || (kinds[k] = { n: 0, q: 0, c: 0 });
-        x.n++; x.q += a.total || 0; x.c += a.correct || 0; time += a.duration || 0;
-        if (a.createdAt) { const dt = new Date(a.createdAt); days.add(dt.toDateString()); last = Math.max(last, a.createdAt); }
-      });
-      const ld = last ? new Date(last) : new Date();
-      const upd = { kinds, time: Math.max(time, u.time || 0), days: Math.max(days.size, 1), statsV: 1,
-        lastDay: `${ld.getFullYear()}-${String(ld.getMonth() + 1).padStart(2, "0")}-${String(ld.getDate()).padStart(2, "0")}` };
+      const all = snap.docs.map(d => d.data());
+      const { kinds, pts } = recomputeAll(all);
+      const upd = { kinds, pts, statsV: SCORE_V };
+      if (!u.statsV) {
+        let time = 0, last = 0; const days = new Set();
+        all.forEach(a => { time += a.duration || 0; if (a.createdAt) { const dt = new Date(a.createdAt); days.add(dt.toDateString()); last = Math.max(last, a.createdAt); } });
+        const ld = last ? new Date(last) : new Date();
+        Object.assign(upd, { time: Math.max(time, u.time || 0), days: Math.max(days.size, 1),
+          lastDay: `${ld.getFullYear()}-${String(ld.getMonth() + 1).padStart(2, "0")}-${String(ld.getDate()).padStart(2, "0")}` });
+      }
       await updateDoc(doc(db, "users", u.uid), upd);
       Object.assign(u, upd); changed++;
     } catch (e) { console.warn("backfill", u.username, e); }
@@ -517,8 +548,8 @@ async function viewHub() {
     <div><h1>おかえり、${nameHTML(me)}!</h1><p class="muted">${t("hub_sub")}</p>
       ${me.top3 ? `<button type="button" class="link-btn" id="pfx-edit">🏷 ${me.prefix ? t("pfx_menu") : t("pfx_set")}</button>` : ""}</div>
     <div class="kpis">
+      <div class="kpi"><b>${(me.pts || 0).toLocaleString()}</b><span>${t("lb_h_points")}</span></div>
       <div class="kpi"><b>${me.attempts || 0}</b><span>${t("tests_done")}</span></div>
-      <div class="kpi"><b>${fmtTime(me.time)}</b><span>${t("hub_time")}</span></div>
       <div class="kpi"><b>${myRank ? `#${myRank}` : "—"}</b><span>${t("hub_rank")}</span></div>
     </div>
   </section>
@@ -821,6 +852,7 @@ async function viewQuiz(params) {
 async function saveAttempt(cfg, results, duration) {
   const uid = S.user.uid, now = Date.now();
   const ks = await loadKstats();
+  const pts = attemptPoints({ kind: "kanji", answers: results, opts: cfg.opts }, k => (ks[k] || {}).s || 0);
   for (const a of results) {
     const s = ks[a.k] || (ks[a.k] = { seen: 0, r: 0, w: 0, s: 0, rv: 0 });
     s.seen++; s.t = now;
@@ -833,13 +865,13 @@ async function saveAttempt(cfg, results, duration) {
   const p = S.profile;
   const b = writeBatch(db);
   b.set(aref, { createdAt: now, mode: cfg.mode, units: cfg.units, opts: cfg.opts, total: results.length, correct,
-    duration, review: !!cfg.review, answers: results });
+    duration, review: !!cfg.review, answers: results, pts });
   b.set(doc(db, "users", uid, "meta", "kstats"), { k: ks });
   const upd = { attempts: (p.attempts || 0) + 1, total: (p.total || 0) + results.length, correct: (p.correct || 0) + correct,
     mastered: ov.mastered, review: ov.review.length, lastSeen: now };
-  b.update(doc(db, "users", uid), { ...upd, ...kindUpd("kanji", results.length, correct) });
+  b.update(doc(db, "users", uid), { ...upd, ...kindUpd("kanji", results.length, correct, pts) });
   await b.commit();
-  Object.assign(S.profile, upd); kindLocal(S.profile, "kanji", results.length, correct);
+  Object.assign(S.profile, upd); kindLocal(S.profile, "kanji", results.length, correct, pts);
   return aref.id;
 }
 
@@ -847,22 +879,24 @@ async function saveAttempt(cfg, results, duration) {
 function attLabel(a) {
   const k = a.kind || "kanji";
   if (k === "read") return t("nav_read") + " · " + (a.mode === "exam" ? t("r_exam") : readLabel(a));
+  if (a.mode === "mod1") return "MOD 1";
   if (k === "kanji") return a.review ? "Kanji · " + t("mistakes_l") : "Kanji · " + t("unit") + " " + unitsLabel(a.units);
   return kindLabel(k) + (a.review ? " · " + t("mistakes_l") : " · " + t("lessons_n", lessonsLabel(a.units)));
 }
-const modeLabel = a => a.kind === "read" ? `⏱ ${a.tl || "—"} ${t("r_min_short")}${a.timeout ? " · ⏰" : ""}` : (a.kind || "kanji") === "kanji" ? (MODE_KEYS.includes(a.mode) ? modeName(a.mode) : a.mode)
+const modeLabel = a => a.mode === "mod1" ? "16 × 0.5" : a.kind === "read" ? `⏱ ${a.tl || "—"} ${t("r_min_short")}${a.timeout ? " · ⏰" : ""}` : (a.kind || "kanji") === "kanji" ? (MODE_KEYS.includes(a.mode) ? modeName(a.mode) : a.mode)
   : String(a.mode || "").split(",").map(m => m === "mix" ? t("km_mix") : qtLabel(m)).join(", ");
 const qtAny = qt => MODE_KEYS.includes(qt) ? modeName(qt) : qtLabel(qt);
 
 async function viewPracticeResult(uid, aid, a, usnap) {
   const p = pct(a.correct, a.total), wrong = a.answers.filter(x => !x.ok), mine = uid === S.user.uid, kind = a.kind;
   const K = PKIND[kind] || PKIND.sent;
-  const again = K.again(a), reviewUrl = K.review;
+  const m1 = a.mode === "mod1", desc = x => m1 ? mod1Describe(x) : describeAnswer(kind, x);
+  const again = m1 ? "#/mod1" : K.again(a), reviewUrl = m1 ? "#/mod1" : K.review;
   page(`
   <section class="card result-head">
     <div class="ring" style="--p:${p}"><div><b>${p}%</b><span>${a.correct}/${a.total}</span></div></div>
     <div class="rh-text"><h1>${resultTitle(p)}</h1>
-      <p class="muted">${usnap ? `<b>${esc(usnap.data()?.username)}</b> · ` : ""}${fmtDt(a.createdAt)} · ${esc(attLabel(a))} · ${esc(modeLabel(a))} · ${t("time")} ${fmtDur(a.duration)}</p>
+      <p class="muted">${usnap ? `<b>${esc(usnap.data()?.username)}</b> · ` : ""}${fmtDt(a.createdAt)} · ${esc(attLabel(a))} · ${esc(modeLabel(a))} · ${t("time")} ${fmtDur(a.duration)}${a.pts != null ? ` · <b class="pts-badge">+${a.pts} ${t("lb_points").trim()}</b>` : ""}</p>
       <div class="actions">
         ${mine && wrong.length ? `<a class="btn primary" href="${reviewUrl}">${t("work_mistakes")}</a>` : ""}
         ${mine && !a.review ? `<a class="btn" href="${again}">${t("again")}</a>` : ""}
@@ -870,13 +904,13 @@ async function viewPracticeResult(uid, aid, a, usnap) {
       </div></div>
   </section>
   ${wrong.length ? `<h2 class="sec">${t("mistakes_repeat")}</h2>
-  <div class="wrong-list">${wrong.map(x => { const d = describeAnswer(kind, x); return `
+  <div class="wrong-list">${wrong.map(x => { const d = desc(x); return `
     <div class="card wcard2"><div class="w2-main">${d.main}</div><div class="w2-sub">${d.sub}</div>
       <div class="wc">${t("your_answer")}: <s>${esc(x.ch)}</s> · <span class="muted">${esc(qtLabel(x.qt))}</span></div>${d.gram || ""}</div>`; }).join("")}
   </div>` : ""}
   <h2 class="sec">${t("all_answers")}</h2>
   <div class="card"><div class="tbl-wrap"><table class="tbl"><tr><th>#</th><th>${K.col()}</th><th>${t("type")}</th><th>${t("answer")}</th><th class="r">${t("result")}</th></tr>
-    ${a.answers.map((x, i) => { const d = describeAnswer(kind, x); return `<tr><td class="muted">${i + 1}</td><td><div class="jp-s">${d.main}</div><small class="muted">${d.sub}</small></td>
+    ${a.answers.map((x, i) => { const d = desc(x); return `<tr><td class="muted">${i + 1}</td><td><div class="jp-s">${d.main}</div><small class="muted">${d.sub}</small></td>
       <td>${esc(qtLabel(x.qt))}</td><td>${esc(x.ch)}</td>
       <td class="r">${x.ok ? `<span class="tag ok">✓</span>` : `<span class="tag bad">✗</span>`}</td></tr>`; }).join("")}
   </table></div></div>`, mine ? "history" : "admin");
@@ -895,7 +929,7 @@ async function viewResult(uid, aid) {
   <section class="card result-head">
     <div class="ring" style="--p:${p}"><div><b>${p}%</b><span>${a.correct}/${a.total}</span></div></div>
     <div class="rh-text"><h1>${resultTitle(p)}</h1>
-      <p class="muted">${usnap ? `<b>${esc(usnap.data()?.username)}</b> · ` : ""}${fmtDt(a.createdAt)} · ${esc(attLabel(a))} · ${esc(modeLabel(a))} · ${t("n_opts_short", a.opts)} · ${t("time")} ${fmtDur(a.duration)}</p>
+      <p class="muted">${usnap ? `<b>${esc(usnap.data()?.username)}</b> · ` : ""}${fmtDt(a.createdAt)} · ${esc(attLabel(a))} · ${esc(modeLabel(a))} · ${t("n_opts_short", a.opts)} · ${t("time")} ${fmtDur(a.duration)}${a.pts != null ? ` · <b class="pts-badge">+${a.pts} ${t("lb_points").trim()}</b>` : ""}</p>
       <div class="actions">
         ${mine && wrong.length ? `<a class="btn primary" href="#/quiz?review=1&mode=mix&opts=${a.opts}&n=112">${t("work_mistakes")} (${wrong.length})</a>` : ""}
         ${mine && !a.review ? `<a class="btn" href="#/quiz?u=${a.units.join(",")}&mode=${a.mode}&opts=${a.opts}&n=${a.total}">${t("again")}</a>` : ""}
@@ -938,6 +972,7 @@ async function viewHistory(uid) {
       <button class="btn sm ghost" data-act="toggle_block">${who.disabled ? t("unblock") : t("block")}</button>
       <button class="btn sm ghost" data-act="reset_pw">🔑 ${t("admin_reset_pw")}</button>
       <a class="btn sm ghost" href="#/u/${uid}">👤 ${t("nav_profile")}</a>
+      <button class="btn sm primary" id="adm-chat">✉️ ${t("fr_write")}</button>
       <button class="btn sm ghost" data-act="reset_stats">${t("reset_stats")}</button>
       ${who.prefix ? `<button class="btn sm ghost" data-act="clear_prefix">🏷 ${t("pfx_clear")}</button>` : ""}
       <button class="btn sm danger" data-act="delete">${t("delete")}</button>
@@ -981,6 +1016,8 @@ async function viewHistory(uid) {
   </section>`, adminView ? "admin" : "history");
 
   if (adminView) app.querySelectorAll("[data-act]").forEach(b => b.onclick = () => adminAction(uid, who, b.dataset.act, atts));
+  const ac = document.getElementById("adm-chat");
+  if (ac) ac.onclick = async () => { ac.disabled = true; try { await openChat(uid); } catch (e) { ac.disabled = false; alert(t("error") + ": " + e.message); } };
 }
 
 async function adminAction(uid, who, act) {
@@ -1013,7 +1050,7 @@ async function adminAction(uid, who, act) {
         flash(t("deleted_msg", who.username));
         return go("#/admin");
       }
-      await updateDoc(doc(db, "users", uid), { attempts: 0, total: 0, correct: 0, mastered: 0, review: 0, kinds: {}, statsV: 1 });
+      await updateDoc(doc(db, "users", uid), { attempts: 0, total: 0, correct: 0, mastered: 0, review: 0, kinds: {}, pts: 0, statsV: SCORE_V });
       flash(t("reset_msg", who.username));
     }
     route();
@@ -1117,6 +1154,8 @@ async function viewStudy(params) {
 initPractice({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 initReading({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 initDrills({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
+initMod1({ db, S, page, errorPage: (m, k) => errorPage(m, k) });
+initFriends({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k) });
 initSocial({ db, auth, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k), route: () => route(), onAuth: u => onAuth(u), EMAIL_DOMAIN, createRoom: u => createRoom(u) });
 initLive({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, errorPage: (m, k) => errorPage(m, k) });
 
@@ -1140,6 +1179,9 @@ async function route() {
       case "login": case "register": case "forgot": return go("#/");
       case "profile": return viewMyProfile();
       case "contact": return await viewContact();
+      case "friends": return await viewFriends();
+      case "chat": return await viewChat(parts[1]);
+      case "mod1": return await viewMod1();
       case "u": return await viewUser(parts[1]);
       case "live": return parts[1] ? await viewRoom(parts[1]) : await viewLive();
       case "study": return await viewStudy(params);
@@ -1171,7 +1213,7 @@ async function route() {
 }
 
 window.addEventListener("hashchange", route);
-$("#logout").onclick = async () => { await goOffline(); stopInvites(); await signOut(auth); location.hash = "#/login"; };
+$("#logout").onclick = async () => { await goOffline(); stopInvites(); stopFriends(); await signOut(auth); location.hash = "#/login"; };
 // Til almashtirish: test o'rtasida bo'lsa, qayta boshlanmasligi uchun faqat sarlavhani yangilaymiz
 $("#langsw").addEventListener("click", e => {
   const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === LANG()) return;
@@ -1218,7 +1260,7 @@ async function onAuth(user) {
       if (!S.profile) { flash(t("account_deleted"), "error"); await signOut(auth); return; }
       if (S.profile.disabled) { flash(t(S.profile.moved ? "account_moved" : "account_blocked"), "error"); S.profile = null; await signOut(auth); return; }
       try { await syncStats(db, user.uid, S.profile); } catch (e) { console.warn("stats", e); }
-      startPresence(); startInvites();
+      startPresence(); startInvites(); startFriends();
     } catch (e) { console.error(e); flash(t("load_failed") + ": " + e.message, "error"); }
   }
   S.ready = true;

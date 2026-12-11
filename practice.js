@@ -2,12 +2,13 @@
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=25";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=25";
-import { attachKana, normJP, toHira } from "./kana.js?v=25";
-import { t } from "./i18n.js?v=25";
-import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=25";
-import { kindUpd, kindLocal } from "./stats.js?v=25";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=26";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=26";
+import { attachKana, normJP, toHira } from "./kana.js?v=26";
+import { t } from "./i18n.js?v=26";
+import { attemptPoints } from "./scoring.js?v=26";
+import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=26";
+import { kindUpd, kindLocal } from "./stats.js?v=26";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }
@@ -92,6 +93,7 @@ export async function practiceSummaries(uid) {
 async function saveAttempt(kind, cfg, results, duration) {
   const uid = C.S.user.uid, now = Date.now();
   const stats = await loadStats(kind);
+  const pts = attemptPoints({ kind, answers: results, opts: cfg.opts }, k => (stats[k] || {}).s || 0);
   for (const a of results) {
     const s = stats[a.k] || (stats[a.k] = { seen: 0, r: 0, w: 0, s: 0, rv: 0 });
     s.seen++; s.t = now;
@@ -102,12 +104,12 @@ async function saveAttempt(kind, cfg, results, duration) {
   const p = C.S.profile;
   const b = writeBatch(C.db);
   b.set(aref, { kind, createdAt: now, mode: cfg.mode, units: cfg.lessons, opts: cfg.opts, total: results.length, correct,
-    duration, review: !!cfg.review, answers: results });
+    duration, review: !!cfg.review, answers: results, pts });
   b.set(doc(C.db, "users", uid, "meta", PKIND[kind].meta), { k: stats });
   const upd = { attempts: (p.attempts || 0) + 1, total: (p.total || 0) + results.length, correct: (p.correct || 0) + correct, lastSeen: now };
-  b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd(kind, results.length, correct) });
+  b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd(kind, results.length, correct, pts) });
   await b.commit();
-  Object.assign(C.S.profile, upd); kindLocal(C.S.profile, kind, results.length, correct);
+  Object.assign(C.S.profile, upd); kindLocal(C.S.profile, kind, results.length, correct, pts);
   return aref.id;
 }
 
@@ -541,7 +543,7 @@ export function describeAnswer(kind, a) {
   const s = SMAP[a.k]; if (!s) return { main: esc(a.k), sub: "" };
   return { main: esc(jpText(s.chunks)), sub: esc(s.uz), s, gram: grammarHTML(s.g) };
 }
-const QT_KEYS = { w2m: "vm_w2m", m2w: "vm_m2w", k2r: "vm_k2r", type: "qt_type", u2j: "st_u2j", j2u: "st_j2u", order: "qt_order", fill: "qt_fill" };
+const QT_KEYS = { mod: "qt_type", w2m: "vm_w2m", m2w: "vm_m2w", k2r: "vm_k2r", type: "qt_type", u2j: "st_u2j", j2u: "st_j2u", order: "qt_order", fill: "qt_fill" };
 export const qtLabel = qt => QT_EXTRA[qt] ? t(QT_EXTRA[qt]) : QT_KEYS[qt] ? t(QT_KEYS[qt]) : qt;
 export const kindLabel = k => PKIND[k] ? PKIND[k].label() : "Kanji";
 

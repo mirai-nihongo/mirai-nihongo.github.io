@@ -141,6 +141,54 @@ service cloud.firestore {
       allow delete: if signedIn() && (resource.data.from == me() || resource.data.to == me());
     }
 
+    // Do'stlik: id = ikki uid (alifbo tartibida) "_" bilan; from so'rov yuboradi, to qabul qiladi
+    function pid(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
+    function friends(id) {
+      return exists(/databases/$(database)/documents/friends/$(id))
+        && get(/databases/$(database)/documents/friends/$(id)).data.st == 'a';
+    }
+    match /friends/{id} {
+      allow read: if signedIn() && (resource == null || me() in resource.data.m);
+      allow create: if signedIn() && request.resource.data.from == me()
+        && request.resource.data.keys().hasOnly(['m', 'from', 'to', 'st', 'at'])
+        && request.resource.data.to is string && request.resource.data.to != me()
+        && request.resource.data.m == [me(), request.resource.data.to]
+        && id == pid(me(), request.resource.data.to)
+        && request.resource.data.st == 'p'
+        && exists(/databases/$(database)/documents/users/$(request.resource.data.to));
+      allow update: if signedIn() && resource.data.to == me()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st'])
+        && request.resource.data.st == 'a';
+      allow delete: if signedIn() && me() in resource.data.m;
+    }
+    // Shaxsiy chat: id = do'stlik id si bilan bir xil. Do'stlar yoki admin ochadi (adm: true)
+    match /chats/{id} {
+      allow read: if signedIn() && (resource == null || me() in resource.data.m);
+      allow create: if signedIn() && request.resource.data.by == me()
+        && request.resource.data.keys().hasOnly(['m', 'by', 'at', 'last', 'lastAt', 'lastBy', 'seen', 'adm'])
+        && request.resource.data.m.size() == 2 && me() in request.resource.data.m
+        && request.resource.data.m[0] < request.resource.data.m[1]
+        && id == request.resource.data.m[0] + '_' + request.resource.data.m[1]
+        && request.resource.data.last == '' && request.resource.data.lastBy == ''
+        && ((request.resource.data.get('adm', false) == true && isAdmin())
+            || (!('adm' in request.resource.data) && friends(id)));
+      allow update: if signedIn() && me() in resource.data.m
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'lastAt', 'lastBy', 'seen'])
+        && request.resource.data.lastBy in ['', me(), resource.data.lastBy]
+        && request.resource.data.last is string && request.resource.data.last.size() <= 80;
+      allow delete: if isAdmin();
+      match /msgs/{mid} {
+        function chat() { return get(/databases/$(database)/documents/chats/$(id)).data; }
+        allow read: if signedIn() && me() in chat().m;
+        allow create: if signedIn() && me() in chat().m
+          && request.resource.data.keys().hasOnly(['u', 't', 'at'])
+          && request.resource.data.u == me()
+          && request.resource.data.t is string && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 1000
+          && (chat().get('adm', false) == true || friends(id));
+        allow delete: if signedIn() && (resource.data.u == me() || isAdmin());
+      }
+    }
+
     match /users/{uid} {
       allow read: if signedIn();
       // "kenjayev" login bilan ro'yxatdan o'tgan odam avtomatik admin bo'ladi
@@ -158,7 +206,7 @@ service cloud.firestore {
         && resource.data.disabled == false
         && request.resource.data.diff(resource.data).affectedKeys()
              .hasOnly(['attempts', 'total', 'correct', 'mastered', 'review', 'lastSeen',
-                       'kinds', 'time', 'days', 'lastDay', 'statsV', 'fbDone',
+                       'kinds', 'pts', 'time', 'days', 'lastDay', 'statsV', 'fbDone',
                        'top3', 'gold', 'goldOn', 'goldAsked', 'prefix', 'pfxColor', 'pfxAsked',
                        'bio', 'on', 'live', 'username', 'username_lc', 'unameAt', 'photoV', 'photoTip'])
         // prefiks: faqat top 3 ga kirganlar, 14 belgigacha
