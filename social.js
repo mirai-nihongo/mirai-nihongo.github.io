@@ -4,8 +4,7 @@ import {
   serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=26";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=26";
+import { t, addT } from "./i18n.js?v=25";
 
 let C;
 export function initSocial(ctx) { C = ctx; }
@@ -168,7 +167,7 @@ export async function viewUser(uid) {
   <section class="card prof-head">
     ${avaHTML(u, "lg")}
     <div class="ph-main">
-      <h1>${C.nameHTML(u)} ${isMainAdmin(u) ? `<span class="tag adm">admin</span>` : ""}</h1>
+      <h1>${C.nameHTML(u)} ${u.isAdmin ? `<span class="tag">admin</span>` : ""}</h1>
       <p class="ph-status ${isOnline(u) ? "on" : ""}">${dotHTML(u)} ${esc(statusText(u))}</p>
       ${u.bio ? `<p class="ph-bio">${esc(u.bio)}</p>` : `<p class="ph-bio muted">${t(self ? "bio_empty_me" : "bio_empty")}</p>`}
       <p class="muted small">${t("registered")}: ${fmtDt(u.createdAt)}</p>
@@ -176,17 +175,10 @@ export async function viewUser(uid) {
     <div class="ph-acts">
       ${self ? `<a class="btn" href="#/profile">✏️ ${t("prof_edit")}</a>` : ""}
       ${!self ? `<button class="btn primary" id="ph-inv">🎮 ${t("prof_invite")}</button>` : ""}
-      ${!self ? (() => { const st = friendState(uid);
-        return st === "friend" ? `<span class="tag ok">⭐ ${t("fr_is_friend")}</span>`
-          : st === "in" ? `<button class="btn" id="ph-fr" data-a="acc">✅ ${t("fr_accept")}</button>`
-          : st === "out" ? `<button class="btn ghost" id="ph-fr" data-a="rm">${t("fr_sent")} · ${t("fr_cancel")}</button>`
-          : `<button class="btn" id="ph-fr" data-a="add">➕ ${t("fr_add")}</button>`; })() : ""}
-      ${!self && (friendState(uid) === "friend" || me.isAdmin) ? `<button class="btn" id="ph-ch">✉️ ${t("fr_write")}</button>` : ""}
       ${!self && me.isAdmin ? `<a class="btn ghost sm" href="#/admin/user/${uid}">⚙️ ${t("details")}</a>` : ""}
     </div>
   </section>
   <div class="kpis row">
-    <div class="kpi"><b>${(u.pts || 0).toLocaleString()}</b><span>${t("lb_h_points")}</span></div>
     <div class="kpi"><b>${u.attempts || 0}</b><span>${t("tests_done")}</span></div>
     <div class="kpi"><b>${u.mastered || 0}<small>/112</small></b><span>${t("mastered_kanji")}</span></div>
     <div class="kpi"><b>${pct(u.correct, u.total)}<small>%</small></b><span>${t("accuracy")}</span></div>
@@ -194,16 +186,10 @@ export async function viewUser(uid) {
   </div>
   <section class="card"><h2>${t("prof_by_sec")}</h2>
     <div class="prof-kinds">${KIND_JP.map(([k, jp]) => { const x = kinds[k] || { n: 0, q: 0, c: 0 };
-      return `<div class="pk"><b class="jp">${jp}</b><span>${esc(t("nav_" + k))}</span><em>${(x.p || 0).toLocaleString()} ${t("lb_points").trim()}</em><small class="muted">${t("prof_tests_n", x.n || 0)}</small><small class="muted">${x.q ? pct(x.c, x.q) + "%" : "—"}</small></div>`; }).join("")}
+      return `<div class="pk"><b class="jp">${jp}</b><span>${esc(t("nav_" + k))}</span><em>${t("prof_tests_n", x.n || 0)}</em><small class="muted">${x.q ? pct(x.c, x.q) + "%" : "—"}</small></div>`; }).join("")}
       <div class="pk"><b class="jp">対戦</b><span>${esc(t("nav_live"))}</span><em>${t("prof_games_n", live.g || 0)}</em><small class="muted">${(live.p || 0).toLocaleString()} ${t("live_pts")}</small></div>
     </div>
   </section>`, self ? "profile" : "user");
-  const fb = $("#ph-fr");
-  if (fb) fb.onclick = async () => { fb.disabled = true;
-    try { const a = fb.dataset.a; await (a === "add" ? addFriend(uid) : a === "acc" ? acceptFriend(uid) : removeFriend(uid)); setTimeout(() => C.route(), 300); }
-    catch (e) { fb.disabled = false; alert(t("error") + ": " + e.message); } };
-  const cb = $("#ph-ch");
-  if (cb) cb.onclick = async () => { cb.disabled = true; try { await openChat(uid); } catch (e) { cb.disabled = false; alert(t("error") + ": " + e.message); } };
   const ib = $("#ph-inv");
   if (ib) ib.onclick = async () => { ib.disabled = true; try { await C.createRoom(u); } catch (e) { ib.disabled = false; alert(t("error") + ": " + e.message); } };
 }

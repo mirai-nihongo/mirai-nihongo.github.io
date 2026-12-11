@@ -1,5 +1,5 @@
 // Romaji → kana konvertor va ekrandagi hiragana/katakana klaviatura.
-import { t } from "./i18n.js?v=26";
+import { t } from "./i18n.js?v=25";
 
 // ---------- Romaji jadvali ----------
 const T = {};
@@ -56,8 +56,6 @@ export function romajiToKana(src, { kata = false, final = false } = {}) {
     if (c0 === "n" && c1 === "n" && lower[2] && "aiueo".includes(lower[2])) { emit("ん", upper); i++; continue; }
     // n + undosh (y va n dan tashqari) → ん
     if (c0 === "n" && c1 && CONS.includes(c1) && c1 !== "y" && c1 !== "n") { emit("ん", upper); i++; continue; }
-    // "nn" oxirida turgan bo'lsa — kutamiz: keyin unli kelsa (donna → どんな) ん + n bo'ladi
-    if (!final && c0 === "n" && c1 === "n" && i + 2 >= s.length) return { out, rest: s.slice(i) };
     let matched = false;
     for (let len = Math.min(MAXLEN, s.length - i); len > 0; len--) {
       const k = T[lower.slice(0, len)];

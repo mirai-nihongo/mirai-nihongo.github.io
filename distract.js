@@ -3,10 +3,10 @@
 //  • so'zlar — ma'nosi yaqin (きのう/きょう/あした) va talaffuzi o'xshash (せんせい/せんげつ) so'zlar + soxta o'qilishlar
 //  • gaplar — to'g'ri gapdan BITTA detal bilan farq qiladigan gaplar (zamon, ko'makchi, bitta so'z)
 // O'xshashlik jadvali build/sim.py da oldindan hisoblangan (sim-data.js).
-import { KANJI } from "./kanji-data.js?v=26";
-import { VOCAB } from "./vocab-data.js?v=26";
-import { SENTENCES } from "./sentence-data.js?v=26";
-import { SK, SV, SS } from "./sim-data.js?v=26";
+import { KANJI } from "./kanji-data.js?v=25";
+import { VOCAB } from "./vocab-data.js?v=25";
+import { SENTENCES } from "./sentence-data.js?v=25";
+import { SK, SV, SS } from "./sim-data.js?v=25";
 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const KMAP = {}, KIDX = {}; KANJI.forEach((k, i) => { KMAP[k.id] = k; KIDX[k.id] = i; });
