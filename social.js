@@ -4,8 +4,8 @@ import {
   serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=26";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=26";
+import { t, addT } from "./i18n.js?v=27";
+import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=27";
 
 let C;
 export function initSocial(ctx) { C = ctx; }

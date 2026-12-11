@@ -1,9 +1,9 @@
 // MOD 1 — vaqtinchalik grammatika ishi (16 savol × 0.5 ball). Olib tashlash uchun: MOD1_ON = false.
 import { doc, getDoc, setDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=26";
-import { attachKana, normJP, toHira } from "./kana.js?v=26";
-import { attemptPoints } from "./scoring.js?v=26";
-import { kindUpd, kindLocal } from "./stats.js?v=26";
+import { t, addT } from "./i18n.js?v=27";
+import { attachKana, normJP, toHira } from "./kana.js?v=27";
+import { attemptPoints } from "./scoring.js?v=27";
+import { kindUpd, kindLocal } from "./stats.js?v=27";
 
 export const MOD1_ON = true;
 let C;
@@ -36,33 +36,36 @@ addT({
 const X = ["", "×"];
 const SECS = [
   { s: "m1_s1", qs: [
-    { q: "わたしは 来週 家族_飛行機_フランス_行きます。", a: [["と"], ["で"], ["へ", "に"]] },
-    { q: "昨日_どこ_行きませんでした。休みました。", a: [["は", ...X], ["へも", "にも", "も"]] },
-    { q: "スーパー_パン_スイス_チョコレートを買いました。", a: [["で"], ["と", "や"], ["の"]] },
-    { q: "ナルギザさんは日本語の辞書_ありません_、ときどき_友達_借ります。", a: [["が"], ["から"], X, ["に"]] },
+    { q: "わたしは 来週[らいしゅう] 家族[かぞく]_飛行機[ひこうき]_フランス_行[い]きます。", a: [["と"], ["で"], ["へ", "に"]] },
+    { q: "昨日[きのう]_どこ_行[い]きませんでした。休[やす]みました。", a: [["は", ...X], ["へも", "にも", "も"]] },
+    { q: "スーパー_パン_スイス_チョコレートを買[か]いました。", a: [["で"], ["と", "や"], ["の"]] },
+    { q: "ナルギザさんは日本語[にほんご]の辞書[じしょ]_ありません_、ときどき_友達[ともだち]_借[か]ります。", a: [["が"], ["から"], X, ["に"]] },
   ] },
   { s: "m1_s2", box: "たくさん、よく、とても、すこし、だいたい、あまり、はやく", qs: [
     { q: "かんじが_わかります。", a: [["よく", "だいたい", "すこし", "少し", "とても", "たくさん"]] },
-    { q: "日曜日_べんきょうしませんでした。", a: [["あまり"]] },
-    { q: "今日用事がありますから、_帰ります。", a: [["はやく", "早く"]] },
+    { q: "日曜日[にちようび]_べんきょうしませんでした。", a: [["あまり"]] },
+    { q: "今日[きょう]用事[ようじ]がありますから、_帰[かえ]ります。", a: [["はやく", "早く"]] },
   ] },
-  { s: "m1_s3", box: "買います、行きます、書きます、食べます、来ます、もらいます", qs: [
-    { q: "A：一緒にコンサートに_。　B：はい、いいですね。", a: [["行きませんか", "いきませんか"]] },
-    { q: "お金がありませんから、なにも_。", a: [["買いませんでした", "かいませんでした", "買いません", "かいません"]] },
-    { q: "A：ラーノさん、このかばん、すてきですね。　B：これですか。誕生日に ちちに_。", a: [["もらいました"]] },
+  { s: "m1_s3", box: "買[か]います、行[い]きます、書[か]きます、食[た]べます、来[き]ます、もらいます", qs: [
+    { q: "A：一緒[いっしょ]にコンサートに_。　B：はい、いいですね。", a: [["行きませんか", "いきませんか"]] },
+    { q: "お金[かね]がありませんから、なにも_。", a: [["買いませんでした", "かいませんでした", "買いません", "かいません"]] },
+    { q: "A：ラーノさん、このかばん、すてきですね。　B：これですか。誕生日[たんじょうび]に ちちに_。", a: [["もらいました"]] },
   ] },
   { s: "m1_s4", box: "どう、どんな、なん、なに、どこ", qs: [
-    { q: "Samsungのスマホは_電話ですか。…便利な電話です。", a: [["どんな"]] },
-    { q: "ご主人は_が好きですか。…スポーツが好きです。", a: [["なに", "何"]] },
-    { q: "大学の食堂は_にありますか。…地下1かいにあります。", a: [["どこ"]] },
-    { q: "お仕事は_ですか。…忙しいですが、面白いです。", a: [["どう"]] },
+    { q: "Samsungのスマホは_電話[でんわ]ですか。…便利[べんり]な電話[でんわ]です。", a: [["どんな"]] },
+    { q: "ご主人[しゅじん]は_が好[す]きですか。…スポーツが好[す]きです。", a: [["なに", "何"]] },
+    { q: "大学[だいがく]の食堂[しょくどう]は_にありますか。…地下[ちか]1かいにあります。", a: [["どこ"]] },
+    { q: "お仕事[しごと]は_ですか。…忙[いそが]しいですが、面白[おもしろ]いです。", a: [["どう"]] },
   ] },
   { s: "m1_s5", qs: [
-    { q: "トルコ語は難しいですか。…いいえ、あまり_。", a: [["むずかしくないです", "難しくないです", "むずかしくありません", "難しくありません"]] },
-    { q: "この本は有名ですか。…いいえ、ぜんぜん_。", a: [["ゆうめいじゃありません", "有名じゃありません", "ゆうめいではありません", "有名ではありません", "ゆうめいじゃないです", "有名じゃないです"]] },
+    { q: "トルコ語[ご]は難[むずか]しいですか。…いいえ、あまり_。", a: [["むずかしくないです", "難しくないです", "むずかしくありません", "難しくありません"]] },
+    { q: "この本[ほん]は有名[ゆうめい]ですか。…いいえ、ぜんぜん_。", a: [["ゆうめいじゃありません", "有名じゃありません", "ゆうめいではありません", "有名ではありません", "ゆうめいじゃないです", "有名じゃないです"]] },
   ] },
 ];
 const ALL = SECS.flatMap(s => s.qs);
+// "漢字[よみ]" → kanji ustida kichik o'qilishi (furigana)
+const ruby = s => esc(s).replace(/([\u4E00-\u9FFF々]+)\[([^\]]+)\]/g, "<ruby>$1<rt>$2</rt></ruby>");
+const plain = s => s.replace(/\[[^\]]+\]/g, "");
 const nrm = s => { const v = toHira(normJP(s)); return /^(x|×|ｘ|✕|なし|-)$/i.test(v) ? "" : v.replace(/[×✕]/g, ""); };
 const blankOk = (val, acc) => acc.some(a => nrm(a) === nrm(val));
 
@@ -82,10 +85,10 @@ export async function viewMod1() {
     ${best != null ? `<p class="small"><b>${t("m1_best", best)}</b></p>` : ""}</section>
   <form id="m1" autocomplete="off">
   ${SECS.map((sec, si) => `<section class="card m1-sec"><h2>${si + 1}. ${t(sec.s)}</h2>
-    ${sec.box ? `<div class="m1-box jp">${esc(sec.box)}</div>` : ""}
+    ${sec.box ? `<div class="m1-box jp">${ruby(sec.box)}</div>` : ""}
     ${sec.qs.map(q => { n++; const parts = q.q.split("_");
       return `<div class="m1-q" data-q="${n - 1}"><span class="m1-n">${n}.</span><div class="m1-t jp">${parts.map((p, i) =>
-        esc(p) + (i < parts.length - 1 ? `<input class="m1-in" data-b="${bi++}" lang="ja" style="width:${q.a[i][0].length > 3 ? 9.5 : 3.6}em">` : "")).join("")}</div>
+        ruby(p) + (i < parts.length - 1 ? `<input class="m1-in" data-b="${bi++}" lang="ja" style="width:${q.a[i][0].length > 3 ? 9.5 : 3.6}em">` : "")).join("")}</div>
         <div class="m1-fb"></div><div class="m1-kb"></div></div>`; }).join("")}
   </section>`).join("")}
   <div class="actions center m1-act"><button class="btn primary lg" id="m1-check">${t("m1_check")}</button></div>
@@ -153,5 +156,5 @@ async function save(answers, correct, duration, score, best) {
 export function mod1Describe(x) {
   const i = parseInt(String(x.k).split("-")[1], 10) - 1, q = ALL[i];
   if (!q) return { main: esc(x.k), sub: "" };
-  return { main: esc(q.q.replace(/_/g, "（　）")), sub: esc(q.a.map(a => a[0] === "" ? "×" : a[0]).join(" · ")) };
+  return { main: ruby(q.q.replace(/_/g, "（　）")), sub: esc(q.a.map(a => a[0] === "" ? "×" : a[0]).join(" · ")) };
 }

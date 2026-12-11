@@ -4,8 +4,8 @@ import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, orderBy, limit, limitToLast,
   addDoc, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=26";
-import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=26";
+import { t, addT } from "./i18n.js?v=27";
+import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=27";
 
 let C;
 export function initFriends(ctx) { C = ctx; }
@@ -32,7 +32,7 @@ addT({
     fr_write: "Yozish", fr_chats: "Suhbatlar", fr_no_chats: "Hali suhbatlar yo'q", ch_ph: "Xabar yozing…", ch_send: "Yuborish",
     ch_empty: "Suhbatni boshlang — birinchi xabarni yozing 👋", ch_need_friend: "Yozish uchun avval do'st bo'lishingiz kerak.",
     ch_you: "Siz: ", fr_req_new: "{0} sizga do'stlik so'rovini yubordi", ch_admin_note: "Bu suhbatni admin ochdi",
-    fr_all_users: "Barcha foydalanuvchilar", fr_more: "Yana" },
+    fr_all_users: "Barcha foydalanuvchilar", fr_more: "Yana", us_hint: "Login boshini yozing — masalan: ali" },
   en: { nav_friends: "Friends", fr_search: "Find a user", fr_search_ph: "Type a username…", fr_none_found: "Nobody found",
     fr_add: "Add friend", fr_sent: "Request sent", fr_cancel: "Cancel", fr_accept: "Accept", fr_decline: "Decline",
     fr_friends: "My friends", fr_in: "Incoming requests", fr_out: "Sent requests", fr_empty: "No friends yet — search above and add some!",
@@ -40,7 +40,7 @@ addT({
     fr_write: "Message", fr_chats: "Chats", fr_no_chats: "No chats yet", ch_ph: "Write a message…", ch_send: "Send",
     ch_empty: "Start the conversation — say hi 👋", ch_need_friend: "You need to be friends to send messages.",
     ch_you: "You: ", fr_req_new: "{0} sent you a friend request", ch_admin_note: "This chat was opened by the admin",
-    fr_all_users: "All users", fr_more: "More" },
+    fr_all_users: "All users", fr_more: "More", us_hint: "Type the start of a username — e.g. ali" },
   ru: { nav_friends: "Друзья", fr_search: "Найти пользователя", fr_search_ph: "Введите логин…", fr_none_found: "Никого не найдено",
     fr_add: "Добавить в друзья", fr_sent: "Запрос отправлен", fr_cancel: "Отменить", fr_accept: "Принять", fr_decline: "Отклонить",
     fr_friends: "Мои друзья", fr_in: "Входящие запросы", fr_out: "Отправленные запросы", fr_empty: "Друзей пока нет — найдите и добавьте выше!",
@@ -48,7 +48,7 @@ addT({
     fr_write: "Написать", fr_chats: "Чаты", fr_no_chats: "Чатов пока нет", ch_ph: "Напишите сообщение…", ch_send: "Отправить",
     ch_empty: "Начните разговор — напишите первым 👋", ch_need_friend: "Чтобы писать, нужно быть друзьями.",
     ch_you: "Вы: ", fr_req_new: "{0} отправил(а) вам запрос в друзья", ch_admin_note: "Этот чат открыл администратор",
-    fr_all_users: "Все пользователи", fr_more: "Ещё" },
+    fr_all_users: "Все пользователи", fr_more: "Ещё", us_hint: "Введите начало логина — например: ali" },
 });
 
 // ---------------- Kuzatuv: do'stlik va chatlar (sarlavhadagi belgi uchun) ----------------
@@ -150,14 +150,37 @@ function wire(root) {
       else if (act === "rm") await removeFriend(uid);
       else if (act === "chat") return await openChat(uid);
       const row = b.closest(".fr-row");
-      if (row && row.closest("#fr-res,#fr-all")) row.querySelector(".fr-acts").innerHTML = actsFor(uid), wire(row);
+      if (row && row.closest("#fr-res,#fr-all,#us-res")) row.querySelector(".fr-acts").innerHTML = actsFor(uid), wire(row);
     } catch (err) { b.disabled = false; toast(t("error") + ": " + err.message); }
   });
 }
-async function search(q) {
-  const box = $("#fr-res"); if (!box) return;
+// Sarlavhadagi 🔍 qidiruv: istalgan sahifadan foydalanuvchini topish
+export function initSearch() {
+  const btn = document.getElementById("us-btn"), pop = document.getElementById("us-pop");
+  if (!btn || btn.dataset.ok) return; btn.dataset.ok = 1;
+  const close = () => { pop.hidden = true; };
+  btn.onclick = e => {
+    e.stopPropagation();
+    if (!pop.hidden) return close();
+    pop.innerHTML = `<input id="us-q" type="search" autocomplete="off" maxlength="20" placeholder="🔍 ${esc(t("fr_search_ph"))}">
+      <div id="us-res" class="fr-list"><p class="muted small">${esc(t("us_hint"))}</p></div>`;
+    pop.hidden = false;
+    const inp = $("#us-q"); inp.focus();
+    let tm = null;
+    inp.addEventListener("input", () => { clearTimeout(tm); tm = setTimeout(() => search(inp.value, "#us-res"), 250); });
+  };
+  document.addEventListener("click", e => { if (!pop.hidden && !pop.contains(e.target) && e.target !== btn) close(); });
+  addEventListener("hashchange", close);
+  addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+}
+export function searchBtn() {
+  const b = document.getElementById("us-btn"); if (!b) return;
+  b.hidden = !C.S.profile; b.title = t("fr_search");
+}
+async function search(q, sel = "#fr-res") {
+  const box = $(sel); if (!box) return;
   q = q.trim().toLowerCase();
-  if (q.length < 2) { box.innerHTML = ""; return; }
+  if (q.length < 1) { box.innerHTML = sel === "#us-res" ? `<p class="muted small">${esc(t("us_hint"))}</p>` : ""; return; }
   const s = await getDocs(query(collection(C.db, "users"), where("username_lc", ">=", q), where("username_lc", "<", q + ""), limit(12)));
   const list = s.docs.map(d => ({ uid: d.id, ...d.data() })).filter(u => u.uid !== C.S.user.uid && !u.moved && !u.disabled);
   list.forEach(u => uCache[u.uid] = u);
