@@ -246,6 +246,9 @@ export default {
       return new Response("ok", { headers: CORS });
     }
     if (url.pathname === "/setup") return Response.json(await setup(url.origin));
+    if (url.pathname === "/run" && url.searchParams.get("k") === hex(await hmac(TOKEN, "debug")).slice(0, 16)) {
+      try { await scan(false); await daily(); return new Response("ok"); } catch (e) { return new Response("ERR " + e.message, { status: 500 }); }
+    }
     return new Response("MIRAI bot ishlayapti 🌸");
   },
   async scheduled(ev, env, ctx) {
