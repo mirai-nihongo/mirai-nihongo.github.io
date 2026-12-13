@@ -1,4 +1,4 @@
-// Gaplar va grammatika: 1–11 mavzu.
+// Gaplar va grammatika: 1–12 mavzu.
 // Gap: [id, mavzu, "bo'laklar|bilan|ajratilgan", "o'zbekcha tarjima", [grammatika id], [muqobil to'g'ri tartiblar]]
 // "w" = Word fayldagi (darslik) gap, "x" = qo'shimcha gap (faqat shu mavzugacha bo'lgan so'zlardan).
 
@@ -92,6 +92,14 @@ export const GRAMMAR = {
     { id: "11d", p: "Muddat ＋ に ＋ ～かい", uz: "Ma'lum muddat ichida necha marta: 1しゅうかんに 2かい — haftasiga 2 marta, 1かげつに 1かい — oyiga 1 marta.", ex: ["1しゅうかんに 2かい テニスを します。", "1かげつに なんかい えいがを みますか。"] },
     { id: "11e", p: "～じかん・～しゅうかん・～かげつ・～ねん ／ どのぐらい・～ぐらい", uz: "Davomiylik: ～じかん (soat), ～しゅうかん (hafta), ～かげつ (oy), ～ねん (yil). \"Qancha vaqt ketadi?\" — どのぐらい (どのくらい) かかりますか; taxminan — ～ぐらい (～くらい). Davomiylik so'zlari ham ko'makchisiz ishlatiladi.", ex: ["くにで 2ねん にほんごを べんきょうしました。", "おおさかまで どのぐらい かかりますか。…3じかん ぐらい かかります。"] },
     { id: "11f", p: "～だけ ／ ぜんぶで", uz: "だけ — \"faqat\": やすみは にちようびだけです. ぜんぶで — \"hammasi bo'lib\" (narx, son): ぜんぶで いくらですか.", ex: ["やすみは にちようびだけです。", "ぜんぶで 500えんです。"] },
+  ],
+  12: [
+    { id: "12a", p: "N／na-sifat でした ／ じゃ ありませんでした", uz: "Ot va な-sifatlarning o'tgan zamoni: です → でした (edi), じゃ ありません → じゃ(では) ありませんでした (emas edi).", ex: ["きのうは あめでした。", "しけんは かんたんじゃ ありませんでした。"] },
+    { id: "12b", p: "い-sifat ～かったです ／ ～くなかったです", uz: "い-sifatlarning o'tgan zamoni: oxiridagi い o'rniga かったです (さむい → さむかったです), inkori — くなかったです (さむくなかったです). Istisno: いい → よかったです／よくなかったです.", ex: ["きのうは さむかったです。", "てんきは よくなかったです。"] },
+    { id: "12c", p: "N1 は N2 より Sifat です", uz: "Qiyoslash: \"N1 N2 dan ... roq\". より — \"...dan\" (qiyoslanayotgan narsa). Sifat o'zgarmaydi: おおきい — kattaroq.", ex: ["とうきょうは おおさかより おおきいです。", "この かばんは あの かばんより かるいです。"] },
+    { id: "12d", p: "N1 と N2 と どちらが Sifat ですか ／ N の ほうが ～", uz: "Ikki narsadan qaysi biri ekanini so'rash: どちら (qaysi biri). Javob: N の ほうが Sifat です (N ...roq), teng bo'lsa — どちらも Sifat です (ikkalasi ham).", ex: ["サッカーと やきゅうと どちらが おもしろいですか。…サッカーの ほうが おもしろいです。", "どちらも すきです。"] },
+    { id: "12e", p: "N1［の なか］で なに／どこ／だれ／いつ が いちばん Sifat ですか", uz: "Uch va undan ortiq narsadan \"eng ...\" ini so'rash: guruh で + so'roq so'zi が いちばん + sifat. Javob: N が いちばん Sifat です.", ex: ["スポーツで なにが いちばん おもしろいですか。", "1ねんで いつが いちばん さむいですか。…2がつが いちばん さむいです。"] },
+    { id: "12f", p: "～は どうでしたか ／ はじめて・ずっと", uz: "どうでしたか — \"qanday o'tdi / qanday edi?\" (taassurot so'rash). はじめて — birinchi bor; ずっと — ancha (qiyoslashda: ずっと おおきい — ancha katta).", ex: ["きょうとは どうでしたか。…さむかったです。でも、きれいでした。", "はじめて すきやきを たべました。"] },
   ],
 };
 
@@ -456,6 +464,57 @@ const RAW = [
   ["x11-48", 11, "くに|で|6かげつ|にほんご|を|べんきょうしました。", "Vatanimda 6 oy yapon tilini o'rgandim.", ["11e"]],
   ["x11-49", 11, "わたし|の|くに|から|にほん|まで|ひこうき|で|5じかんはん|かかります。", "Mening vatanimdan Yaponiyagacha samolyotda 5 yarim soat ketadi.", ["11e"]],
   ["x11-50", 11, "あなた|の|くに|から|にほん|まで|ひこうき|で|どのくらい|かかりますか。", "Sizning vatanizdan Yaponiyagacha samolyotda qancha vaqt ketadi?", ["11e"], ["あなた|の|くに|から|にほん|まで|ひこうき|で|どのぐらい|かかりますか。"]],
+  // ---------- 12-mavzu ----------
+  ["x12-1", 12, "きのう|は|あめ|でした。", "Kecha yomg'ir yog'di.", ["12a"]],
+  ["x12-2", 12, "きのう|は|いい|てんき|でした。", "Kecha havo yaxshi edi.", ["12a"]],
+  ["x12-3", 12, "きょうと|は|きれい|でした。", "Kioto chiroyli edi.", ["12a"]],
+  ["x12-4", 12, "しけん|は|かんたん|でした。", "Imtihon oson edi.", ["12a"]],
+  ["x12-5", 12, "しけん|は|かんたん|じゃ ありませんでした。", "Imtihon oson emas edi.", ["12a"]],
+  ["x12-6", 12, "きのう|は|やすみ|じゃ ありませんでした。", "Kecha dam olish kuni emas edi.", ["12a"]],
+  ["x12-7", 12, "ホテル|は|しずか|でした。", "Mehmonxona tinch edi.", ["12a"]],
+  ["x12-8", 12, "まち|は|にぎやか|じゃ ありませんでした。", "Shahar gavjum emas edi.", ["12a"]],
+  ["x12-9", 12, "きのう|は|くもり|でした。", "Kecha havo bulutli edi.", ["12a"]],
+  ["x12-10", 12, "きのう|は|さむかった|です。", "Kecha sovuq edi.", ["12b"]],
+  ["x12-11", 12, "りょこう|は|たのしかった|です。", "Sayohat qiziqarli o'tdi.", ["12b"]],
+  ["x12-12", 12, "すきやき|は|おいしかった|です。", "Sukiyaki mazali edi.", ["12b"]],
+  ["x12-13", 12, "えいが|は|おもしろくなかった|です。", "Film qiziqarli emas edi.", ["12b"]],
+  ["x12-14", 12, "てんき|は|よかった|です。", "Havo yaxshi edi.", ["12b"]],
+  ["x12-15", 12, "てんき|は|よくなかった|です。", "Havo yaxshi emas edi.", ["12b"]],
+  ["x12-16", 12, "しけん|は|むずかしかった|です。", "Imtihon qiyin edi.", ["12b"]],
+  ["x12-17", 12, "ホテル|は|たかくなかった|です。", "Mehmonxona qimmat emas edi.", ["12b"]],
+  ["x12-18", 12, "おまつり|は|ひと|が|おおかった|です。", "Bayramda odam ko'p edi.", ["12b"]],
+  ["x12-19", 12, "きょねん|の|ふゆ|は|ゆき|が|すくなかった|です。", "O'tgan yilgi qishda qor kam bo'ldi.", ["12b"]],
+  ["x12-20", 12, "この|カレー|は|からくなかった|です。", "Bu karri achchiq emas edi.", ["12b"]],
+  ["x12-21", 12, "にもつ|は|おもかった|です。", "Yuk og'ir edi.", ["12b"]],
+  ["x12-22", 12, "パーティー|は|どう|でしたか。", "Kecha (ziyofat) qanday o'tdi?", ["12f"]],
+  ["x12-23", 12, "とても|たのしかった|です。", "Juda qiziqarli bo'ldi.", ["12b"]],
+  ["x12-24", 12, "さむかった|です。|でも、|きれい|でした。", "Sovuq edi. Lekin chiroyli edi.", ["12a", "12b"]],
+  ["x12-25", 12, "はじめて|さしみ|を|たべました。", "Birinchi bor sashimi yedim.", ["12f"]],
+  ["x12-26", 12, "とうきょう|は|おおさか|より|おおきい|です。", "Tokio Osakadan katta.", ["12c"]],
+  ["x12-27", 12, "この|シャツ|は|その|シャツ|より|やすい|です。", "Bu ko'ylak u ko'ylakdan arzon.", ["12c"]],
+  ["x12-28", 12, "きょう|は|きのう|より|あたたかい|です。", "Bugun kechagidan iliqroq.", ["12c"]],
+  ["x12-29", 12, "この|かばん|は|あの|かばん|より|かるい|です。", "Bu sumka anavi sumkadan yengil.", ["12c"]],
+  ["x12-30", 12, "ちゅうごく|は|にほん|より|ずっと|おおきい|です。", "Xitoy Yaponiyadan ancha katta.", ["12c", "12f"]],
+  ["x12-31", 12, "バス|は|でんしゃ|より|おそい|です。", "Avtobus poyezddan sekin.", ["12c"]],
+  ["x12-32", 12, "サッカー|と|やきゅう|と|どちら|が|おもしろい|ですか。", "Futbol bilan beysbolning qaysi biri qiziqarliroq?", ["12d"], ["やきゅう|と|サッカー|と|どちら|が|おもしろい|ですか。"]],
+  ["x12-33", 12, "サッカー|の|ほう|が|おもしろい|です。", "Futbol qiziqarliroq.", ["12d"]],
+  ["x12-34", 12, "ほん|と|えいが|と|どちら|が|すき|ですか。", "Kitob bilan filmdan qaysi biri sizga ko'proq yoqadi?", ["12d"], ["えいが|と|ほん|と|どちら|が|すき|ですか。"]],
+  ["x12-35", 12, "どちら|も|すき|です。", "Ikkalasi ham yoqadi.", ["12d"]],
+  ["x12-36", 12, "コーヒー|と|こうちゃ|と|どちら|が|いい|ですか。", "Kofe yoki choy — qaysi biri bo'lsin?", ["12d"], ["こうちゃ|と|コーヒー|と|どちら|が|いい|ですか。"]],
+  ["x12-37", 12, "コーヒー|が|いい|です。", "Kofe bo'lsin.", ["12d"]],
+  ["x12-38", 12, "はる|と|あき|と|どちら|が|すき|ですか。", "Bahor bilan kuzdan qaysi biri yoqadi?", ["12d"], ["あき|と|はる|と|どちら|が|すき|ですか。"]],
+  ["x12-39", 12, "あき|の|ほう|が|すき|です。", "Kuz ko'proq yoqadi.", ["12d"]],
+  ["x12-40", 12, "しんかんせん|と|ひこうき|と|どちら|が|はやい|ですか。", "Shinkansen bilan samolyotdan qaysi biri tezroq?", ["12d"], ["ひこうき|と|しんかんせん|と|どちら|が|はやい|ですか。"]],
+  ["x12-41", 12, "ひこうき|の|ほう|が|はやい|です。", "Samolyot tezroq.", ["12d"]],
+  ["x12-42", 12, "スポーツ|で|なに|が|いちばん|おもしろい|ですか。", "Sport turlaridan qaysi biri eng qiziqarli?", ["12e"]],
+  ["x12-43", 12, "サッカー|が|いちばん|おもしろい|です。", "Futbol eng qiziqarli.", ["12e"]],
+  ["x12-44", 12, "にほん|で|どこ|が|いちばん|きれい|ですか。", "Yaponiyada qayer eng chiroyli?", ["12e"]],
+  ["x12-45", 12, "きょうと|が|いちばん|きれい|です。", "Kioto eng chiroyli.", ["12e"]],
+  ["x12-46", 12, "クラス|で|だれ|が|いちばん|にほんご|が|じょうず|ですか。", "Sinfda kim yapon tilini eng yaxshi biladi?", ["12e"]],
+  ["x12-47", 12, "1ねん|で|いつ|が|いちばん|さむい|ですか。", "Yil davomida qachon eng sovuq bo'ladi?", ["12e"]],
+  ["x12-48", 12, "2がつ|が|いちばん|さむい|です。", "Fevral eng sovuq.", ["12e"]],
+  ["x12-49", 12, "きせつ|の|なか|で|いつ|が|いちばん|すき|ですか。", "Fasllar ichida qaysi biri sizga eng yoqadi?", ["12e"]],
+  ["x12-50", 12, "せかい|で|どこ|の|りょうり|が|いちばん|おいしい|ですか。", "Dunyoda qayerning taomi eng mazali?", ["12e"]],
 ];
 
 export const SENTENCES = RAW.map(([id, l, jp, uz, g, alt]) => ({

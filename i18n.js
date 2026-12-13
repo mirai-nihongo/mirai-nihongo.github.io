@@ -1,9 +1,9 @@
 // Tarjimalar: o'zbek (uz), ingliz (en), rus (ru). Til tanlovi brauzerda saqlanadi.
-import { KANJI } from "./kanji-data.js?v=31";
-import { VOCAB } from "./vocab-data.js?v=31";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=31";
-import { CONTENT_EN } from "./content-en.js?v=31";
-import { CONTENT_RU } from "./content-ru.js?v=31";
+import { KANJI } from "./kanji-data.js?v=32";
+import { VOCAB } from "./vocab-data.js?v=32";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=32";
+import { CONTENT_EN } from "./content-en.js?v=32";
+import { CONTENT_RU } from "./content-ru.js?v=32";
 
 export const LANGS = ["uz", "en", "ru"];
 let lang = (() => {
@@ -78,9 +78,9 @@ const D = {
     picture: "Rasm", in_mistake_list: "xatolar ro'yxatida", you_stats: "Sizda",
     page_not_found: "Sahifa topilmadi.", error_happened: "Xatolik yuz berdi",
     nav_gram: "Grammatika", nav_listen: "Tinglash", sub_rules: "Qoidalar", sub_rec: "Ovoz yozish", lead_t: "{0} bo'yicha 1-o'rin",
-    hub_gram_d: "{0} ta savol · 練習A 1–11", hub_listen_d: "{0} ta audio · 3 daraja",
+    hub_gram_d: "{0} ta savol · 練習A 1–12", hub_listen_d: "{0} ta audio · 3 daraja",
     gram_sub: "Darslikdagi 練習A mavzulari bo'yicha grammatika savollari.", g_col: "Savol", g_none: "— (hech narsa kerak emas)",
-    gf_neg: "inkor shakli", gf_past: "o'tgan zamon", gf_pastneg: "o'tgan zamon inkori", gh_notrest: "dam olmadim", gh_invite: "taklif", gh_etc: "va boshqalar",
+    gf_neg: "inkor shakli", gf_past: "o'tgan zamon", gf_pastneg: "o'tgan zamon inkori", gh_notrest: "dam olmadim", gh_notpast: "oson emas edi", gh_wasgood: "yaxshi edi", gh_both: "ikkalasi ham", gh_firsttime: "birinchi bor", gh_invite: "taklif", gh_etc: "va boshqalar",
     gq_fill: "Bo'sh joyni to'ldiring", gq_qw: "So'roq so'zini tanlang", gq_conj: "To'g'ri shaklni tanlang", gq_correct: "To'g'ri gapni toping",
     gq_resp: "Mos javobni tanlang", gq_write: "Shaklini yozing", gq_correct_p: "Qaysi gap grammatik jihatdan to'g'ri?",
     gqd_fill: "は／が／を", gqd_qw: "なん／どこ", gqd_conj: "ます→ました", gqd_correct: "✓ / ✗", gqd_resp: "…はい、", gqd_write: "⌨️ たかくない",
@@ -108,7 +108,7 @@ const D = {
     pfx_clear: "Prefiksni o'chirish", pfx_cleared: "{0} ning prefiksi o'chirildi",
     gold_t: "Siz chempionsiz!", gold_text: "Bir hafta davomida faollik reytingida 1-o'rinda turdingiz! Endi ismingiz oltin rangda yozilishi mumkin.", gold_on: "Oltin nomni yoqish", gold_off: "Hozircha kerak emas",
     nav_home: "Asosiy", close: "Yopish", hub_sub: "Bugun nimani o'rganamiz? Kerakli bo'limni tanlang.", hub_time: "saytda", hub_days: "faol kun",
-    hub_kanji_d: "112 ta kanji · test va kartochkalar", hub_vocab_d: "{0} ta so'z · 1–11 mavzu", hub_sent_d: "{0} ta gap va grammatika", hub_read_d: "{0} ta matn · vaqtli test",
+    hub_kanji_d: "112 ta kanji · test va kartochkalar", hub_vocab_d: "{0} ta so'z · 1–12 mavzu", hub_sent_d: "{0} ta gap va grammatika", hub_read_d: "{0} ta matn · vaqtli test",
     hub_study_d: "Kanji kartochkalarini ko'rib yodlash", hub_hist_d: "Barcha testlaringiz va xatolaringiz", hub_tests_n: "{0} ta test", hub_admin_d: "{0} ta foydalanuvchi",
     t_hm: "{0} s {1} daq", t_m: "{0} daq",
     lb_title: "Liderlar", lb_overall: "Umumiy", lb_tests: " test", lb_q: " savol", lb_days: " kun", lb_points: " ball",
@@ -231,9 +231,9 @@ const D = {
     picture: "Picture", in_mistake_list: "in mistake list", you_stats: "Your stats",
     page_not_found: "Page not found.", error_happened: "An error occurred",
     nav_gram: "Grammar", nav_listen: "Listening", sub_rules: "Rules", sub_rec: "Record voice", lead_t: "#1 in {0}",
-    hub_gram_d: "{0} questions · 練習A 1–11", hub_listen_d: "{0} audio clips · 3 levels",
+    hub_gram_d: "{0} questions · 練習A 1–12", hub_listen_d: "{0} audio clips · 3 levels",
     gram_sub: "Grammar questions based on the textbook's 練習A drills.", g_col: "Question", g_none: "— (nothing needed)",
-    gf_neg: "negative", gf_past: "past", gf_pastneg: "past negative", gh_notrest: "I didn't rest", gh_invite: "invitation", gh_etc: "and so on",
+    gf_neg: "negative", gf_past: "past", gf_pastneg: "past negative", gh_notrest: "I didn't rest", gh_notpast: "wasn't easy", gh_wasgood: "was good", gh_both: "both", gh_firsttime: "for the first time", gh_invite: "invitation", gh_etc: "and so on",
     gq_fill: "Fill in the blank", gq_qw: "Choose the question word", gq_conj: "Choose the right form", gq_correct: "Find the correct sentence",
     gq_resp: "Choose the right reply", gq_write: "Write the form", gq_correct_p: "Which sentence is grammatically correct?",
     gqd_fill: "は／が／を", gqd_qw: "なん／どこ", gqd_conj: "ます→ました", gqd_correct: "✓ / ✗", gqd_resp: "…はい、", gqd_write: "⌨️ たかくない",
@@ -261,7 +261,7 @@ const D = {
     pfx_clear: "Remove prefix", pfx_cleared: "{0}'s prefix removed",
     gold_t: "You're the champion!", gold_text: "You stayed #1 on the activity leaderboard for a whole week! Your name can now be written in gold.", gold_on: "Turn on golden name", gold_off: "Not now",
     nav_home: "Home", close: "Close", hub_sub: "What shall we learn today? Pick a section.", hub_time: "on the site", hub_days: "active days",
-    hub_kanji_d: "112 kanji · tests and flashcards", hub_vocab_d: "{0} words · lessons 1–11", hub_sent_d: "{0} sentences and grammar", hub_read_d: "{0} texts · timed tests",
+    hub_kanji_d: "112 kanji · tests and flashcards", hub_vocab_d: "{0} words · lessons 1–12", hub_sent_d: "{0} sentences and grammar", hub_read_d: "{0} texts · timed tests",
     hub_study_d: "Learn with kanji flashcards", hub_hist_d: "All your tests and mistakes", hub_tests_n: "{0} tests", hub_admin_d: "{0} users",
     t_hm: "{0}h {1}m", t_m: "{0}m",
     lb_title: "Leaderboard", lb_overall: "Overall", lb_tests: " tests", lb_q: " q", lb_days: " d", lb_points: " pts",
@@ -383,9 +383,9 @@ const D = {
     picture: "Картинка", in_mistake_list: "в списке ошибок", you_stats: "Ваша статистика",
     page_not_found: "Страница не найдена.", error_happened: "Произошла ошибка",
     nav_gram: "Грамматика", nav_listen: "Аудирование", sub_rules: "Правила", sub_rec: "Запись голоса", lead_t: "1-е место: {0}",
-    hub_gram_d: "{0} вопросов · 練習A 1–11", hub_listen_d: "{0} аудио · 3 уровня",
+    hub_gram_d: "{0} вопросов · 練習A 1–12", hub_listen_d: "{0} аудио · 3 уровня",
     gram_sub: "Вопросы по грамматике на основе упражнений 練習A из учебника.", g_col: "Вопрос", g_none: "— (ничего не нужно)",
-    gf_neg: "отрицание", gf_past: "прошедшее", gf_pastneg: "прошедшее отрицание", gh_notrest: "не отдыхал", gh_invite: "приглашение", gh_etc: "и т. п.",
+    gf_neg: "отрицание", gf_past: "прошедшее", gf_pastneg: "прошедшее отрицание", gh_notrest: "не отдыхал", gh_notpast: "не был лёгким", gh_wasgood: "была хорошей", gh_both: "оба", gh_firsttime: "впервые", gh_invite: "приглашение", gh_etc: "и т. п.",
     gq_fill: "Заполните пропуск", gq_qw: "Выберите вопросительное слово", gq_conj: "Выберите правильную форму", gq_correct: "Найдите правильное предложение",
     gq_resp: "Выберите подходящий ответ", gq_write: "Напишите форму", gq_correct_p: "Какое предложение грамматически верно?",
     gqd_fill: "は／が／を", gqd_qw: "なん／どこ", gqd_conj: "ます→ました", gqd_correct: "✓ / ✗", gqd_resp: "…はい、", gqd_write: "⌨️ たかくない",
@@ -413,7 +413,7 @@ const D = {
     pfx_clear: "Удалить префикс", pfx_cleared: "Префикс {0} удалён",
     gold_t: "Вы чемпион!", gold_text: "Целую неделю вы были на 1-м месте рейтинга активности! Теперь ваше имя может быть написано золотом.", gold_on: "Включить золотое имя", gold_off: "Пока не надо",
     nav_home: "Главная", close: "Закрыть", hub_sub: "Что будем учить сегодня? Выберите раздел.", hub_time: "на сайте", hub_days: "активных дней",
-    hub_kanji_d: "112 кандзи · тесты и карточки", hub_vocab_d: "{0} слов · уроки 1–11", hub_sent_d: "{0} предложений и грамматика", hub_read_d: "{0} текстов · тесты на время",
+    hub_kanji_d: "112 кандзи · тесты и карточки", hub_vocab_d: "{0} слов · уроки 1–12", hub_sent_d: "{0} предложений и грамматика", hub_read_d: "{0} текстов · тесты на время",
     hub_study_d: "Учить по карточкам кандзи", hub_hist_d: "Все ваши тесты и ошибки", hub_tests_n: "тестов: {0}", hub_admin_d: "пользователей: {0}",
     t_hm: "{0} ч {1} мин", t_m: "{0} мин",
     lb_title: "Лидеры", lb_overall: "Общий", lb_tests: " тест.", lb_q: " вопр.", lb_days: " дн.", lb_points: " балл.",

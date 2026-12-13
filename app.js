@@ -8,26 +8,26 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=31";
-import { KANJI } from "./kanji-data.js?v=31";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=31";
-import { READINGS } from "./reading-data.js?v=31";
-import { GQ } from "./grammar-data.js?v=31";
-import { LISTEN } from "./listen-data.js?v=31";
-import { VOCAB } from "./vocab-data.js?v=31";
-import { SENTENCES } from "./sentence-data.js?v=31";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=31";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=31";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=31";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=31";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=31";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=32";
+import { KANJI } from "./kanji-data.js?v=32";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=32";
+import { READINGS } from "./reading-data.js?v=32";
+import { GQ } from "./grammar-data.js?v=32";
+import { LISTEN } from "./listen-data.js?v=32";
+import { VOCAB } from "./vocab-data.js?v=32";
+import { SENTENCES } from "./sentence-data.js?v=32";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=32";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=32";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=32";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=32";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=32";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=31";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=31";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=31";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=31";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=31";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=31";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=32";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=32";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=32";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=32";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=32";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=32";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -406,21 +406,21 @@ addT({
     lb_d_kanji: "Kanji bo'yicha top 5 — kanji testlaridan yig'ilgan ball bo'yicha.", lb_d_vocab: "Lug'at bo'yicha top 5 — ball bo'yicha.", lb_d_sent: "Gaplar bo'yicha top 5 — ball bo'yicha.",
     lb_d_read: "O'qish bo'yicha top 5 — ball bo'yicha.", lb_d_listen: "Tinglash bo'yicha top 5 — ball bo'yicha.", lb_d_gram: "Grammatika bo'yicha top 5 — ball bo'yicha.",
     pts_how: "Ball qanday hisoblanadi?", res_pts: "+{0} ball",
-    pts_rules: "<p>Har bir <b>to'g'ri javob</b> — 10 ball, keyin ko'paytiriladi:</p><ul><li><b>Javob usuli:</b> klaviaturada yozish ×1.8–2, so'z terish ×1.5, o'qilishni topish ×1.2–1.25, variant tanlash ×1.</li><li><b>Mavzu:</b> yangi mavzular qimmatroq — 1-mavzu ×0.75 … 11-mavzu ×1.25.</li><li><b>Variantlar soni:</b> 4 ta ×1, 6 ta ×1.1, 8 ta ×1.2 (○/× ×0.8).</li><li><b>Tinglash:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>O'qish:</b> matn qiyinligi va vaqt (5 daqiqa ×1.2).</li><li><b>O'zlashtirilgan</b> (ketma-ket 3 marta to'g'ri topilgan) narsa ×0.6 — yangisini o'rganish foydaliroq.</li><li><b>Aniqlik:</b> test balli ×(0.4 + 0.6 × aniqlik); 90% va undan yuqori bo'lsa +10% bonus. Tavakkal bosish foyda bermaydi.</li></ul><p>Ko'p savolli test — ko'p ball: 50 savollik test 5 savollikdan 10 barobar ko'p beradi.</p>",
+    pts_rules: "<p>Har bir <b>to'g'ri javob</b> — 10 ball, keyin ko'paytiriladi:</p><ul><li><b>Javob usuli:</b> klaviaturada yozish ×1.8–2, so'z terish ×1.5, o'qilishni topish ×1.2–1.25, variant tanlash ×1.</li><li><b>Mavzu:</b> yangi mavzular qimmatroq — 1-mavzu ×0.75 … 12-mavzu ×1.25.</li><li><b>Variantlar soni:</b> 4 ta ×1, 6 ta ×1.1, 8 ta ×1.2 (○/× ×0.8).</li><li><b>Tinglash:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>O'qish:</b> matn qiyinligi va vaqt (5 daqiqa ×1.2).</li><li><b>O'zlashtirilgan</b> (ketma-ket 3 marta to'g'ri topilgan) narsa ×0.6 — yangisini o'rganish foydaliroq.</li><li><b>Aniqlik:</b> test balli ×(0.4 + 0.6 × aniqlik); 90% va undan yuqori bo'lsa +10% bonus. Tavakkal bosish foyda bermaydi.</li></ul><p>Ko'p savolli test — ko'p ball: 50 savollik test 5 savollikdan 10 barobar ko'p beradi.</p>",
   },
   en: {
     lb_d_overall: "Top 10 — by total points. Points are given for every correct answer: harder methods, newer lessons and higher accuracy earn more. The top 3 earn a prefix; a week at #1 earns a golden name!",
     lb_d_kanji: "Kanji top 5 — by points from kanji tests.", lb_d_vocab: "Vocabulary top 5 — by points.", lb_d_sent: "Sentences top 5 — by points.",
     lb_d_read: "Reading top 5 — by points.", lb_d_listen: "Listening top 5 — by points.", lb_d_gram: "Grammar top 5 — by points.",
     pts_how: "How are points calculated?", res_pts: "+{0} points",
-    pts_rules: "<p>Every <b>correct answer</b> = 10 points, then multiplied:</p><ul><li><b>Answer method:</b> typing ×1.8–2, building a sentence ×1.5, readings ×1.2–1.25, choosing ×1.</li><li><b>Lesson:</b> newer lessons are worth more — lesson 1 ×0.75 … lesson 11 ×1.25.</li><li><b>Number of options:</b> 4 ×1, 6 ×1.1, 8 ×1.2 (○/× ×0.8).</li><li><b>Listening:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>Reading:</b> text difficulty and time limit (5 min ×1.2).</li><li><b>Already mastered</b> items (3 correct in a row) ×0.6 — learning new things pays more.</li><li><b>Accuracy:</b> test score ×(0.4 + 0.6 × accuracy); 90%+ gives a +10% bonus. Random clicking doesn't pay.</li></ul><p>More questions — more points: a 50-question test gives 10× a 5-question one.</p>",
+    pts_rules: "<p>Every <b>correct answer</b> = 10 points, then multiplied:</p><ul><li><b>Answer method:</b> typing ×1.8–2, building a sentence ×1.5, readings ×1.2–1.25, choosing ×1.</li><li><b>Lesson:</b> newer lessons are worth more — lesson 1 ×0.75 … lesson 12 ×1.25.</li><li><b>Number of options:</b> 4 ×1, 6 ×1.1, 8 ×1.2 (○/× ×0.8).</li><li><b>Listening:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>Reading:</b> text difficulty and time limit (5 min ×1.2).</li><li><b>Already mastered</b> items (3 correct in a row) ×0.6 — learning new things pays more.</li><li><b>Accuracy:</b> test score ×(0.4 + 0.6 × accuracy); 90%+ gives a +10% bonus. Random clicking doesn't pay.</li></ul><p>More questions — more points: a 50-question test gives 10× a 5-question one.</p>",
   },
   ru: {
     lb_d_overall: "Топ-10 — по сумме баллов. Баллы даются за каждый верный ответ: сложный способ, новые уроки и высокая точность приносят больше. Топ-3 получают префикс, неделя на 1-м месте — золотое имя!",
     lb_d_kanji: "Топ-5 по кандзи — по баллам за тесты кандзи.", lb_d_vocab: "Топ-5 по словам — по баллам.", lb_d_sent: "Топ-5 по предложениям — по баллам.",
     lb_d_read: "Топ-5 по чтению — по баллам.", lb_d_listen: "Топ-5 по аудированию — по баллам.", lb_d_gram: "Топ-5 по грамматике — по баллам.",
     pts_how: "Как считаются баллы?", res_pts: "+{0} баллов",
-    pts_rules: "<p>Каждый <b>верный ответ</b> = 10 баллов, затем умножается:</p><ul><li><b>Способ ответа:</b> ввод с клавиатуры ×1.8–2, сборка предложения ×1.5, чтения ×1.2–1.25, выбор ×1.</li><li><b>Урок:</b> новые уроки ценнее — урок 1 ×0.75 … урок 11 ×1.25.</li><li><b>Число вариантов:</b> 4 ×1, 6 ×1.1, 8 ×1.2 (○/× ×0.8).</li><li><b>Аудирование:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>Чтение:</b> сложность текста и лимит времени (5 мин ×1.2).</li><li><b>Уже освоенное</b> (3 раза подряд верно) ×0.6 — учить новое выгоднее.</li><li><b>Точность:</b> балл теста ×(0.4 + 0.6 × точность); от 90% — бонус +10%. Случайные нажатия не окупаются.</li></ul><p>Больше вопросов — больше баллов: тест из 50 вопросов даёт в 10 раз больше, чем из 5.</p>",
+    pts_rules: "<p>Каждый <b>верный ответ</b> = 10 баллов, затем умножается:</p><ul><li><b>Способ ответа:</b> ввод с клавиатуры ×1.8–2, сборка предложения ×1.5, чтения ×1.2–1.25, выбор ×1.</li><li><b>Урок:</b> новые уроки ценнее — урок 1 ×0.75 … урок 12 ×1.25.</li><li><b>Число вариантов:</b> 4 ×1, 6 ×1.1, 8 ×1.2 (○/× ×0.8).</li><li><b>Аудирование:</b> ★ ×1, ★★ ×1.25, ★★★ ×1.5. <b>Чтение:</b> сложность текста и лимит времени (5 мин ×1.2).</li><li><b>Уже освоенное</b> (3 раза подряд верно) ×0.6 — учить новое выгоднее.</li><li><b>Точность:</b> балл теста ×(0.4 + 0.6 × точность); от 90% — бонус +10%. Случайные нажатия не окупаются.</li></ul><p>Больше вопросов — больше баллов: тест из 50 вопросов даёт в 10 раз больше, чем из 5.</p>",
   },
 });
 const kd = (u, k) => ({ n: 0, q: 0, c: 0, p: 0, ...((u.kinds && u.kinds[k]) || {}) });

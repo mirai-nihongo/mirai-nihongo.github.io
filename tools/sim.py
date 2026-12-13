@@ -85,7 +85,7 @@ QW = ('なに', 'なん', 'どこ', 'だれ', 'いつ', 'どれ', 'どの', 'ど
 def pos(v):
     k = v['kana']
     if k.endswith('ます'): return 'verb'
-    if v['na'] or (k.endswith('い') and v['l'] == 8): return 'adj'
+    if v['na'] or (k.endswith('い') and v['l'] in (8, 12)): return 'adj'
     if k.startswith(QW): return 'q'
     if v['en'] and v['en'][:1].isupper() and v['l'] <= 3 and not k.isascii(): pass
     return 'noun'
