@@ -1,11 +1,11 @@
 // MOD 1 — vaqtinchalik grammatika ishi (16 savol × 0.5 ball). Olib tashlash uchun: MOD1_ON = false.
 import { doc, getDoc, setDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=32";
-import { attachKana, normJP, toHira } from "./kana.js?v=32";
-import { attemptPoints } from "./scoring.js?v=32";
-import { kindUpd, kindLocal } from "./stats.js?v=32";
+import { t, addT } from "./i18n.js?v=33";
+import { attachKana, normJP, toHira } from "./kana.js?v=33";
+import { attemptPoints } from "./scoring.js?v=33";
+import { kindUpd, kindLocal } from "./stats.js?v=33";
 
-export const MOD1_ON = true;
+export const MOD1_ON = false;
 let C;
 export function initMod1(ctx) { C = ctx; }
 const $ = (s, r = document) => r.querySelector(s);
