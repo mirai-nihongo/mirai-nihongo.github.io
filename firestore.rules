@@ -6,6 +6,16 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function me() { return request.auth.uid; }
     function path(p) { return /databases/$(database)/documents/$(p); }
+    // Darajalar: 0 foydalanuvchi < 1 admin < 2 yuqori admin < 3 owner ("kenjayev" — hech kim o'zgartira/o'chira olmaydi)
+    function roleRank(d) {
+      return d.get('username_lc', '') == 'kenjayev' ? 3
+        : (d.get('role', '') == 'senior' ? 2
+        : (d.get('isAdmin', false) == true ? 1 : 0));
+    }
+    function myRank() { return roleRank(get(/databases/$(database)/documents/users/$(me())).data); }
+    function rankOfUid(u) {
+      return exists(/databases/$(database)/documents/users/$(u)) ? roleRank(get(/databases/$(database)/documents/users/$(u)).data) : 0;
+    }
     function isAdmin() {
       return signedIn() && get(/databases/$(database)/documents/users/$(me())).data.isAdmin == true;
     }
@@ -31,14 +41,18 @@ service cloud.firestore {
         && request.resource.data.uid == me()
         && request.resource.data.email == request.auth.token.email;
       // login o'zgartirilganda eskisi bo'shaydi ("kenjayev" hech qachon bo'shamaydi)
-      allow delete: if name != 'kenjayev' && (isAdmin() || (signedIn()
+      allow delete: if name != 'kenjayev' && ((isAdmin() && rankOfUid(resource.data.uid) < myRank()) || (signedIn()
         && resource.data.uid == me()
         && getAfter(/databases/$(database)/documents/users/$(me())).data.username_lc != name));
     }
 
     // Admin bergan tiklash kodi (faqat admin ko'radi)
     match /resets/{lc} {
-      allow read, create, update: if isAdmin() || isBot();
+      allow read: if isAdmin() || isBot();
+      // admin faqat o'zidan past darajadagi foydalanuvchiga kod bera oladi (owner/yuqori adminni egallab olish mumkin emas)
+      allow create, update: if isBot() || (isAdmin()
+        && request.resource.data.uid == get(/databases/$(database)/documents/usernames/$(lc)).data.uid
+        && rankOfUid(request.resource.data.uid) < myRank());
       allow delete: if (hasClaim() && claim().lc == lc) || isAdmin();
     }
     // Kod bilan tiklash: kod to'g'ri va muddati o'tmagan bo'lsagina yoziladi
@@ -219,12 +233,18 @@ service cloud.firestore {
         && request.resource.data.username_lc == request.resource.data.username.lower()
         && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username_lc)).data.uid == uid
         && request.resource.data.isAdmin == (request.resource.data.username_lc == 'kenjayev')
+        && !('role' in request.resource.data)
         && request.resource.data.disabled == false;
       // parol tiklanganda eski profil yopiladi (yangi akkaunt hali users da yo'q — shuning uchun bu shart birinchi)
       allow update: if (hasClaim() && claim().old == uid
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['disabled', 'moved'])
             && request.resource.data.disabled == true)
-        || isAdmin()
+        // admin: faqat o'zidan past darajadagilarni; darajani o'zgartirish — yuqori admin (admin/foydalanuvchi) yoki owner (yuqori admingacha)
+        || (isAdmin() && me() != uid
+            && roleRank(resource.data) < myRank()
+            && roleRank(request.resource.data) < myRank()
+            && (roleRank(request.resource.data) == roleRank(resource.data) || myRank() >= 2)
+            && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'username_lc', 'unameAt', 'email', 'createdAt']))
         || (signedIn() && me() == uid
         && resource.data.disabled == false
         && request.resource.data.diff(resource.data).affectedKeys()
@@ -240,23 +260,24 @@ service cloud.firestore {
         && (request.resource.data.get('bio', '') is string && request.resource.data.get('bio', '').size() <= 200)
         // login: kuniga 1 marta, yangi login band bo'lmasligi va usernames da shu akkauntga yozilishi kerak
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['username', 'username_lc', 'unameAt'])
-            || (request.resource.data.username_lc == request.resource.data.username.lower()
+            || (resource.data.username_lc != 'kenjayev'
+                && request.resource.data.username_lc == request.resource.data.username.lower()
                 && request.resource.data.username_lc.matches('^[a-z0-9_.]{3,20}$')
                 && request.resource.data.username_lc != 'kenjayev'
                 && getAfter(/databases/$(database)/documents/usernames/$(request.resource.data.username_lc)).data.uid == me()
                 && request.resource.data.unameAt == request.time
                 && (!('unameAt' in resource.data) || resource.data.unameAt < request.time - duration.value(24, 'h')))));
-      allow delete: if isAdmin();
+      allow delete: if isAdmin() && me() != uid && roleRank(resource.data) < myRank();
 
       match /attempts/{aid} {
         allow read: if signedIn() && (me() == uid || (hasClaim() && claim().old == uid) || isAdmin());
         allow create: if signedIn() && me() == uid;
-        allow delete: if isAdmin();
+        allow delete: if isAdmin() && rankOfUid(uid) < myRank();
       }
       match /meta/{docId} {
         allow read: if signedIn() && (me() == uid || (hasClaim() && claim().old == uid) || isAdmin());
         allow create, update: if signedIn() && me() == uid;
-        allow delete: if isAdmin();
+        allow delete: if isAdmin() && rankOfUid(uid) < myRank();
       }
     }
   }

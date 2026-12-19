@@ -1179,3 +1179,9 @@ html,body{overflow-x:clip}
 .ny-x:hover{background:rgba(255,255,255,.28)}
 @media (max-width:640px){.ny-strip::after{display:none}.ny-strip{padding:11px 12px;gap:10px}}
 @media (prefers-reduced-motion:reduce){.winter .top::before{animation:none}}
+/* Darajalar: owner / yuqori admin */
+.tag.role-own{background:linear-gradient(120deg,#c99a2e,#f0c75e);color:#2a1d00;border-color:transparent;font-weight:800}
+.tag.role-sr{background:#3b4f8f;color:#fff;border-color:transparent}
+.role-pick{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 8px;border:1px dashed var(--line);border-radius:12px}
+.role-pick b{font-size:13px;color:var(--ink2)}
+.role-lock{flex-basis:100%;margin:4px 0 0}

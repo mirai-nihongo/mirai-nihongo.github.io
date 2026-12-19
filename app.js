@@ -8,27 +8,27 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=41";
-import { KANJI } from "./kanji-data.js?v=41";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=41";
-import { READINGS } from "./reading-data.js?v=41";
-import { GQ } from "./grammar-data.js?v=41";
-import { LISTEN } from "./listen-data.js?v=41";
-import { VOCAB } from "./vocab-data.js?v=41";
-import { SENTENCES } from "./sentence-data.js?v=41";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=41";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=41";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=41";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=41";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=41";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=42";
+import { KANJI } from "./kanji-data.js?v=42";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=42";
+import { READINGS } from "./reading-data.js?v=42";
+import { GQ } from "./grammar-data.js?v=42";
+import { LISTEN } from "./listen-data.js?v=42";
+import { VOCAB } from "./vocab-data.js?v=42";
+import { SENTENCES } from "./sentence-data.js?v=42";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=42";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=42";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=42";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=42";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=42";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=41";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=41";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=41";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=41";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=41";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=41";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=41";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=42";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=42";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=42";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=42";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=42";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=42";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=42";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -175,6 +175,21 @@ function navFade() {
   n.classList.toggle("fl", max > 2 && n.scrollLeft > 2);
   n.classList.toggle("fr", max > 2 && n.scrollLeft < max - 2);
 }
+
+// Darajalar: 0 foydalanuvchi < 1 admin < 2 yuqori admin < 3 owner (firestore.rules bilan bir xil)
+const rankOf = u => !u ? 0 : u.username_lc === ADMIN_USERNAME.toLowerCase() ? 3 : u.role === "senior" ? 2 : u.isAdmin ? 1 : 0;
+const roleTag = u => { const r = rankOf(u); return r === 3 ? `<span class="tag role-own">👑 ${t("role_owner")}</span>` : r === 2 ? `<span class="tag role-sr">⭐ ${t("role_senior")}</span>` : r === 1 ? `<span class="tag">${t("role_admin")}</span>` : ""; };
+addT({
+  uz: { role_user: "Foydalanuvchi", role_admin: "admin", role_senior: "yuqori admin", role_owner: "owner", role_h: "Daraja", role_admin_c: "Admin", role_senior_c: "Yuqori admin",
+        role_locked: "🔒 Bu foydalanuvchi sizdan yuqori yoki siz bilan bir darajada — uni o'zgartira olmaysiz.", role_changed: "Daraja o'zgartirildi: {0}",
+        role_hint: "Adminni faqat yuqori admin yoki owner tayinlaydi/olib tashlaydi. Yuqori adminni faqat owner tayinlaydi." },
+  en: { role_user: "User", role_admin: "admin", role_senior: "senior admin", role_owner: "owner", role_h: "Role", role_admin_c: "Admin", role_senior_c: "Senior admin",
+        role_locked: "🔒 This user is above you or at your level — you can't change them.", role_changed: "Role changed: {0}",
+        role_hint: "Only a senior admin or the owner can add/remove admins. Only the owner can appoint senior admins." },
+  ru: { role_user: "Пользователь", role_admin: "админ", role_senior: "старший админ", role_owner: "владелец", role_h: "Роль", role_admin_c: "Админ", role_senior_c: "Старший админ",
+        role_locked: "🔒 Этот пользователь выше вас или на вашем уровне — изменить его нельзя.", role_changed: "Роль изменена: {0}",
+        role_hint: "Назначать и снимать админов может только старший админ или владелец. Старших админов назначает только владелец." },
+});
 
 let curActive = null;
 function page(html, active) {
@@ -516,7 +531,7 @@ let backfillDone = false;
 async function adminBackfill(users, onDone) {
   if (backfillDone || !S.profile.isAdmin) return;
   backfillDone = true;
-  const todo = users.filter(u => (u.statsV || 0) < SCORE_V && (u.attempts || 0) > 0 && u.uid !== S.user.uid && !u.moved);
+  const todo = users.filter(u => (u.statsV || 0) < SCORE_V && (u.attempts || 0) > 0 && u.uid !== S.user.uid && !u.moved && rankOf(u) < rankOf(S.profile));
   let changed = 0;
   for (const u of todo) {
     try {
@@ -1009,19 +1024,22 @@ async function viewHistory(uid) {
   page(`
   ${adminView ? `<p><a href="#/admin">← ${t("admin_panel")}</a></p>
   <section class="card admin-user">
-    <div><h1>${esc(who.username)} ${who.isAdmin ? `<span class="tag">admin</span>` : ""} ${who.disabled ? `<span class="tag bad">${t("blocked")}</span>` : ""}</h1>
+    <div><h1>${esc(who.username)} ${roleTag(who)} ${who.disabled ? `<span class="tag bad">${t("blocked")}</span>` : ""}</h1>
       <p class="muted">${t("registered")}: ${fmtDt(who.createdAt)} · ${dotHTML(who)} ${isOnline(who) ? t("online") : `${t("last_active")}: ${fmtDt(who.lastSeen)}`}</p>
       ${who.bio ? `<p class="ph-bio">${esc(who.bio)}</p>` : ""}</div>
-    <div class="admin-actions">
-      <button class="btn sm ghost" data-act="toggle_admin">${who.isAdmin ? t("revoke_admin") : t("make_admin")}</button>
-      <button class="btn sm ghost" data-act="toggle_block">${who.disabled ? t("unblock") : t("block")}</button>
-      <button class="btn sm ghost" data-act="reset_pw">🔑 ${t("admin_reset_pw")}</button>
+    ${(() => { const myR = rankOf(S.profile), tR = rankOf(who), can = uid !== S.user.uid && tR < myR;
+      const roles = [[0, t("role_user")], [1, t("role_admin_c")], [2, t("role_senior_c")]].filter(([r]) => r < myR);
+      return `<div class="admin-actions">
+      ${can && myR >= 2 ? `<span class="role-pick" title="${esc(t("role_hint"))}"><b>${t("role_h")}:</b>${roles.map(([r, n]) => `<button class="btn sm ${r === tR ? "primary" : "ghost"}" data-act="role_${r}" ${r === tR ? "disabled" : ""}>${n}</button>`).join("")}</span>` : ""}
+      ${can ? `<button class="btn sm ghost" data-act="toggle_block">${who.disabled ? t("unblock") : t("block")}</button>
+      <button class="btn sm ghost" data-act="reset_pw">🔑 ${t("admin_reset_pw")}</button>` : ""}
       <a class="btn sm ghost" href="#/u/${uid}">👤 ${t("nav_profile")}</a>
       <button class="btn sm primary" id="adm-chat">✉️ ${t("fr_write")}</button>
-      <button class="btn sm ghost" data-act="reset_stats">${t("reset_stats")}</button>
-      ${who.prefix ? `<button class="btn sm ghost" data-act="clear_prefix">🏷 ${t("pfx_clear")}</button>` : ""}
-      <button class="btn sm danger" data-act="delete">${t("delete")}</button>
-    </div>
+      ${can || uid === S.user.uid ? `<button class="btn sm ghost" data-act="reset_stats">${t("reset_stats")}</button>` : ""}
+      ${can && who.prefix ? `<button class="btn sm ghost" data-act="clear_prefix">🏷 ${t("pfx_clear")}</button>` : ""}
+      ${can ? `<button class="btn sm danger" data-act="delete">${t("delete")}</button>` : ""}
+      ${!can && uid !== S.user.uid ? `<p class="muted small role-lock">${t("role_locked")}</p>` : ""}
+    </div>`; })()}
   </section>` : `<h1>${t("nav_history")}</h1>`}
   <div class="kpis row">
     <div class="kpi"><b>${ov.mastered}<small>/112</small></b><span>${t("mastered")}</span></div>
@@ -1069,10 +1087,11 @@ async function adminAction(uid, who, act) {
   const self = uid === S.user.uid;
   try {
     if (act === "reset_pw") return await adminResetCode(who.username_lc, uid, who.username);
-    if (act === "toggle_admin") {
-      if (self) return alert(t("err_self_admin"));
-      await updateDoc(doc(db, "users", uid), { isAdmin: !who.isAdmin });
-      flash(t("admin_changed"));
+    if (act.startsWith("role_")) {
+      const r = +act.slice(5);
+      if (self || rankOf(who) >= rankOf(S.profile) || r >= rankOf(S.profile)) return alert(t("role_locked"));
+      await updateDoc(doc(db, "users", uid), { isAdmin: r >= 1, role: r === 2 ? "senior" : "" });
+      flash(t("role_changed", [t("role_user"), t("role_admin_c"), t("role_senior_c")][r]));
     } else if (act === "toggle_block") {
       if (self) return alert(t("err_self_block"));
       await updateDoc(doc(db, "users", uid), { disabled: !who.disabled });
@@ -1122,11 +1141,11 @@ async function viewAdmin() {
   ${reqs.length ? `<section class="card rr-card"><h2>🔑 ${t("reset_reqs")} <span class="tag bad">${reqs.length}</span></h2>
     ${reqs.map(r => { const u = users.find(x => x.username_lc === r.lc); return `<div class="rr-row"><b>${esc(u ? u.username : r.lc)}</b>
       <span class="muted small">${fmtDt(r.at)}${r.note ? " · " + esc(r.note) : ""}</span>
-      ${u ? `<button class="btn sm primary" data-rr="${esc(r.lc)}" data-u="${u.uid}" data-n="${esc(u.username)}">${t("rr_give")}</button>` : ""}
+      ${u && rankOf(u) < rankOf(S.profile) ? `<button class="btn sm primary" data-rr="${esc(r.lc)}" data-u="${u.uid}" data-n="${esc(u.username)}">${t("rr_give")}</button>` : ""}
       <button class="btn sm ghost" data-rx="${esc(r.lc)}">${t("rr_dismiss")}</button></div>`; }).join("")}</section>` : ""}
   <section class="card"><h2>${t("users")}</h2><div class="tbl-wrap"><table class="tbl">
     <tr><th>${t("username")}</th><th>${t("registered")}</th><th>${t("last_active")}</th><th class="r">${t("tests")}</th><th class="r">${t("accuracy")}</th><th class="r">${t("mastered_kanji")}</th><th class="r">${t("mistakes_h")}</th><th></th></tr>
-    ${users.map(u => `<tr><td>${dotHTML(u)}<b>${nameHTML(u)}</b> ${u.isAdmin ? `<span class="tag">admin</span>` : ""}${u.disabled ? ` <span class="tag bad">${t("blocked")}</span>` : ""}${u.fbDone ? ` <span class="tag ok" title="${t("fb_done")}">💬</span>` : ""}</td>
+    ${users.map(u => `<tr><td>${dotHTML(u)}<b>${nameHTML(u)}</b> ${roleTag(u)}${u.disabled ? ` <span class="tag bad">${t("blocked")}</span>` : ""}${u.fbDone ? ` <span class="tag ok" title="${t("fb_done")}">💬</span>` : ""}</td>
       <td class="muted">${fmtDt(u.createdAt)}</td><td>${fmtDt(u.lastSeen)}</td><td class="r">${u.attempts || 0}</td>
       <td class="r">${pct(u.correct, u.total)}%</td><td class="r">${u.mastered || 0}/112</td><td class="r">${u.review || 0}</td>
       <td class="r"><a class="btn sm" href="#/admin/user/${u.uid}">${t("details")}</a></td></tr>`).join("")}
