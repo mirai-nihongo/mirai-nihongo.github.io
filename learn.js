@@ -1,10 +1,10 @@
 // O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
-import { VOCAB, LESSONS } from "./vocab-data.js?v=44";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=44";
-import { GQ } from "./grammar-data.js?v=44";
-import { LISTEN } from "./listen-data.js?v=44";
-import { jpText } from "./practice.js?v=44";
-import { t, addT, LANG } from "./i18n.js?v=44";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=45";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=45";
+import { GQ } from "./grammar-data.js?v=45";
+import { LISTEN } from "./listen-data.js?v=45";
+import { jpText } from "./practice.js?v=45";
+import { t, addT, LANG } from "./i18n.js?v=45";
 
 let C;
 export function initLearn(ctx) { C = ctx; }
@@ -15,7 +15,7 @@ const say = text => `<button type="button" class="btn sm ghost" data-speak="${es
 export const VIDEOS = { 1: "2:37", 2: "2:14", 3: "2:11", 4: "2:18", 5: "3:04", 6: "2:08", 7: "2:05", 8: "2:34", 9: "2:06", 10: "2:21", 11: "2:24", 12: "2:29" };
 const VV = {1: 2};
 // Til bo'yicha videolar: video/<til>/L<N>.mp4 — sayt tili qaysi bo'lsa, o'sha; yo'q bo'lsa inglizchasi
-export const VIDL = {"uz":{"1":"2:58","2":"2:31","3":"2:26","4":"2:32","5":"4:02","6":"2:24","7":"2:20","8":"2:51","9":"2:22","10":"2:41","11":"2:42","12":"2:44"},"ru":{"1":"3:10","2":"2:41","3":"2:30","4":"2:48","5":"4:20","7":"2:30","8":"3:07","9":"2:35"},"en":{}};
+export const VIDL = {"uz":{"1":"2:58","2":"2:31","3":"2:26","4":"2:32","5":"4:02","6":"2:24","7":"2:20","8":"2:51","9":"2:22","10":"2:41","11":"2:42","12":"2:44"},"ru":{"1":"3:10","2":"2:41","3":"2:30","4":"2:48","5":"4:20","7":"2:30","8":"3:07","9":"2:35"},"en":{"1":"2:50","2":"2:21","3":"2:18","4":"2:26","5":"3:44","6":"2:14","7":"2:12"}};
 const VVER = 1;
 function vid(n) {
   for (const l of [LANG(), "en"]) if (VIDL[l] && VIDL[l][n]) return { src: `video/${l}/L${n}.mp4?v=${VVER}`, poster: `video/${l}/L${n}.jpg?v=${VVER}`, dur: VIDL[l][n] };
