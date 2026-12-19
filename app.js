@@ -8,27 +8,35 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=39";
-import { KANJI } from "./kanji-data.js?v=39";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=39";
-import { READINGS } from "./reading-data.js?v=39";
-import { GQ } from "./grammar-data.js?v=39";
-import { LISTEN } from "./listen-data.js?v=39";
-import { VOCAB } from "./vocab-data.js?v=39";
-import { SENTENCES } from "./sentence-data.js?v=39";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=39";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=39";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=39";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=39";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=39";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=40";
+import { KANJI } from "./kanji-data.js?v=40";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=40";
+import { READINGS } from "./reading-data.js?v=40";
+import { GQ } from "./grammar-data.js?v=40";
+import { LISTEN } from "./listen-data.js?v=40";
+import { VOCAB } from "./vocab-data.js?v=40";
+import { SENTENCES } from "./sentence-data.js?v=40";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=40";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=40";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=40";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=40";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=40";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=39";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=39";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=39";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=39";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=39";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=39";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=39";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=40";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=40";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=40";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=40";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=40";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=40";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=40";
+// Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
+const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
+const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
+addT({
+  uz: { ny_before: "Yangi yil yaqin! Yaponlar shunday tilaydi: «Yaxshi yil kutib oling». Bayram oldidan bir-ikki test yechib qo'ying ❄️", ny_after: "Yangi yil muborak! Yaponcha tabrik shunday. Yangi yilda har kuni ozgina — kanji o'zi yodlanib boradi ✨" },
+  en: { ny_before: "New Year is close! This is how Japanese wish “have a good year”. Squeeze in a test or two before the holidays ❄️", ny_after: "Happy New Year! That's the Japanese greeting. A little every day this year and the kanji will stick ✨" },
+  ru: { ny_before: "Скоро Новый год! Так японцы желают «хорошо встретить год». Пройдите пару тестов перед праздником ❄️", ny_after: "С Новым годом! Так звучит японское поздравление. Понемногу каждый день — и кандзи запомнятся сами ✨" },
+});
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
@@ -581,6 +589,9 @@ async function viewHub() {
     </div>
   </section>
   ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip"><span class="fb-ico">💬</span><span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")} →</span></button>` : ""}
+  ${WINTER && localStorage.getItem("nyHide") !== String(new Date().getFullYear() + (NEWYEAR ? 0 : 1)) ? `<div class="ny-strip" id="ny-strip"><span class="ny-ico" aria-hidden="true">🎍</span>
+    <span><b>${NEWYEAR ? "あけましておめでとう！" : "よいお年を！"}</b><small>${t(NEWYEAR ? "ny_after" : "ny_before")}</small></span>
+    <button type="button" class="ny-x" id="ny-x" aria-label="✕">✕</button></div>` : ""}
   <a class="card learn-hero" href="#/learn">
     <span class="lh-k">学</span>
     <span class="lh-b"><b>${t("nav_learn")}</b><small>${t("hub_learn_d")}</small>
@@ -607,6 +618,7 @@ async function viewHub() {
     $("#lb").innerHTML = boardHTML(curTab, B[curTab]);
   };
   const st = $("#fb-strip"); if (st) st.onclick = () => showFeedback(true);
+  const nx = $("#ny-x"); if (nx) nx.onclick = () => { localStorage.setItem("nyHide", String(new Date().getFullYear() + (NEWYEAR ? 0 : 1))); $("#ny-strip").remove(); };
   const pe = $("#pfx-edit"); if (pe) pe.onclick = () => showPrefix(false);
   adminBackfill(users, () => { B = boards(users); setLeaders(B); const el = $("#lb"); if (el) el.innerHTML = boardHTML(curTab, B[curTab]); });
   try { await trackRanks(B); pendingReward(); } catch (e) { console.warn("ranks", e); }
@@ -1270,12 +1282,14 @@ $("#themesw").addEventListener("click", () => {
 document.title = SITE_NAME;
 // Sakura gulbarglari (harakatni kamaytirish yoqilgan bo'lsa — yo'q)
 (function sakura() {
+  if (WINTER) document.documentElement.classList.add("winter");
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
-  const box = document.createElement("div"); box.className = "sakura"; box.setAttribute("aria-hidden", "true");
-  const n = innerWidth < 640 ? 8 : 14;
+  const box = document.createElement("div"); box.className = "sakura" + (WINTER ? " snow" : ""); box.setAttribute("aria-hidden", "true");
+  // qishda gulbarg o'rniga qor: oddiy doirachalar, faqat transform animatsiyasi — telefonni qiynamaydi
+  const n = WINTER ? (innerWidth < 640 ? 12 : 22) : (innerWidth < 640 ? 8 : 14);
   for (let i = 0; i < n; i++) {
-    const p = document.createElement("i"), d = 11 + Math.random() * 10;
-    p.style.cssText = `left:${Math.random() * 100}%;--s:${8 + Math.random() * 7}px;--d:${d}s;--dl:${-Math.random() * d}s;--x:${-60 + Math.random() * 160}px;--r:${Math.random() > .5 ? 1 : -1}`;
+    const p = document.createElement("i"), d = (WINTER ? 13 : 11) + Math.random() * 10;
+    p.style.cssText = `left:${Math.random() * 100}%;--s:${WINTER ? 3 + Math.random() * 5 : 8 + Math.random() * 7}px;--d:${d}s;--dl:${-Math.random() * d}s;--x:${-60 + Math.random() * 160}px;--r:${Math.random() > .5 ? 1 : -1}`;
     box.append(p);
   }
   document.body.prepend(box);
