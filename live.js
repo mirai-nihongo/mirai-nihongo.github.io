@@ -4,15 +4,15 @@ import {
   doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
   orderBy, limitToLast,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=45";
-import { VOCAB } from "./vocab-data.js?v=45";
-import { SENTENCES } from "./sentence-data.js?v=45";
-import { GQ, GQMAP } from "./grammar-data.js?v=45";
-import { VMAP, SMAP, jpText } from "./practice.js?v=45";
-import { promptHTML, optText } from "./drills.js?v=45";
-import { t, addT } from "./i18n.js?v=45";
-import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=45";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=45";
+import { KANJI } from "./kanji-data.js?v=46";
+import { VOCAB } from "./vocab-data.js?v=46";
+import { SENTENCES } from "./sentence-data.js?v=46";
+import { GQ, GQMAP } from "./grammar-data.js?v=46";
+import { VMAP, SMAP, jpText } from "./practice.js?v=46";
+import { promptHTML, optText } from "./drills.js?v=46";
+import { t, addT } from "./i18n.js?v=46";
+import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=46";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=46";
 
 let C;
 export function initLive(ctx) { C = ctx; }
