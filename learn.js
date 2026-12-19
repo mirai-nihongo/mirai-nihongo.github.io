@@ -1,10 +1,10 @@
 // O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
-import { VOCAB, LESSONS } from "./vocab-data.js?v=40";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=40";
-import { GQ } from "./grammar-data.js?v=40";
-import { LISTEN } from "./listen-data.js?v=40";
-import { jpText } from "./practice.js?v=40";
-import { t, addT, LANG } from "./i18n.js?v=40";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=41";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=41";
+import { GQ } from "./grammar-data.js?v=41";
+import { LISTEN } from "./listen-data.js?v=41";
+import { jpText } from "./practice.js?v=41";
+import { t, addT, LANG } from "./i18n.js?v=41";
 
 let C;
 export function initLearn(ctx) { C = ctx; }
@@ -14,7 +14,13 @@ const say = text => `<button type="button" class="btn sm ghost" data-speak="${es
 // Video darslar (video/L<N>.mp4). Tayyor bo'lganlari ro'yxatda.
 export const VIDEOS = { 1: "2:37", 2: "2:14", 3: "2:11", 4: "2:18", 5: "3:04", 6: "2:08", 7: "2:05", 8: "2:34", 9: "2:06", 10: "2:21", 11: "2:24", 12: "2:29" };
 const VV = {1: 2};
-const vidSrc = n => `video/L${n}.mp4?v=${VV[n] || 1}`;
+// Til bo'yicha videolar: video/<til>/L<N>.mp4 — sayt tili qaysi bo'lsa, o'sha; yo'q bo'lsa inglizchasi
+export const VIDL = {"uz":{"1":"2:58","2":"2:31","3":"2:26","4":"2:32","5":"4:02"},"ru":{},"en":{}};
+const VVER = 1;
+function vid(n) {
+  for (const l of [LANG(), "en"]) if (VIDL[l] && VIDL[l][n]) return { src: `video/${l}/L${n}.mp4?v=${VVER}`, poster: `video/${l}/L${n}.jpg?v=${VVER}`, dur: VIDL[l][n] };
+  return VIDEOS[n] ? { src: `video/L${n}.mp4?v=${VV[n] || 1}`, poster: `video/L${n}.jpg?v=${VV[n] || 1}`, dur: VIDEOS[n] } : null;
+}
 
 const TITLES = {
   uz: ["Tanishuv", "Bu, u, anavi", "Joylar: bu yer, u yer", "Vaqt va fe'llar", "Borish va kelish", "Harakatlar va taklif", "Berish va olish", "Sifatlar", "Yoqtirish va qobiliyat", "Bor va yo'q, joylashuv", "Sanash va miqdor", "O'tgan zamon va qiyoslash"],
@@ -85,13 +91,14 @@ export async function viewLesson(n) {
   const vs = await loadStats("vstats");
   const words = VOCAB.filter(v => v.l === n), sents = SENTENCES.filter(s => s.l === n);
   const gq = GQ.filter(q => q.l === n).length, lq = LISTEN.filter(x => x.l === n).length;
+  const V = vid(n);
   const prev = LESSONS.includes(n - 1) ? n - 1 : 0, next = LESSONS.includes(n + 1) ? n + 1 : 0;
   C.page(`
   <div class="ln-top"><a href="#/learn" class="btn ghost sm">← ${t("learn_back")}</a></div>
   <section class="hero ln-hero"><div><div class="ln-kicker">${t("lesson_n", n)} · 第${n}課</div><h1>${esc(lessonTitle(n))}</h1></div></section>
   <section class="card ln-video">
-    <h2>🎬 ${t("learn_video")}${VIDEOS[n] ? ` <small class="muted">${VIDEOS[n]}</small>` : ""}</h2>
-    ${VIDEOS[n] ? `<video controls preload="metadata" playsinline poster="video/L${n}.jpg?v=${VV[n] || 1}" src="${vidSrc(n)}"></video>`
+    <h2>🎬 ${t("learn_video")}${V ? ` <small class="muted">${V.dur}</small>` : ""}</h2>
+    ${V ? `<video controls preload="metadata" playsinline poster="${V.poster}" src="${V.src}"></video>`
       : `<div class="ln-soon">🎞️ ${t("learn_video_soon")}</div>`}
   </section>
   <section class="card">
