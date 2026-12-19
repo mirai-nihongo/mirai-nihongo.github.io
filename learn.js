@@ -1,10 +1,10 @@
 // O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
-import { VOCAB, LESSONS } from "./vocab-data.js?v=34";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=34";
-import { GQ } from "./grammar-data.js?v=34";
-import { LISTEN } from "./listen-data.js?v=34";
-import { jpText } from "./practice.js?v=34";
-import { t, addT, LANG } from "./i18n.js?v=34";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=35";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=35";
+import { GQ } from "./grammar-data.js?v=35";
+import { LISTEN } from "./listen-data.js?v=35";
+import { jpText } from "./practice.js?v=35";
+import { t, addT, LANG } from "./i18n.js?v=35";
 
 let C;
 export function initLearn(ctx) { C = ctx; }
@@ -12,8 +12,9 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const say = text => `<button type="button" class="btn sm ghost" data-speak="${esc(text)}">🔊</button>`;
 
 // Video darslar (video/L<N>.mp4). Tayyor bo'lganlari ro'yxatda.
-export const VIDEOS = { 5: "3:04" };
-const vidSrc = n => `video/L${n}.mp4?v=1`;
+export const VIDEOS = { 1: "2:37", 2: "2:14", 3: "2:11", 5: "3:04" };
+const VV = {};
+const vidSrc = n => `video/L${n}.mp4?v=${VV[n] || 1}`;
 
 const TITLES = {
   uz: ["Tanishuv", "Bu, u, anavi", "Joylar: bu yer, u yer", "Vaqt va fe'llar", "Borish va kelish", "Harakatlar va taklif", "Berish va olish", "Sifatlar", "Yoqtirish va qobiliyat", "Bor va yo'q, joylashuv", "Sanash va miqdor", "O'tgan zamon va qiyoslash"],
@@ -90,7 +91,7 @@ export async function viewLesson(n) {
   <section class="hero ln-hero"><div><div class="ln-kicker">${t("lesson_n", n)} · 第${n}課</div><h1>${esc(lessonTitle(n))}</h1></div></section>
   <section class="card ln-video">
     <h2>🎬 ${t("learn_video")}${VIDEOS[n] ? ` <small class="muted">${VIDEOS[n]}</small>` : ""}</h2>
-    ${VIDEOS[n] ? `<video controls preload="metadata" playsinline poster="video/L${n}.jpg?v=1" src="${vidSrc(n)}"></video>`
+    ${VIDEOS[n] ? `<video controls preload="metadata" playsinline poster="video/L${n}.jpg?v=${VV[n] || 1}" src="${vidSrc(n)}"></video>`
       : `<div class="ln-soon">🎞️ ${t("learn_video_soon")}</div>`}
   </section>
   <section class="card">
