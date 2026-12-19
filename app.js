@@ -8,27 +8,27 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=43";
-import { KANJI } from "./kanji-data.js?v=43";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=43";
-import { READINGS } from "./reading-data.js?v=43";
-import { GQ } from "./grammar-data.js?v=43";
-import { LISTEN } from "./listen-data.js?v=43";
-import { VOCAB } from "./vocab-data.js?v=43";
-import { SENTENCES } from "./sentence-data.js?v=43";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=43";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=43";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=43";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=43";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=43";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=44";
+import { KANJI } from "./kanji-data.js?v=44";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=44";
+import { READINGS } from "./reading-data.js?v=44";
+import { GQ } from "./grammar-data.js?v=44";
+import { LISTEN } from "./listen-data.js?v=44";
+import { VOCAB } from "./vocab-data.js?v=44";
+import { SENTENCES } from "./sentence-data.js?v=44";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=44";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=44";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=44";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=44";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=44";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=43";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=43";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=43";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=43";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=43";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=43";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=43";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=44";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=44";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=44";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=44";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=44";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=44";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=44";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
