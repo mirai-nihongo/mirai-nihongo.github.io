@@ -1,10 +1,10 @@
 // O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
-import { VOCAB, LESSONS } from "./vocab-data.js?v=38";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=38";
-import { GQ } from "./grammar-data.js?v=38";
-import { LISTEN } from "./listen-data.js?v=38";
-import { jpText } from "./practice.js?v=38";
-import { t, addT, LANG } from "./i18n.js?v=38";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=39";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=39";
+import { GQ } from "./grammar-data.js?v=39";
+import { LISTEN } from "./listen-data.js?v=39";
+import { jpText } from "./practice.js?v=39";
+import { t, addT, LANG } from "./i18n.js?v=39";
 
 let C;
 export function initLearn(ctx) { C = ctx; }

@@ -334,7 +334,7 @@ a.unit-tabs, .unit-tabs a{display:inline-block;border:1.5px solid var(--line);ba
 h3.sec{font-size:16px}
 .small{font-size:12px}
 .rb-words span{width:auto;padding:0 8px;font-family:var(--jp-sans);font-size:15px}
-.gr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:12px}
+.gr-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:12px;margin-top:12px}
 .gr-card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--field)}
 .gr-card p{margin:6px 0 8px;font-size:14px}
 .gr-p{font-family:var(--jp-sans);font-weight:700;font-size:17px;color:var(--indigo)}
@@ -1137,3 +1137,23 @@ h2.sec{font-size:19px;margin:20px 2px 10px}
 .ln-det[open]>summary{margin-bottom:12px}
 .ln-pr{display:flex;flex-wrap:wrap;gap:10px}
 .ln-nav{display:flex;justify-content:space-between;gap:10px;margin:14px 0}
+
+/* ===== Bo'lim menyusi: joy yetmasa sahifani kengaytirmaydi — o'zi gorizontal suriladi ===== */
+.nav{min-width:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none}
+.nav::-webkit-scrollbar{display:none}
+.nav>*{flex:0 0 auto}
+.nav a{white-space:nowrap}
+.nav.fr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 34px),transparent)}
+.nav.fl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px);mask-image:linear-gradient(90deg,transparent,#000 34px)}
+.nav.fl.fr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(90deg,transparent,#000 34px,#000 calc(100% - 34px),transparent)}
+/* Kompyuter/planshet: menyu bir qatorga sig'masa, sarlavha ostidagi alohida qatorga tushadi */
+@media (min-width:641px){
+  .top-in>*:not(.nav){flex-shrink:0}
+  .top-in.navrow{flex-wrap:wrap;height:auto;padding-top:8px;padding-bottom:6px;row-gap:4px}
+  .top-in.navrow .nav{order:3;width:100%;margin:0}
+  .top-in.navrow .langsw{margin-left:auto}
+}
+.ln-grid>*{min-width:0}
+@media (max-width:360px){.mode-demo{flex-wrap:wrap;row-gap:4px}.mode-demo b{font-size:16px;padding:1px 6px}}
+/* Zaxira: biror element kengayib ketsa ham butun sahifa yonga surilmasin */
+html,body{overflow-x:clip}
