@@ -8,29 +8,31 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=33";
-import { KANJI } from "./kanji-data.js?v=33";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=33";
-import { READINGS } from "./reading-data.js?v=33";
-import { GQ } from "./grammar-data.js?v=33";
-import { LISTEN } from "./listen-data.js?v=33";
-import { VOCAB } from "./vocab-data.js?v=33";
-import { SENTENCES } from "./sentence-data.js?v=33";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=33";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=33";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=33";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=33";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=33";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=34";
+import { KANJI } from "./kanji-data.js?v=34";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=34";
+import { READINGS } from "./reading-data.js?v=34";
+import { GQ } from "./grammar-data.js?v=34";
+import { LISTEN } from "./listen-data.js?v=34";
+import { VOCAB } from "./vocab-data.js?v=34";
+import { SENTENCES } from "./sentence-data.js?v=34";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=34";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=34";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=34";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=34";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=34";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=33";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=33";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=33";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=33";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=33";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=33";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=34";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=34";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=34";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=34";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=34";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=34";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=34";
 
 // ---------------- Sozlamalar ----------------
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
+const LESSON_NS = [...new Set(VOCAB.map(v => v.l))].sort((a, b) => a - b);
 const MASTER_STREAK = 3;   // ketma-ket 3 marta to'g'ri = o'zlashtirilgan
 const REVIEW_CLEAR = 2;    // xato kanji ketma-ket 2 marta to'g'ri topilsa ro'yxatdan chiqadi
 const EMAIL_DOMAIN = "kanjidojo.app";
@@ -104,11 +106,12 @@ function renderHeader(active) {
   const me = S.profile;
   // Asosiy sahifada menyu yo'q; bo'lim ichida — "← Asosiy", bo'lim nomi va bo'lim ichki qismlari
   const SEC = {
-    kanji: ["漢字", t("nav_kanji"), [["kanji", "#/kanji", "✍️ " + t("sub_test")], ["study", "#/study", "🗂 " + t("nav_study")]]],
-    vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", "✍️ " + t("sub_test")], ["vocab-list", "#/vocab?v=list", "📖 " + t("sub_words")]]],
-    sent: ["文", t("nav_sent"), [["sent", "#/sent", "✍️ " + t("sub_test")], ["sent-list", "#/sent?v=list", "📖 " + t("sub_grammar")]]],
+    learn: ["学", t("nav_learn"), [["learn", "#/learn", "📚 " + t("learn_lessons")], ["study", "#/study", "漢字 " + t("learn_kanji")], ["vocab-list", "#/vocab?v=list", "語彙 " + t("sub_words")], ["sent-list", "#/sent?v=list", "文 " + t("sub_grammar")], ["gram-list", "#/gram?v=list", "文法 " + t("sub_rules")]]],
+    kanji: ["漢字", t("nav_kanji"), [["kanji", "#/kanji", "✍️ " + t("sub_test")]]],
+    vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", "✍️ " + t("sub_test")]]],
+    sent: ["文", t("nav_sent"), [["sent", "#/sent", "✍️ " + t("sub_test")]]],
     read: ["読解", t("nav_read"), []],
-    gram: ["文法", t("nav_gram"), [["gram", "#/gram", "✍️ " + t("sub_test")], ["gram-list", "#/gram?v=list", "📖 " + t("sub_rules")]]],
+    gram: ["文法", t("nav_gram"), [["gram", "#/gram", "✍️ " + t("sub_test")]]],
     listen: ["聴解", t("nav_listen"), [["listen", "#/listen", "🎧 " + t("sub_test")], ...(S.profile && S.profile.isAdmin ? [["listen-rec", "#/listen?v=rec", "🎙 " + t("sub_rec")]] : [])]],
     history: ["成績", t("nav_history"), []],
     admin: ["管理", t("nav_admin"), []],
@@ -118,7 +121,7 @@ function renderHeader(active) {
     friends: ["友", t("nav_friends"), []],
     mod1: ["試", "Mod 1", []],
   };
-  const secOf = { kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact", friends: "friends", mod1: "mod1" };
+  const secOf = { learn: "learn", "learn-lesson": "learn", kanji: "kanji", study: "learn", vocab: "vocab", "vocab-list": "learn", sent: "sent", "sent-list": "learn", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "learn", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact", friends: "friends", mod1: "mod1" };
   const sec = me && SEC[secOf[active]];
   $("#nav").innerHTML = sec ? `
     <a href="#/" class="nav-back">← ${t("nav_home")}</a>
@@ -555,6 +558,12 @@ async function viewHub() {
     </div>
   </section>
   ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip"><span class="fb-ico">💬</span><span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")} →</span></button>` : ""}
+  <a class="card learn-hero" href="#/learn">
+    <span class="lh-k">学</span>
+    <span class="lh-b"><b>${t("nav_learn")}</b><small>${t("hub_learn_d")}</small>
+      <span class="lh-ls">${LESSON_NS.map(n => `<i>${n}${VIDEOS[n] ? "▶" : ""}</i>`).join("")}</span></span>
+    <span class="btn primary">${t("hub_learn_go")} →</span>
+  </a>
   <div class="hub-grid c4">${secs.map(([h, k, title, d, prog, f]) => `
     <a class="card hub-card" href="${h}">
       <span class="hc-k">${k}</span>
@@ -1157,6 +1166,7 @@ initReading({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup =
 initDrills({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; } });
 initTg({ db, S });
 tgReady();
+initLearn({ db, S, page, loading, go });
 initMod1({ db, S, page, errorPage: (m, k) => errorPage(m, k) });
 initFriends({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k) });
 initSocial({ db, auth, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k), route: () => route(), onAuth: u => onAuth(u), EMAIL_DOMAIN, createRoom: u => createRoom(u) });
@@ -1182,6 +1192,7 @@ async function route() {
       case "login": case "register": case "forgot": return go("#/");
       case "profile": { await viewMyProfile(); app.insertAdjacentHTML("beforeend", tgCardHTML()); return tgCardWire(); }
       case "contact": return await viewContact();
+      case "learn": return parts[1] ? await viewLesson(parts[1]) : await viewLearn();
       case "friends": return await viewFriends();
       case "chat": return await viewChat(parts[1]);
       case "mod1": return await viewMod1();

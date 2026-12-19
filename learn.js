@@ -1,0 +1,126 @@
+// O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
+import { VOCAB, LESSONS } from "./vocab-data.js?v=34";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=34";
+import { GQ } from "./grammar-data.js?v=34";
+import { LISTEN } from "./listen-data.js?v=34";
+import { jpText } from "./practice.js?v=34";
+import { t, addT, LANG } from "./i18n.js?v=34";
+
+let C;
+export function initLearn(ctx) { C = ctx; }
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const say = text => `<button type="button" class="btn sm ghost" data-speak="${esc(text)}">🔊</button>`;
+
+// Video darslar (video/L<N>.mp4). Tayyor bo'lganlari ro'yxatda.
+export const VIDEOS = { 5: "3:04" };
+const vidSrc = n => `video/L${n}.mp4?v=1`;
+
+const TITLES = {
+  uz: ["Tanishuv", "Bu, u, anavi", "Joylar: bu yer, u yer", "Vaqt va fe'llar", "Borish va kelish", "Harakatlar va taklif", "Berish va olish", "Sifatlar", "Yoqtirish va qobiliyat", "Bor va yo'q, joylashuv", "Sanash va miqdor", "O'tgan zamon va qiyoslash"],
+  en: ["Introductions", "This, that, that over there", "Places: here and there", "Time and verbs", "Going places", "Actions and invitations", "Giving and receiving", "Adjectives", "Likes and abilities", "There is / there are", "Counting things", "Past tense and comparison"],
+  ru: ["Знакомство", "Это, то, вон то", "Места: здесь и там", "Время и глаголы", "Куда и как идти", "Действия и приглашения", "Давать и получать", "Прилагательные", "Нравится и умею", "Есть / нет, расположение", "Счёт предметов", "Прошедшее время и сравнение"],
+};
+addT({
+  uz: { nav_learn: "O'rganish", learn_sub: "Mavzuma-mavzu: video dars, grammatika, so'zlar va misollar — keyin mashq.", learn_lessons: "Mavzular", learn_by_sec: "Bo'limlar bo'yicha",
+    learn_kanji: "Kanji kartochkalari", learn_kanji_d: "112 ta kanji: rasm, o'qilishi, misol", learn_vocab: "Barcha so'zlar", learn_vocab_d: "Mavzular bo'yicha so'zlar ro'yxati",
+    learn_sent: "Grammatika va gaplar", learn_sent_d: "Qoidalar va misol gaplar", learn_gram: "Grammatika savollari", learn_gram_d: "練習A qoidalari ro'yxati",
+    learn_video: "Video dars", learn_video_soon: "Video tez orada qo'shiladi", learn_grammar: "Grammatika", learn_words: "Mavzu lug'atlari", learn_words_d: "{0} ta so'z — ochish uchun bosing",
+    learn_sents: "Misol gaplar", learn_sents_d: "{0} ta gap — ochish uchun bosing", learn_practice: "Mashq qilish", learn_pr_vocab: "So'zlar testi", learn_pr_sent: "Gaplar testi",
+    learn_pr_gram: "Grammatika testi", learn_pr_listen: "Tinglash", learn_prev: "Oldingi mavzu", learn_next: "Keyingi mavzu", learn_back: "Barcha mavzular", learn_words_n: "{0} so'z", learn_video_badge: "Video",
+    learn_open_all: "Hammasini ochish", hub_learn_d: "12 ta mavzu · video darslar, grammatika va so'zlar", hub_learn_go: "O'rganishni boshlash" },
+  en: { nav_learn: "Learn", learn_sub: "Lesson by lesson: video lesson, grammar, words and examples — then practice.", learn_lessons: "Lessons", learn_by_sec: "By section",
+    learn_kanji: "Kanji flashcards", learn_kanji_d: "112 kanji: picture, readings, example", learn_vocab: "All words", learn_vocab_d: "Word lists by lesson",
+    learn_sent: "Grammar & sentences", learn_sent_d: "Rules and example sentences", learn_gram: "Grammar drills", learn_gram_d: "練習A rules list",
+    learn_video: "Video lesson", learn_video_soon: "Video coming soon", learn_grammar: "Grammar", learn_words: "Lesson vocabulary", learn_words_d: "{0} words — tap to open",
+    learn_sents: "Example sentences", learn_sents_d: "{0} sentences — tap to open", learn_practice: "Practice", learn_pr_vocab: "Word test", learn_pr_sent: "Sentence test",
+    learn_pr_gram: "Grammar test", learn_pr_listen: "Listening", learn_prev: "Previous lesson", learn_next: "Next lesson", learn_back: "All lessons", learn_words_n: "{0} words", learn_video_badge: "Video",
+    learn_open_all: "Open all", hub_learn_d: "12 lessons · video lessons, grammar and words", hub_learn_go: "Start learning" },
+  ru: { nav_learn: "Обучение", learn_sub: "Урок за уроком: видео, грамматика, слова и примеры — затем практика.", learn_lessons: "Уроки", learn_by_sec: "По разделам",
+    learn_kanji: "Карточки кандзи", learn_kanji_d: "112 кандзи: картинка, чтения, пример", learn_vocab: "Все слова", learn_vocab_d: "Списки слов по урокам",
+    learn_sent: "Грамматика и предложения", learn_sent_d: "Правила и примеры", learn_gram: "Грамматические упражнения", learn_gram_d: "Правила 練習A",
+    learn_video: "Видеоурок", learn_video_soon: "Видео скоро появится", learn_grammar: "Грамматика", learn_words: "Слова урока", learn_words_d: "{0} слов — нажмите, чтобы открыть",
+    learn_sents: "Примеры предложений", learn_sents_d: "{0} предложений — нажмите, чтобы открыть", learn_practice: "Практика", learn_pr_vocab: "Тест по словам", learn_pr_sent: "Тест по предложениям",
+    learn_pr_gram: "Тест по грамматике", learn_pr_listen: "Аудирование", learn_prev: "Предыдущий урок", learn_next: "Следующий урок", learn_back: "Все уроки", learn_words_n: "{0} слов", learn_video_badge: "Видео",
+    learn_open_all: "Открыть всё", hub_learn_d: "12 уроков · видеоуроки, грамматика и слова", hub_learn_go: "Начать обучение" },
+});
+const L = () => LANG();
+export const lessonTitle = n => (TITLES[L()] || TITLES.uz)[n - 1] || "";
+
+async function loadStats(meta) {
+  try { const { getDoc, doc } = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+    const s = await getDoc(doc(C.db, "users", C.S.user.uid, "meta", meta)); return s.exists() ? s.data().k || {} : {}; } catch (e) { return {}; }
+}
+
+export async function viewLearn() {
+  C.loading();
+  const vs = await loadStats("vstats");
+  const cards = LESSONS.map(n => {
+    const words = VOCAB.filter(v => v.l === n), done = words.filter(v => (vs[v.id] || {}).s >= 3).length;
+    const g = (GRAMMAR[n] || [])[0];
+    return `<a class="card ln-card" href="#/learn/${n}">
+      <span class="ln-num">${n}</span>
+      <span class="ln-body"><b>${esc(lessonTitle(n))}</b>
+        <small class="ln-g jpf">${g ? esc(g.p) : ""}</small>
+        <span class="bar"><i style="width:${Math.round(done / (words.length || 1) * 100)}%"></i></span>
+        <small class="muted">${t("learn_words_n", words.length)} · ${done}/${words.length} ${t("mastered")}</small></span>
+      ${VIDEOS[n] ? `<span class="ln-vid">▶ ${t("learn_video_badge")}</span>` : ""}</a>`;
+  }).join("");
+  C.page(`
+  <section class="hero"><div><h1>${t("nav_learn")} · 学ぶ</h1><p class="muted">${t("learn_sub")}</p></div></section>
+  <h2 class="sec">📚 ${t("learn_lessons")}</h2>
+  <div class="ln-grid">${cards}</div>
+  <h2 class="sec">🗂 ${t("learn_by_sec")}</h2>
+  <div class="hub-grid c4">
+    ${[["#/study", "漢字", t("learn_kanji"), t("learn_kanji_d")], ["#/vocab?v=list", "語彙", t("learn_vocab"), t("learn_vocab_d")],
+       ["#/sent?v=list", "文", t("learn_sent"), t("learn_sent_d")], ["#/gram?v=list", "文法", t("learn_gram"), t("learn_gram_d")]]
+      .map(([h, k, ti, d]) => `<a class="card hub-card" href="${h}"><span class="hc-k">${k}</span><span class="hc-t">${esc(ti)}</span><span class="hc-d muted">${esc(d)}</span><span class="hc-go">→</span></a>`).join("")}
+  </div>`, "learn");
+}
+
+export async function viewLesson(n) {
+  n = parseInt(n, 10);
+  if (!LESSONS.includes(n)) return C.go("#/learn");
+  C.loading();
+  const vs = await loadStats("vstats");
+  const words = VOCAB.filter(v => v.l === n), sents = SENTENCES.filter(s => s.l === n);
+  const gq = GQ.filter(q => q.l === n).length, lq = LISTEN.filter(x => x.l === n).length;
+  const prev = LESSONS.includes(n - 1) ? n - 1 : 0, next = LESSONS.includes(n + 1) ? n + 1 : 0;
+  C.page(`
+  <div class="ln-top"><a href="#/learn" class="btn ghost sm">← ${t("learn_back")}</a></div>
+  <section class="hero ln-hero"><div><div class="ln-kicker">${t("lesson_n", n)} · 第${n}課</div><h1>${esc(lessonTitle(n))}</h1></div></section>
+  <section class="card ln-video">
+    <h2>🎬 ${t("learn_video")}${VIDEOS[n] ? ` <small class="muted">${VIDEOS[n]}</small>` : ""}</h2>
+    ${VIDEOS[n] ? `<video controls preload="metadata" playsinline poster="video/L${n}.jpg?v=1" src="${vidSrc(n)}"></video>`
+      : `<div class="ln-soon">🎞️ ${t("learn_video_soon")}</div>`}
+  </section>
+  <section class="card">
+    <h2>📐 ${t("learn_grammar")}</h2>
+    <div class="gr-list">${(GRAMMAR[n] || []).map(g => `<div class="gr-card"><div class="gr-p">${esc(g.p)}</div><p>${esc(g.uz)}</p>
+      ${g.ex.map(x => `<div class="gr-ex">${esc(x)} ${say(x)}</div>`).join("")}</div>`).join("")}</div>
+  </section>
+  <details class="card ln-det" id="ln-words">
+    <summary><span>📖 <b>${t("learn_words")}</b></span><small class="muted">${t("learn_words_d", words.length)}</small></summary>
+    <div class="tbl-wrap"><table class="tbl vtable"><tr><th></th><th>${t("word")}</th><th>Kanji</th><th>${t("meaning")}</th><th></th></tr>
+      ${words.map(v => { const s = vs[v.id];
+        return `<tr><td class="vp">${v.p || ""}</td><td class="jk2">${esc(v.kana)}${v.na ? "<small>[な]</small>" : ""}</td><td class="jk">${esc(v.kanji)}</td>
+          <td>${esc(v.uz)} ${s ? (s.rv ? `<span class="tag bad">${t("mistake_tag")}</span>` : s.s >= 3 ? `<span class="tag ok">✓</span>` : "") : ""}</td><td class="r">${say(v.kana)}</td></tr>`; }).join("")}
+    </table></div>
+  </details>
+  <details class="card ln-det">
+    <summary><span>💬 <b>${t("learn_sents")}</b></span><small class="muted">${t("learn_sents_d", sents.length)}</small></summary>
+    <div class="tbl-wrap"><table class="tbl stable">${sents.map(s => `<tr><td class="jp-s">${esc(jpText(s.chunks))}</td><td>${esc(s.uz)}</td><td class="r">${say(jpText(s.chunks))}</td></tr>`).join("")}</table></div>
+  </details>
+  <section class="card">
+    <h2>🎯 ${t("learn_practice")}</h2>
+    <div class="ln-pr">
+      <a class="btn primary" href="#/vquiz?l=${n}&mode=mix&opts=8&n=20">語彙 · ${t("learn_pr_vocab")}</a>
+      <a class="btn" href="#/squiz?l=${n}&t=u2j,j2u,order,fill&opts=6&n=20">文 · ${t("learn_pr_sent")}</a>
+      ${gq ? `<a class="btn" href="#/gquiz?l=${n}&n=${Math.min(gq, 20)}">文法 · ${t("learn_pr_gram")}</a>` : ""}
+      ${lq ? `<a class="btn" href="#/lquiz?l=${n}&n=${lq}">聴解 · ${t("learn_pr_listen")}</a>` : ""}
+    </div>
+  </section>
+  <div class="ln-nav">
+    ${prev ? `<a class="btn ghost" href="#/learn/${prev}">← ${t("learn_prev")}: ${prev}</a>` : "<span></span>"}
+    ${next ? `<a class="btn ghost" href="#/learn/${next}">${t("learn_next")}: ${next} →</a>` : "<span></span>"}
+  </div>`, "learn-lesson");
+}
