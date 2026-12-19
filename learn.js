@@ -1,10 +1,10 @@
 // O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
-import { VOCAB, LESSONS } from "./vocab-data.js?v=35";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=35";
-import { GQ } from "./grammar-data.js?v=35";
-import { LISTEN } from "./listen-data.js?v=35";
-import { jpText } from "./practice.js?v=35";
-import { t, addT, LANG } from "./i18n.js?v=35";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=36";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=36";
+import { GQ } from "./grammar-data.js?v=36";
+import { LISTEN } from "./listen-data.js?v=36";
+import { jpText } from "./practice.js?v=36";
+import { t, addT, LANG } from "./i18n.js?v=36";
 
 let C;
 export function initLearn(ctx) { C = ctx; }
@@ -12,7 +12,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 const say = text => `<button type="button" class="btn sm ghost" data-speak="${esc(text)}">🔊</button>`;
 
 // Video darslar (video/L<N>.mp4). Tayyor bo'lganlari ro'yxatda.
-export const VIDEOS = { 1: "2:37", 2: "2:14", 3: "2:11", 5: "3:04" };
+export const VIDEOS = { 1: "2:37", 2: "2:14", 3: "2:11", 4: "2:18", 5: "3:04", 6: "2:08", 7: "2:05" };
 const VV = {};
 const vidSrc = n => `video/L${n}.mp4?v=${VV[n] || 1}`;
 
