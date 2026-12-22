@@ -4,15 +4,15 @@ import {
   doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
   orderBy, limitToLast,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=48";
-import { VOCAB } from "./vocab-data.js?v=48";
-import { SENTENCES } from "./sentence-data.js?v=48";
-import { GQ, GQMAP } from "./grammar-data.js?v=48";
-import { VMAP, SMAP, jpText } from "./practice.js?v=48";
-import { promptHTML, optText } from "./drills.js?v=48";
-import { t, addT } from "./i18n.js?v=48";
-import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=48";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=48";
+import { KANJI } from "./kanji-data.js?v=49";
+import { VOCAB } from "./vocab-data.js?v=49";
+import { SENTENCES } from "./sentence-data.js?v=49";
+import { GQ, GQMAP } from "./grammar-data.js?v=49";
+import { VMAP, SMAP, jpText } from "./practice.js?v=49";
+import { promptHTML, optText } from "./drills.js?v=49";
+import { t, addT } from "./i18n.js?v=49";
+import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=49";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=49";
 
 let C;
 export function initLive(ctx) { C = ctx; }
@@ -197,7 +197,7 @@ export async function viewRoom(rid) {
     .sort((a, b) => b.s - a.s || a.n.localeCompare(b.n));
 
   // ---- Xona chati (Telegram guruhidek): har holatda yonda turadi ----
-  let chatEl = null, chatUnsub = null, chatN = 0, chatSeen = 0, chatOpen = innerWidth > 980;
+  let chatEl = null, chatUnsub = null, chatN = 0, chatSeen = 0, chatOpen = innerWidth >= 1100;
   function startChat() {
     if (chatEl) return;
     chatEl = document.createElement("div");
@@ -422,7 +422,7 @@ export async function viewRoom(rid) {
     const tick = () => {
       const el = performance.now() - qStart[qi], left = Math.max(0, sec * 1000 - el);
       const b = $("#lqbar"); if (!b) return;
-      b.style.width = (100 * left / (sec * 1000)) + "%";
+      b.style.transform = `scaleX(${left / (sec * 1000)})`;
       $("#lqsec").textContent = Math.ceil(left / 1000);
       $("#lqpts").textContent = myAns[qi] ? (myAns[qi].p ? "+" + myAns[qi].p : "0") : points(true, el, sec);
       if (left <= 0 && !myAns[qi]) { lockOpts(); $("#lqstate").textContent = "⏰ " + t("live_timeup"); }

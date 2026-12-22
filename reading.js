@@ -1,10 +1,10 @@
 // O'qib tushunish (読解) bo'limi: matnlar ro'yxati, vaqtli test, natija (gapma-gap tarjima bilan).
 import { doc, getDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { READINGS, RMAP, qCount } from "./reading-data.js?v=48";
-import { KANJI } from "./kanji-data.js?v=48";
-import { t, LANG } from "./i18n.js?v=48";
-import { kindUpd, kindLocal } from "./stats.js?v=48";
-import { attemptPoints } from "./scoring.js?v=48";
+import { READINGS, RMAP, qCount } from "./reading-data.js?v=49";
+import { KANJI } from "./kanji-data.js?v=49";
+import { t, LANG } from "./i18n.js?v=49";
+import { kindUpd, kindLocal } from "./stats.js?v=49";
+import { attemptPoints } from "./scoring.js?v=49";
 
 let C;
 export function initReading(ctx) { C = ctx; }
@@ -164,7 +164,7 @@ export function viewReadQuiz(params) {
     <div class="rbar">
       <div class="qmeta"><b>${exam ? "📝 " + t("r_exam") : esc(title(texts[0]))}</b><span class="dot">·</span><span id="r-prog">${t("r_answered", 0, total)}</span></div>
       <div class="rbar-r">${fgSeg(fg)}<span class="pill timer" id="r-time">${fmt(tl * 60)}</span></div>
-      <div class="progress"><i id="r-tbar" style="width:100%"></i></div>
+      <div class="progress"><i id="r-tbar" style="transform:none"></i></div>
     </div>
     ${texts.map(textBlock).join("")}
     <div class="r-submit"><button class="btn ghost" id="r-cancel">← ${t("back")}</button><button class="btn primary big" id="r-done">${t("r_submit")} ✓</button></div>
@@ -223,7 +223,7 @@ export function viewReadQuiz(params) {
   const tick = () => {
     const left = Math.max(0, limit - Math.floor((Date.now() - t0) / 1000));
     tEl.textContent = fmt(left);
-    bar.style.width = `${(left / limit) * 100}%`;
+    bar.style.transform = `scaleX(${left / limit})`;
     tEl.classList.toggle("warn", left <= 60 && left > 20); tEl.classList.toggle("crit", left <= 20);
     bar.parentElement.classList.toggle("warn", left <= 60);
     if (left <= 0) finish(true);

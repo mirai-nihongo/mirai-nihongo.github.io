@@ -1,14 +1,15 @@
 // Lug'at va Gaplar bo'limlari: sahifalar, test turlari, natija saqlash.
+import * as fx from "./fx.js?v=49";
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=48";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=48";
-import { attachKana, normJP, toHira } from "./kana.js?v=48";
-import { t } from "./i18n.js?v=48";
-import { attemptPoints } from "./scoring.js?v=48";
-import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=48";
-import { kindUpd, kindLocal } from "./stats.js?v=48";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=49";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=49";
+import { attachKana, normJP, toHira } from "./kana.js?v=49";
+import { t } from "./i18n.js?v=49";
+import { attemptPoints } from "./scoring.js?v=49";
+import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=49";
+import { kindUpd, kindLocal } from "./stats.js?v=49";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }
@@ -147,7 +148,7 @@ export function runQuiz(kind, cfg, questions, title) {
     const q = questions[idx];
     answered = false; checkFn = null; el.next.disabled = true; el.explain.hidden = true;
     el.count.textContent = `${idx + 1} / ${questions.length}`;
-    el.prog.style.width = `${(idx / questions.length) * 100}%`;
+    el.prog.style.transform = `scaleX(${idx / questions.length})`;
     el.type.textContent = q.label;
     el.prompt.innerHTML = q.prompt;
     if (q.kind === "choice") {
@@ -182,6 +183,8 @@ export function runQuiz(kind, cfg, questions, title) {
       $("#check").onclick = check;
       checkFn = check;
     }
+    $("#quiz").classList.remove("answered");
+    if (idx) { window.scrollTo(0, 0); fx.slide([el.prompt, el.body]); }
     if (q.onShow) q.onShow();
   }
   function mark(ok, chosenText, note = "") {
@@ -194,7 +197,9 @@ export function runQuiz(kind, cfg, questions, title) {
     el.explain.innerHTML = `<div class="verdict">${ok ? t("correct") : t("wrong_answer_is")}</div>${note ? `<div class="kc-wrong">${note}</div>` : ""}${q.explain}`;
     el.explain.hidden = false; el.next.disabled = false;
     el.next.textContent = idx + 1 < questions.length ? t("next") + " →" : t("see_result") + " →";
-    if (ok && el.auto.checked && !note) autoTimer = setTimeout(next, 1300); else el.next.focus();
+    $("#quiz").classList.add("answered");
+    const rb = el.body.querySelector(".right, .order-target, .ans-input"); if (ok) fx.maru(el.body.querySelector(".opt.right"));
+    if (ok && el.auto.checked && !note) autoTimer = setTimeout(next, 1300); else { el.next.focus({ preventScroll: true }); fx.reveal(rb, el.explain); }
   }
   function chooseOpt(i) {
     if (answered || saving) return;

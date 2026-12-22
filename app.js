@@ -8,27 +8,28 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=48";
-import { KANJI } from "./kanji-data.js?v=48";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=48";
-import { READINGS } from "./reading-data.js?v=48";
-import { GQ } from "./grammar-data.js?v=48";
-import { LISTEN } from "./listen-data.js?v=48";
-import { VOCAB } from "./vocab-data.js?v=48";
-import { SENTENCES } from "./sentence-data.js?v=48";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=48";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=48";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=48";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=48";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=48";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=49";
+import { KANJI } from "./kanji-data.js?v=49";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=49";
+import { READINGS } from "./reading-data.js?v=49";
+import { GQ } from "./grammar-data.js?v=49";
+import { LISTEN } from "./listen-data.js?v=49";
+import { VOCAB } from "./vocab-data.js?v=49";
+import { SENTENCES } from "./sentence-data.js?v=49";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=49";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=49";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=49";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=49";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=49";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=48";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=48";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=48";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=48";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=48";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=48";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=48";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=49";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=49";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=49";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=49";
+import * as fx from "./fx.js?v=49";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=49";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=49";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=49";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -144,6 +145,7 @@ function renderHeader(active) {
   $("#nav").classList.toggle("empty", !sec);
   navFit();
   $("#usermenu").hidden = !me;
+  document.documentElement.style.setProperty("--hh", $(".top").offsetHeight + "px"); // o'qish testidagi yopishqoq panel uchun
   $("#fb-link").hidden = !me; $("#fb-link").textContent = "💬 " + t("fb_link");
   $("#um-hist").textContent = "成績 · " + t("nav_history");
   $("#um-pfx").hidden = !(me && me.top3); $("#um-pfx").textContent = "🏷 " + t("pfx_menu");
@@ -197,8 +199,9 @@ addT({
         role_hint: "Назначать и снимать админов может только старший админ или владелец. Старших админов назначает только владелец." },
 });
 
-let curActive = null;
+let curActive = null, lastHash = null, loadT = null;
 function page(html, active) {
+  clearTimeout(loadT); document.documentElement.classList.remove("busy");
   curActive = active;
   renderHeader(active);
   const f = flashMsg ? `<div class="flash ${flashMsg.cat}">${esc(flashMsg.m)}</div>` : "";
@@ -206,6 +209,9 @@ function page(html, active) {
   app.innerHTML = f + (S.profile ? mod1Banner(active) : "") + html;
   addEyes(app);
   window.scrollTo(0, 0);
+  // Harakat faqat yangi sahifada: jonli o'yin xonasi kabi qayta chizilishlarda emas
+  document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|live\/)/.test(location.hash));
+  if (lastHash !== location.hash) { lastHash = location.hash; fx.enter(app); fx.result(app); }
 }
 // Parol maydonlariga 👁 tugmasi: bosilsa yozilgan parol ko'rinadi
 const EYE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
@@ -226,7 +232,11 @@ function addEyes(root) {
     w.append(b);
   });
 }
-const loading = () => { app.innerHTML = `<div class="card narrow center"><div class="big-kanji spin">待</div><p class="muted">${t("loading")}</p></div>`; };
+// Yuklanish: avval tepada ingichka chiziq, faqat uzoqroq cho'zilsa 待 kartasi — sahifalar orasida miltillash bo'lmaydi
+const loading = () => {
+  clearTimeout(loadT); document.documentElement.classList.add("busy");
+  loadT = setTimeout(() => { app.innerHTML = `<div class="card narrow center"><div class="big-kanji spin">待</div><p class="muted">${t("loading")}</p></div>`; }, 350);
+};
 const errorPage = (msg, k = "無") => page(`<div class="card narrow center"><div class="big-kanji">${k}</div><p>${esc(msg)}</p><a class="btn" href="#/">${t("to_home")}</a></div>`);
 
 // ---------------- Brend: MIRAI 未来 ----------------
@@ -854,7 +864,7 @@ async function viewQuiz(params) {
     const q = questions[idx], k = q.k;
     answered = false; el.next.disabled = true; el.explain.hidden = true;
     el.count.textContent = `${idx + 1} / ${questions.length}`;
-    el.prog.style.width = `${(idx / questions.length) * 100}%`;
+    el.prog.style.transform = `scaleX(${idx / questions.length})`;
     el.type.textContent = t("kq_" + q.t);
     if (q.t === "k2h" || q.t === "k2m") el.prompt.innerHTML = `<div class="p-kanji">${esc(k.k)}</div>`;
     else if (q.t === "h2k") el.prompt.innerHTML = `<div class="p-read">${esc(readings(k))}</div>`;
@@ -862,6 +872,8 @@ async function viewQuiz(params) {
     const big = q.t === "h2k" || q.t === "p2k";
     el.opts.className = "opts " + (big ? "kanji-opts" : q.t === "k2h" ? "read-opts" : "mean-opts") + " n" + q.options.length;
     el.opts.innerHTML = q.options.map((o, i) => `<button class="opt" data-i="${i}">${i < 10 ? `<kbd>${(i + 1) % 10}</kbd>` : ""}<span>${esc(o.text)}</span></button>`).join("");
+    $("#quiz").classList.remove("answered");
+    if (idx) { window.scrollTo(0, 0); fx.slide([el.prompt, el.opts]); }
   }
   function choose(i) {
     if (answered || saving) return;
@@ -880,7 +892,9 @@ async function viewQuiz(params) {
     el.explain.innerHTML = `<div class="verdict">${ok ? t("correct") : t("wrong_here")}</div>` + cardHTML(q.k, extra);
     el.explain.hidden = false; el.next.disabled = false;
     el.next.textContent = idx + 1 < questions.length ? t("next") + " →" : t("see_result") + " →";
-    if (ok && el.auto.checked) autoTimer = setTimeout(next, 1100); else el.next.focus();
+    $("#quiz").classList.add("answered");
+    const rb = el.opts.querySelector(".right"); if (ok) fx.maru(rb);
+    if (ok && el.auto.checked) autoTimer = setTimeout(next, 1100); else { el.next.focus({ preventScroll: true }); fx.reveal(rb, el.explain); }
   }
   function next() {
     clearTimeout(autoTimer);
@@ -1204,18 +1218,24 @@ async function viewStudy(params) {
     draw();
   };
   app.querySelectorAll("[data-show]").forEach(c => c.onchange = () => grid.classList.toggle("show-" + c.dataset.show, c.checked));
-  function open(i) {
+  function open(i, dir = 0) {
     cur = (i + list.length) % list.length; const k = list[cur], s = ks[k.id];
     const st = s ? `<div class="kc-st">${t("you_stats")}: ✓ ${s.r} · ✗ ${s.w}${s.rv ? ` · <b class="red">${t("in_mistake_list")}</b>` : s.s >= MASTER_STREAK ? ` · <b class="green">${t("mastered")}</b>` : ""}</div>` : "";
     $("#modal-body").innerHTML = cardHTML(k, st);
     $("#modal-pos").textContent = `${cur + 1} / ${list.length}`;
     modal.hidden = false;
+    if (dir) fx.slide([...$("#modal-body").children], dir);
   }
   grid.onclick = e => { const x = e.target.closest(".tile"); if (x) open(+x.dataset.i); };
   modal.onclick = e => { if (e.target.closest("[data-close]")) modal.hidden = true; };
-  $("#prevk").onclick = () => open(cur - 1);
-  $("#nextk").onclick = () => open(cur + 1);
-  const onKey = e => { if (modal.hidden) return; if (e.key === "Escape") modal.hidden = true; if (e.key === "ArrowRight") open(cur + 1); if (e.key === "ArrowLeft") open(cur - 1); };
+  $("#prevk").onclick = () => open(cur - 1, -1);
+  $("#nextk").onclick = () => open(cur + 1, 1);
+  // Telefonda kartani barmoq bilan surib ham almashtirsa bo'ladi
+  let tx = 0, ty = 0; const mb = modal.querySelector(".modal-box");
+  mb.addEventListener("touchstart", e => { tx = e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  mb.addEventListener("touchend", e => { const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.6) open(cur + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }, { passive: true });
+  const onKey = e => { if (modal.hidden) return; if (e.key === "Escape") modal.hidden = true; if (e.key === "ArrowRight") open(cur + 1, 1); if (e.key === "ArrowLeft") open(cur - 1, -1); };
   document.addEventListener("keydown", onKey);
   quizCleanup = () => document.removeEventListener("keydown", onKey);
   draw();
@@ -1308,6 +1328,8 @@ document.title = SITE_NAME;
 // Sakura gulbarglari (harakatni kamaytirish yoqilgan bo'lsa — yo'q)
 (function sakura() {
   if (WINTER) document.documentElement.classList.add("winter");
+  fx.initLite();
+  if (fx.lite()) return;
   try { if (matchMedia("(prefers-reduced-motion: reduce)").matches) return; } catch (e) {}
   const box = document.createElement("div"); box.className = "sakura" + (WINTER ? " snow" : ""); box.setAttribute("aria-hidden", "true");
   // qishda gulbarg o'rniga qor: oddiy doirachalar, faqat transform animatsiyasi — telefonni qiynamaydi
