@@ -1,9 +1,9 @@
 // Tarjimalar: o'zbek (uz), ingliz (en), rus (ru). Til tanlovi brauzerda saqlanadi.
-import { KANJI } from "./kanji-data.js?v=47";
-import { VOCAB } from "./vocab-data.js?v=47";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=47";
-import { CONTENT_EN } from "./content-en.js?v=47";
-import { CONTENT_RU } from "./content-ru.js?v=47";
+import { KANJI } from "./kanji-data.js?v=48";
+import { VOCAB } from "./vocab-data.js?v=48";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=48";
+import { CONTENT_EN } from "./content-en.js?v=48";
+import { CONTENT_RU } from "./content-ru.js?v=48";
 
 export const LANGS = ["uz", "en", "ru"];
 let lang = (() => {
@@ -108,7 +108,7 @@ const D = {
     pfx_clear: "Prefiksni o'chirish", pfx_cleared: "{0} ning prefiksi o'chirildi",
     gold_t: "Siz chempionsiz!", gold_text: "Bir hafta davomida faollik reytingida 1-o'rinda turdingiz! Endi ismingiz oltin rangda yozilishi mumkin.", gold_on: "Oltin nomni yoqish", gold_off: "Hozircha kerak emas",
     nav_home: "Asosiy", close: "Yopish", hub_sub: "Bugun nimani o'rganamiz? Kerakli bo'limni tanlang.", hub_time: "saytda", hub_days: "faol kun",
-    hub_kanji_d: "112 ta kanji · testlar", hub_vocab_d: "{0} ta so'z · 1–12 mavzu", hub_sent_d: "{0} ta gap va grammatika", hub_read_d: "{0} ta matn · vaqtli test",
+    hub_kanji_d: "112 ta kanji · test va kartochkalar", hub_vocab_d: "{0} ta so'z · 1–12 mavzu", hub_sent_d: "{0} ta gap va grammatika", hub_read_d: "{0} ta matn · vaqtli test",
     hub_study_d: "Kanji kartochkalarini ko'rib yodlash", hub_hist_d: "Barcha testlaringiz va xatolaringiz", hub_tests_n: "{0} ta test", hub_admin_d: "{0} ta foydalanuvchi",
     t_hm: "{0} s {1} daq", t_m: "{0} daq",
     lb_title: "Liderlar", lb_overall: "Umumiy", lb_tests: " test", lb_q: " savol", lb_days: " kun", lb_points: " ball",
@@ -261,7 +261,7 @@ const D = {
     pfx_clear: "Remove prefix", pfx_cleared: "{0}'s prefix removed",
     gold_t: "You're the champion!", gold_text: "You stayed #1 on the activity leaderboard for a whole week! Your name can now be written in gold.", gold_on: "Turn on golden name", gold_off: "Not now",
     nav_home: "Home", close: "Close", hub_sub: "What shall we learn today? Pick a section.", hub_time: "on the site", hub_days: "active days",
-    hub_kanji_d: "112 kanji · tests", hub_vocab_d: "{0} words · lessons 1–12", hub_sent_d: "{0} sentences and grammar", hub_read_d: "{0} texts · timed tests",
+    hub_kanji_d: "112 kanji · tests and flashcards", hub_vocab_d: "{0} words · lessons 1–12", hub_sent_d: "{0} sentences and grammar", hub_read_d: "{0} texts · timed tests",
     hub_study_d: "Learn with kanji flashcards", hub_hist_d: "All your tests and mistakes", hub_tests_n: "{0} tests", hub_admin_d: "{0} users",
     t_hm: "{0}h {1}m", t_m: "{0}m",
     lb_title: "Leaderboard", lb_overall: "Overall", lb_tests: " tests", lb_q: " q", lb_days: " d", lb_points: " pts",
@@ -413,7 +413,7 @@ const D = {
     pfx_clear: "Удалить префикс", pfx_cleared: "Префикс {0} удалён",
     gold_t: "Вы чемпион!", gold_text: "Целую неделю вы были на 1-м месте рейтинга активности! Теперь ваше имя может быть написано золотом.", gold_on: "Включить золотое имя", gold_off: "Пока не надо",
     nav_home: "Главная", close: "Закрыть", hub_sub: "Что будем учить сегодня? Выберите раздел.", hub_time: "на сайте", hub_days: "активных дней",
-    hub_kanji_d: "112 кандзи · тесты", hub_vocab_d: "{0} слов · уроки 1–12", hub_sent_d: "{0} предложений и грамматика", hub_read_d: "{0} текстов · тесты на время",
+    hub_kanji_d: "112 кандзи · тесты и карточки", hub_vocab_d: "{0} слов · уроки 1–12", hub_sent_d: "{0} предложений и грамматика", hub_read_d: "{0} текстов · тесты на время",
     hub_study_d: "Учить по карточкам кандзи", hub_hist_d: "Все ваши тесты и ошибки", hub_tests_n: "тестов: {0}", hub_admin_d: "пользователей: {0}",
     t_hm: "{0} ч {1} мин", t_m: "{0} мин",
     lb_title: "Лидеры", lb_overall: "Общий", lb_tests: " тест.", lb_q: " вопр.", lb_days: " дн.", lb_points: " балл.",

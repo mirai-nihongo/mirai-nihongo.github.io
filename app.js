@@ -8,27 +8,27 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=47";
-import { KANJI } from "./kanji-data.js?v=47";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=47";
-import { READINGS } from "./reading-data.js?v=47";
-import { GQ } from "./grammar-data.js?v=47";
-import { LISTEN } from "./listen-data.js?v=47";
-import { VOCAB } from "./vocab-data.js?v=47";
-import { SENTENCES } from "./sentence-data.js?v=47";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=47";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=47";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=47";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=47";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=47";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=48";
+import { KANJI } from "./kanji-data.js?v=48";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=48";
+import { READINGS } from "./reading-data.js?v=48";
+import { GQ } from "./grammar-data.js?v=48";
+import { LISTEN } from "./listen-data.js?v=48";
+import { VOCAB } from "./vocab-data.js?v=48";
+import { SENTENCES } from "./sentence-data.js?v=48";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=48";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=48";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=48";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=48";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=48";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=47";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=47";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=47";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=47";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=47";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=47";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=47";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=48";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=48";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=48";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=48";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=48";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=48";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=48";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -115,11 +115,11 @@ function renderHeader(active) {
   // Asosiy sahifada menyu yo'q; bo'lim ichida — "← Asosiy", bo'lim nomi va bo'lim ichki qismlari
   const SEC = {
     learn: ["学", t("nav_learn"), [["learn", "#/learn", "📚 " + t("learn_lessons")], ["study", "#/study", "漢字 " + t("learn_kanji")], ["vocab-list", "#/vocab?v=list", "語彙 " + t("sub_words")], ["sent-list", "#/sent?v=list", "文 " + t("sub_grammar")], ["gram-list", "#/gram?v=list", "文法 " + t("sub_rules")]]],
-    kanji: ["漢字", t("nav_kanji"), [["kanji", "#/kanji", "✍️ " + t("sub_test")]]],
-    vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", "✍️ " + t("sub_test")]]],
-    sent: ["文", t("nav_sent"), [["sent", "#/sent", "✍️ " + t("sub_test")]]],
+    kanji: ["漢字", t("nav_kanji"), [["kanji", "#/kanji", "✍️ " + t("sub_test")], ["study", "#/study", "🗂 " + t("nav_study")]]],
+    vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", "✍️ " + t("sub_test")], ["vocab-list", "#/vocab?v=list", "📖 " + t("sub_words")]]],
+    sent: ["文", t("nav_sent"), [["sent", "#/sent", "✍️ " + t("sub_test")], ["sent-list", "#/sent?v=list", "📖 " + t("sub_grammar")]]],
     read: ["読解", t("nav_read"), []],
-    gram: ["文法", t("nav_gram"), [["gram", "#/gram", "✍️ " + t("sub_test")]]],
+    gram: ["文法", t("nav_gram"), [["gram", "#/gram", "✍️ " + t("sub_test")], ["gram-list", "#/gram?v=list", "📖 " + t("sub_rules")]]],
     listen: ["聴解", t("nav_listen"), [["listen", "#/listen", "🎧 " + t("sub_test")], ...(S.profile && S.profile.isAdmin ? [["listen-rec", "#/listen?v=rec", "🎙 " + t("sub_rec")]] : [])]],
     history: ["成績", t("nav_history"), []],
     admin: ["管理", t("nav_admin"), []],
@@ -129,8 +129,14 @@ function renderHeader(active) {
     friends: ["友", t("nav_friends"), []],
     mod1: ["試", "Mod 1", []],
   };
-  const secOf = { learn: "learn", "learn-lesson": "learn", kanji: "kanji", study: "learn", vocab: "vocab", "vocab-list": "learn", sent: "sent", "sent-list": "learn", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "learn", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact", friends: "friends", mod1: "mod1" };
-  const sec = me && SEC[secOf[active]];
+  const secOf = { learn: "learn", "learn-lesson": "learn", kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact", friends: "friends", mod1: "mod1" };
+  // Yodlash sahifalari ikkala joyda ham bor: o'z bo'limida (Kanji, Lug'at...) va «O'rganish»da.
+  // Qaysi bo'limdan kirilgan bo'lsa, menyu o'sha bo'limniki bo'lib qoladi.
+  const DUAL = { study: 1, "vocab-list": 1, "sent-list": 1, "gram-list": 1 };
+  let secName = secOf[active];
+  if (DUAL[active] && sessionStorage.getItem("lastSec") === "learn") secName = "learn";
+  if (active) { try { sessionStorage.setItem("lastSec", secName || ""); } catch (e) {} }
+  const sec = me && SEC[secName];
   $("#nav").innerHTML = sec ? `
     <a href="#/" class="nav-back">← ${t("nav_home")}</a>
     <span class="nav-sec"><b>${sec[0]}</b><span class="lbl">${esc(sec[1])}</span></span>
