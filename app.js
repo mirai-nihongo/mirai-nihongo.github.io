@@ -8,28 +8,37 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=49";
-import { KANJI } from "./kanji-data.js?v=49";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=49";
-import { READINGS } from "./reading-data.js?v=49";
-import { GQ } from "./grammar-data.js?v=49";
-import { LISTEN } from "./listen-data.js?v=49";
-import { VOCAB } from "./vocab-data.js?v=49";
-import { SENTENCES } from "./sentence-data.js?v=49";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=49";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=49";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=49";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=49";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=49";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=50";
+import { KANJI } from "./kanji-data.js?v=50";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=50";
+import { READINGS } from "./reading-data.js?v=50";
+import { GQ } from "./grammar-data.js?v=50";
+import { LISTEN } from "./listen-data.js?v=50";
+import { VOCAB } from "./vocab-data.js?v=50";
+import { SENTENCES } from "./sentence-data.js?v=50";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=50";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=50";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=50";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=50";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=50";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=49";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=49";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=49";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=49";
-import * as fx from "./fx.js?v=49";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=49";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=49";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND } from "./practice.js?v=49";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=50";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=50";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=50";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=50";
+import * as fx from "./fx.js?v=50";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=50";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=50";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=50";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=50";
+import { initWrite, viewWrite } from "./write.js?v=50";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=50";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=50";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=50";
+import { install, installed } from "./pwa.js?v=50";
+import { sheet } from "./ui.js?v=50";
+import { KANA } from "./kana-data.js?v=50";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=50";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -43,7 +52,6 @@ addT({
 const VOCAB_N = VOCAB.length, SENT_N = SENTENCES.length;
 const LESSON_NS = [...new Set(VOCAB.map(v => v.l))].sort((a, b) => a - b);
 const MASTER_STREAK = 3;   // ketma-ket 3 marta to'g'ri = o'zlashtirilgan
-const REVIEW_CLEAR = 2;    // xato kanji ketma-ket 2 marta to'g'ri topilsa ro'yxatdan chiqadi
 const EMAIL_DOMAIN = "kanjidojo.app";
 const UNITS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 const MODE_KEYS = ["k2h", "h2k", "p2k", "k2m", "mix"];
@@ -115,8 +123,13 @@ function renderHeader(active) {
   const me = S.profile;
   // Asosiy sahifada menyu yo'q; bo'lim ichida — "← Asosiy", bo'lim nomi va bo'lim ichki qismlari
   const SEC = {
-    learn: ["学", t("nav_learn"), [["learn", "#/learn", "📚 " + t("learn_lessons")], ["study", "#/study", "漢字 " + t("learn_kanji")], ["vocab-list", "#/vocab?v=list", "語彙 " + t("sub_words")], ["sent-list", "#/sent?v=list", "文 " + t("sub_grammar")], ["gram-list", "#/gram?v=list", "文法 " + t("sub_rules")]]],
-    kanji: ["漢字", t("nav_kanji"), [["kanji", "#/kanji", "✍️ " + t("sub_test")], ["study", "#/study", "🗂 " + t("nav_study")]]],
+    learn: ["学", t("nav_learn"), [["learn", "#/learn", "📚 " + t("learn_lessons")], ["kana", "#/kana", "あ " + t("nav_kana")], ["study", "#/study", "漢字 " + t("learn_kanji")], ["vocab-list", "#/vocab?v=list", "語彙 " + t("sub_words")], ["sent-list", "#/sent?v=list", "文 " + t("sub_grammar")], ["gram-list", "#/gram?v=list", "文法 " + t("sub_rules")]]],
+    kanji: ["漢字", t("nav_kanji"), [["kanji", "#/kanji", "✍️ " + t("sub_test")], ["study", "#/study", "🗂 " + t("nav_study")], ["write", "#/write", "🖌 " + t("w_nav")]]],
+    kana: ["あ", t("nav_kana"), [["kana", "#/kana", "📋 " + t("k_chart")], ["kana-test", "#/kana?v=test", "✍️ " + t("k_test")], ["kana-write", "#/write?s=h", "🖌 " + t("w_nav")]]],
+    review: ["復習", t("nav_review"), []],
+    search: ["探", t("s_h"), []],
+    tree: ["願", t("tr_nav"), []],
+    try: ["試", t("try_btn"), []],
     vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", "✍️ " + t("sub_test")], ["vocab-list", "#/vocab?v=list", "📖 " + t("sub_words")]]],
     sent: ["文", t("nav_sent"), [["sent", "#/sent", "✍️ " + t("sub_test")], ["sent-list", "#/sent?v=list", "📖 " + t("sub_grammar")]]],
     read: ["読解", t("nav_read"), []],
@@ -130,21 +143,25 @@ function renderHeader(active) {
     friends: ["友", t("nav_friends"), []],
     mod1: ["試", "Mod 1", []],
   };
-  const secOf = { learn: "learn", "learn-lesson": "learn", kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact", friends: "friends", mod1: "mod1" };
+  const secOf = { learn: "learn", "learn-lesson": "learn", kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact", friends: "friends", mod1: "mod1",
+    kana: "kana", "kana-test": "kana", "kana-write": "kana", write: "kanji", review: "review", search: "search", tree: "tree", try: "try" };
   // Yodlash sahifalari ikkala joyda ham bor: o'z bo'limida (Kanji, Lug'at...) va «O'rganish»da.
   // Qaysi bo'limdan kirilgan bo'lsa, menyu o'sha bo'limniki bo'lib qoladi.
-  const DUAL = { study: 1, "vocab-list": 1, "sent-list": 1, "gram-list": 1 };
+  const DUAL = { kana: 1, study: 1, "vocab-list": 1, "sent-list": 1, "gram-list": 1 };
   let secName = secOf[active];
   if (DUAL[active] && sessionStorage.getItem("lastSec") === "learn") secName = "learn";
   if (active) { try { sessionStorage.setItem("lastSec", secName || ""); } catch (e) {} }
-  const sec = me && SEC[secName];
+  const sec = me ? SEC[secName] : S.ready && secName ? (secName === "learn" ? ["学", t("nav_learn"), []] : SEC[secName]) : null;
   $("#nav").innerHTML = sec ? `
-    <a href="#/" class="nav-back">← ${t("nav_home")}</a>
+    <a href="${me ? "#/" : "#/try"}" class="nav-back">← ${t("nav_home")}</a>
     <span class="nav-sec"><b>${sec[0]}</b><span class="lbl">${esc(sec[1])}</span></span>
     ${sec[2].map(([k, h, l]) => `<a href="${h}" class="nav-sub ${active === k ? "on" : ""}">${l}</a>`).join("")}` : "";
   $("#nav").classList.toggle("empty", !sec);
   navFit();
   $("#usermenu").hidden = !me;
+  const hl = $("#hd-login"); hl.hidden = !!me || !S.ready || !active; hl.textContent = t("login");
+  $("#hd-search").hidden = !me; $("#hd-search").title = t("s_h"); $("#hd-search").setAttribute("aria-label", t("s_h"));
+  $("#um-app").textContent = "📲 " + t("pwa_btn"); $("#um-app").hidden = installed();
   document.documentElement.style.setProperty("--hh", $(".top").offsetHeight + "px"); // o'qish testidagi yopishqoq panel uchun
   $("#fb-link").hidden = !me; $("#fb-link").textContent = "💬 " + t("fb_link");
   $("#um-hist").textContent = "成績 · " + t("nav_history");
@@ -210,7 +227,7 @@ function page(html, active) {
   addEyes(app);
   window.scrollTo(0, 0);
   // Harakat faqat yangi sahifada: jonli o'yin xonasi kabi qayta chizilishlarda emas
-  document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|live\/)/.test(location.hash));
+  document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|kquiz|review|trytest|live\/)/.test(location.hash));
   if (lastHash !== location.hash) { lastHash = location.hash; fx.enter(app); fx.result(app); }
 }
 // Parol maydonlariga 👁 tugmasi: bosilsa yozilgan parol ko'rinadi
@@ -287,6 +304,7 @@ function viewAuth(mode) {
       <button class="btn primary wide" id="authbtn">${reg ? t("create_profile") : t("login")}</button>
       ${reg ? "" : `<p class="forgot-l"><a href="#/forgot">${t("forgot_link")}</a></p>`}
       <p class="switch">${reg ? `${t("have_profile")} <a href="#/login">${t("login")}</a>` : `${t("no_profile")} <a href="#/register">${t("register_link")}</a>`}</p>
+      <a class="btn ghost wide try-btn" href="#/try">👀 ${t("try_btn")}</a>
     </form>
   </div>`);
   const f = $("#authf"), err = m => { $("#autherr").innerHTML = `<div class="flash error">${esc(m)}</div>`; $("#authbtn").disabled = false; };
@@ -590,12 +608,14 @@ function pendingReward() {
 async function viewHub() {
   loading();
   const me = S.profile;
-  const [usnap, ks, vs, ss, rs, gs, ls] = await Promise.all([getDocs(collection(db, "users")), loadKstats(), loadMeta("vstats"), loadMeta("sstats"), loadMeta("rstats"), loadMeta("gstats"), loadMeta("lstats")]);
+  const [usnap, ks, vs, ss, rs, gs, ls, ka, daily, trH] = await Promise.all([getDocs(collection(db, "users")), loadKstats(), loadMeta("vstats"), loadMeta("sstats"), loadMeta("rstats"), loadMeta("gstats"), loadMeta("lstats"), loadMeta("kanastats"), loadDaily(), treeBanner()]);
+  const due = (await loadDue({ kanji: ks, vocab: vs, kana: ka })).list.length;
   const users = usnap.docs.map(d => ({ uid: d.id, ...d.data() }));
   let B = boards(users); setLeaders(B);
   const myRank = B.overall.findIndex(u => u.uid === S.user.uid) + 1;
   const read = Object.keys(rs).filter(id => READINGS.some(r => r.id === id)).length;
   const secs = [
+    ["#/kana", "あ", t("nav_kana"), t("hub_kana_d"), `${countMastered(ka)}/${KANA.length} ${t("mastered")}`, countMastered(ka) / KANA.length],
     ["#/kanji", "漢字", t("nav_kanji"), t("hub_kanji_d"), `${countMastered(ks)}/112 ${t("mastered")}`, countMastered(ks) / 112],
     ["#/vocab", "語彙", t("nav_vocab"), t("hub_vocab_d", VOCAB_N), `${countMastered(vs)}/${VOCAB_N} ${t("mastered")}`, countMastered(vs) / VOCAB_N],
     ["#/sent", "文", t("nav_sent"), t("hub_sent_d", SENT_N), `${countMastered(ss)}/${SENT_N} ${t("mastered")}`, countMastered(ss) / SENT_N],
@@ -619,8 +639,11 @@ async function viewHub() {
       <div class="kpi"><b>${myRank ? `#${myRank}` : "—"}</b><span>${t("hub_rank")}</span></div>
     </div>
   </section>
+  ${todayHTML(daily, due)}
+  ${searchBox()}
+  ${trH}
   ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip"><span class="fb-ico">💬</span><span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")} →</span></button>` : ""}
-  ${WINTER && localStorage.getItem("nyHide") !== String(new Date().getFullYear() + (NEWYEAR ? 0 : 1)) ? `<div class="ny-strip" id="ny-strip"><span class="ny-ico" aria-hidden="true">🎍</span>
+  ${!trH && WINTER && localStorage.getItem("nyHide") !== String(new Date().getFullYear() + (NEWYEAR ? 0 : 1)) ? `<div class="ny-strip" id="ny-strip"><span class="ny-ico" aria-hidden="true">🎍</span>
     <span><b>${NEWYEAR ? "あけましておめでとう！" : "よいお年を！"}</b><small>${t(NEWYEAR ? "ny_after" : "ny_before")}</small></span>
     <button type="button" class="ny-x" id="ny-x" aria-label="✕">✕</button></div>` : ""}
   <a class="card learn-hero" href="#/learn">
@@ -648,6 +671,7 @@ async function viewHub() {
     $("#lbtabs").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === a));
     $("#lb").innerHTML = boardHTML(curTab, B[curTab]);
   };
+  wireToday(due); wireSearchBox(app);
   const st = $("#fb-strip"); if (st) st.onclick = () => showFeedback(true);
   const nx = $("#ny-x"); if (nx) nx.onclick = () => { localStorage.setItem("nyHide", String(new Date().getFullYear() + (NEWYEAR ? 0 : 1))); $("#ny-strip").remove(); };
   const pe = $("#pfx-edit"); if (pe) pe.onclick = () => showPrefix(false);
@@ -716,7 +740,7 @@ function showGold() {
 let fbShown = false;
 function maybeFeedback() {
   if (fbShown || !S.profile || S.profile.fbDone || document.getElementById("pfxm")) return;
-  if (/^#\/(quiz|vquiz|squiz|rquiz|gquiz|lquiz)/.test(location.hash)) return;
+  if (/^#\/(quiz|vquiz|squiz|rquiz|gquiz|lquiz|kquiz|review|trytest)/.test(location.hash)) return;
   try { if (sessionStorage.getItem("fbLater")) return; } catch (e) {}
   showFeedback(false);
 }
@@ -759,7 +783,7 @@ function showFeedback(manual) {
 }
 
 // ---------------- Kanji kartochkasi ----------------
-function cardHTML(k, extra = "") {
+function cardHTML(k, extra = "", wr = false) {
   return `
     <div class="kc-main"><div class="kc-kanji">${esc(k.k)}</div><div class="kc-pic">${k.p}</div></div>
     <div class="kc-body">
@@ -768,7 +792,7 @@ function cardHTML(k, extra = "") {
       <div class="kc-read"><span class="lab kun">KUN</span>${k.kun.length ? k.kun.map(esc).join("・") : "—"}</div>
       <div class="kc-ex"><b>${esc(k.ex.w)}</b> <span>${esc(k.ex.r)}</span> — ${esc(k.ex.m)}</div>
       <div class="kc-mn">💡 ${esc(k.mn)}</div>
-      <button type="button" class="btn sm ghost kc-say" data-say="${k.id}">🔊 ${t("listen")}</button>
+      <button type="button" class="btn sm ghost kc-say" data-say="${k.id}">🔊 ${t("listen")}</button>${wr ? ` <button type="button" class="btn sm ghost" data-write="${k.k}">🖌 ${t("w_btn")}</button>` : ""}
       ${extra}
     </div>`;
 }
@@ -933,12 +957,7 @@ async function saveAttempt(cfg, results, duration) {
   const uid = S.user.uid, now = Date.now();
   const ks = await loadKstats();
   const pts = attemptPoints({ kind: "kanji", answers: results, opts: cfg.opts }, k => (ks[k] || {}).s || 0);
-  for (const a of results) {
-    const s = ks[a.k] || (ks[a.k] = { seen: 0, r: 0, w: 0, s: 0, rv: 0 });
-    s.seen++; s.t = now;
-    if (a.ok) { s.r++; s.s++; if (s.rv && s.s >= REVIEW_CLEAR) s.rv = 0; }
-    else { s.w++; s.s = 0; s.rv = 1; }
-  }
+  updStats(ks, results, now);
   const ov = overview(ks);
   const correct = results.filter(a => a.ok).length;
   const aref = doc(collection(db, "users", uid, "attempts"));
@@ -952,6 +971,7 @@ async function saveAttempt(cfg, results, duration) {
   b.update(doc(db, "users", uid), { ...upd, ...kindUpd("kanji", results.length, correct, pts) });
   await b.commit();
   Object.assign(S.profile, upd); kindLocal(S.profile, "kanji", results.length, correct, pts);
+  if (!cfg.noDaily) await addPractice(results.length);
   return aref.id;
 }
 
@@ -960,10 +980,12 @@ function attLabel(a) {
   const k = a.kind || "kanji";
   if (k === "read") return t("nav_read") + " · " + (a.mode === "exam" ? t("r_exam") : readLabel(a));
   if (a.mode === "mod1") return "MOD 1";
+  if (a.mode === "srs") return kindLabel(k) + " · " + t("nav_review");
+  if (k === "kana") return kindLabel(k) + (a.review ? " · " + t("mistakes_l") : "");
   if (k === "kanji") return a.review ? "Kanji · " + t("mistakes_l") : "Kanji · " + t("unit") + " " + unitsLabel(a.units);
   return kindLabel(k) + (a.review ? " · " + t("mistakes_l") : " · " + t("lessons_n", lessonsLabel(a.units)));
 }
-const modeLabel = a => a.mode === "mod1" ? "16 × 0.5" : a.kind === "read" ? `⏱ ${a.tl || "—"} ${t("r_min_short")}${a.timeout ? " · ⏰" : ""}` : (a.kind || "kanji") === "kanji" ? (MODE_KEYS.includes(a.mode) ? modeName(a.mode) : a.mode)
+const modeLabel = a => a.mode === "srs" ? t("nav_review") : a.mode === "mod1" ? "16 × 0.5" : a.kind === "read" ? `⏱ ${a.tl || "—"} ${t("r_min_short")}${a.timeout ? " · ⏰" : ""}` : (a.kind || "kanji") === "kanji" ? (MODE_KEYS.includes(a.mode) ? modeName(a.mode) : a.mode)
   : String(a.mode || "").split(",").map(m => m === "mix" ? t("km_mix") : qtLabel(m)).join(", ");
 const qtAny = qt => MODE_KEYS.includes(qt) ? modeName(qt) : qtLabel(qt);
 
@@ -1123,7 +1145,7 @@ async function adminAction(uid, who, act) {
       if (act === "delete" && self) return alert(t("err_self_delete"));
       if (!confirm(act === "delete" ? t("confirm_delete", who.username) : t("confirm_reset", who.username))) return;
       const all = await getDocs(collection(db, "users", uid, "attempts"));
-      const refs = [...all.docs.map(d => d.ref), ...["kstats", "vstats", "sstats", "rstats", "gstats", "lstats"].map(m => doc(db, "users", uid, "meta", m))];
+      const refs = [...all.docs.map(d => d.ref), ...["kstats", "vstats", "sstats", "rstats", "gstats", "lstats", "kanastats", "wstats"].map(m => doc(db, "users", uid, "meta", m))];
       for (let i = 0; i < refs.length; i += 400) {
         const b = writeBatch(db); refs.slice(i, i + 400).forEach(r => b.delete(r)); await b.commit();
       }
@@ -1221,7 +1243,7 @@ async function viewStudy(params) {
   function open(i, dir = 0) {
     cur = (i + list.length) % list.length; const k = list[cur], s = ks[k.id];
     const st = s ? `<div class="kc-st">${t("you_stats")}: ✓ ${s.r} · ✗ ${s.w}${s.rv ? ` · <b class="red">${t("in_mistake_list")}</b>` : s.s >= MASTER_STREAK ? ` · <b class="green">${t("mastered")}</b>` : ""}</div>` : "";
-    $("#modal-body").innerHTML = cardHTML(k, st);
+    $("#modal-body").innerHTML = cardHTML(k, st, true);
     $("#modal-pos").textContent = `${cur + 1} / ${list.length}`;
     modal.hidden = false;
     if (dir) fx.slide([...$("#modal-body").children], dir);
@@ -1250,6 +1272,9 @@ initLearn({ db, S, page, loading, go });
 initMod1({ db, S, page, errorPage: (m, k) => errorPage(m, k) });
 initFriends({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k) });
 initSocial({ db, auth, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k), route: () => route(), onAuth: u => onAuth(u), EMAIL_DOMAIN, createRoom: u => createRoom(u) });
+const ctx2 = { db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, loadKstats: () => loadKstats(), cardHTML: (k, x) => cardHTML(k, x), saveKanji: (c, r, d) => saveAttempt(c, r, d), rankOf: u => rankOf(u), nameHTML: u => nameHTML(u),
+  showKanji: id => sheet(`<div class="kcard">${cardHTML(KMAP[id], "", true)}</div>`) };
+initDaily(ctx2); initKana(ctx2); initWrite(ctx2); initReview(ctx2); initSearch2(ctx2); initTree(ctx2);
 initLive({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, errorPage: (m, k) => errorPage(m, k) });
 
 // ---------------- Router ----------------
@@ -1263,6 +1288,18 @@ async function route() {
   if (!S.profile) {
     if (parts[0] === "register") return viewAuth("register");
     if (parts[0] === "forgot") return viewForgot();
+    if (S.user) return viewAuth("login");
+    // Mehmon: ro'yxatdan o'tmasdan ochiq bo'limlar
+    try {
+      const mark = () => { try { sessionStorage.setItem("guest", "1"); } catch (e) {} };
+      if (parts[0] === "try") { mark(); return viewTry(params); }
+      if (parts[0] === "trytest") { mark(); return viewTryTest(); }
+      if (parts[0] === "kana") return await viewKana(params);
+      if (parts[0] === "kquiz") return await viewKanaQuiz(params);
+      if (parts[0] === "write") return await viewWrite(params);
+      if (parts[0] === "learn" && parts[1] === "1") return await viewLesson(1);
+    } catch (e) { console.error(e); return errorPage(t("error_happened") + ": " + (e.message || e)); }
+    if (parts[0] && parts[0] !== "login" && sessionStorage.getItem("guest")) { flash(t("try_need")); return viewAuth("register"); }
     return viewAuth("login");
   }
   try {
@@ -1276,6 +1313,13 @@ async function route() {
       case "friends": return await viewFriends();
       case "chat": return await viewChat(parts[1]);
       case "mod1": return await viewMod1();
+      case "kana": return await viewKana(params);
+      case "kquiz": return await viewKanaQuiz(params);
+      case "write": return await viewWrite(params);
+      case "review": return await viewReview();
+      case "search": return viewSearch(params);
+      case "tree": return await viewTree();
+      case "try": case "trytest": return go("#/");
       case "u": return await viewUser(parts[1]);
       case "live": return parts[1] ? await viewRoom(parts[1]) : await viewLive();
       case "study": return await viewStudy(params);
@@ -1312,7 +1356,7 @@ $("#logout").onclick = async () => { await goOffline(); stopInvites(); stopFrien
 $("#langsw").addEventListener("click", e => {
   const b = e.target.closest("[data-lang]"); if (!b || b.dataset.lang === LANG()) return;
   if (location.hash.startsWith("#/live/")) { setLang(b.dataset.lang); renderHeader(curActive); return; } // jonli o'yin uzilmasin
-  const inQuiz = /^#\/(quiz|vquiz|squiz|rquiz|gquiz|lquiz)/.test(location.hash) && document.getElementById("quiz");
+  const inQuiz = /^#\/(quiz|vquiz|squiz|rquiz|gquiz|lquiz|kquiz|review|trytest)/.test(location.hash) && document.getElementById("quiz");
   setLang(b.dataset.lang);
   if (inQuiz && !confirm(t("lang_quiz_confirm"))) { renderHeader(curActive); return; }
   route();
@@ -1359,7 +1403,19 @@ $("#fb-link").onclick = e => { e.preventDefault(); if (S.profile) showFeedback(t
 $("#usermenu .menu").addEventListener("click", e => { if (e.target.closest("a,button")) $("#usermenu").open = false; });
 addEventListener("hashchange", () => { $("#usermenu").open = false; });
 document.addEventListener("click", e => { const m = $("#usermenu"); if (m.open && !m.contains(e.target)) m.open = false; });
+$("#um-app").onclick = () => install();
 $("#um-pfx").onclick = () => { $("#usermenu").open = false; if (S.profile && S.profile.top3) showPrefix(false); };
+
+// Mehmon paytida yechilgan harf testlari hisobga ko'chadi (hisobda hali harf natijasi bo'lmasa)
+async function mergeGuest(uid) {
+  try {
+    const g = JSON.parse(localStorage.getItem("guest_kana") || "null"); if (!g) return;
+    const ref = doc(db, "users", uid, "meta", "kanastats"), s = await getDoc(ref);
+    if (!s.exists()) await setDoc(ref, { k: g });
+    localStorage.removeItem("guest_kana"); sessionStorage.removeItem("guest");
+  } catch (e) { console.warn("guest", e); }
+}
+registerQt({ srs: "nav_review" });
 
 async function onAuth(user) {
   S.user = user; S.profile = null; S.kstats = null;
@@ -1369,6 +1425,7 @@ async function onAuth(user) {
       if (!S.profile) { flash(t("account_deleted"), "error"); await signOut(auth); return; }
       if (S.profile.disabled) { flash(t(S.profile.moved ? "account_moved" : "account_blocked"), "error"); S.profile = null; await signOut(auth); return; }
       try { await syncStats(db, user.uid, S.profile); } catch (e) { console.warn("stats", e); }
+      await mergeGuest(user.uid);
       startPresence(); startInvites(); startFriends(); tgAutoLink();
     } catch (e) { console.error(e); flash(t("load_failed") + ": " + e.message, "error"); }
   }

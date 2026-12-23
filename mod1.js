@@ -1,9 +1,10 @@
 // MOD 1 — vaqtinchalik grammatika ishi (16 savol × 0.5 ball). Olib tashlash uchun: MOD1_ON = false.
+import { addPractice } from "./daily.js?v=50";
 import { doc, getDoc, setDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=49";
-import { attachKana, normJP, toHira } from "./kana.js?v=49";
-import { attemptPoints } from "./scoring.js?v=49";
-import { kindUpd, kindLocal } from "./stats.js?v=49";
+import { t, addT } from "./i18n.js?v=50";
+import { attachKana, normJP, toHira } from "./kana.js?v=50";
+import { attemptPoints } from "./scoring.js?v=50";
+import { kindUpd, kindLocal } from "./stats.js?v=50";
 
 export const MOD1_ON = false;
 let C;
@@ -150,6 +151,7 @@ async function save(answers, correct, duration, score, best) {
   b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd("gram", answers.length, correct, pts) });
   await b.commit();
   Object.assign(p, upd); kindLocal(p, "gram", answers.length, correct, pts);
+  await addPractice(answers.length);
 }
 
 // Natija sahifasi (tarixdan ochilganda)

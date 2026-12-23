@@ -1,9 +1,9 @@
 // Tarjimalar: o'zbek (uz), ingliz (en), rus (ru). Til tanlovi brauzerda saqlanadi.
-import { KANJI } from "./kanji-data.js?v=49";
-import { VOCAB } from "./vocab-data.js?v=49";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=49";
-import { CONTENT_EN } from "./content-en.js?v=49";
-import { CONTENT_RU } from "./content-ru.js?v=49";
+import { KANJI } from "./kanji-data.js?v=50";
+import { VOCAB } from "./vocab-data.js?v=50";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=50";
+import { CONTENT_EN } from "./content-en.js?v=50";
+import { CONTENT_RU } from "./content-ru.js?v=50";
 
 export const LANGS = ["uz", "en", "ru"];
 let lang = (() => {
@@ -123,7 +123,7 @@ const D = {
     fb_done_btn: "Formani to'ldirdim", fb_done: "Fikr bildirgan", fb_later: "Keyinroq", fb_after: "Formani yuborganingizdan keyin «Formani to'ldirdim» tugmasini bosing.",
     fb_thanks_t: "Rahmat!", fb_thanks: "Fikringiz uchun katta rahmat — u MIRAI ni yaxshilashga yordam beradi 🌸", fb_link: "Fikr bildirish",
     fb_strip_t: "Saytni yaxshilashga yordam bering", fb_strip_d: "Qisqa so'rovnoma: fikr va takliflaringizni yozing",
-    nav_read: "O'qish", read_title: "O'qib tushunish", read_sub: "Imtihondagidek qisqa matnlar (1–9 mavzu): o'qing, topshiriqni bajaring, oxirida gapma-gap tarjima va javoblarni ko'ring.",
+    nav_read: "O'qish", read_title: "O'qib tushunish", read_sub: "Imtihondagidek qisqa matnlar (1–12 mavzu): o'qing, topshiriqni bajaring, oxirida gapma-gap tarjima va javoblarni ko'ring.",
     r_done: "o'qilgan matn", r_avg: "o'rtacha natija", r_time_limit: "Vaqt chegarasi", r_min: "{0} daqiqa", r_min_short: "daq",
     r_furigana: "Furigana", fg_all: "Hammasi", fg_exam: "1–5 unitsiz", fg_none: "Yo'q",
     fg_hint: "1–5 unit kanjilari o'qilishisiz yoziladi, qolgan kanjilar ustida o'qilishi (furigana) beriladi.",
@@ -276,7 +276,7 @@ const D = {
     fb_done_btn: "I've filled in the form", fb_done: "Gave feedback", fb_later: "Later", fb_after: "After you submit the form, press «I've filled in the form».",
     fb_thanks_t: "Thank you!", fb_thanks: "Thanks a lot for your feedback — it helps make MIRAI better 🌸", fb_link: "Give feedback",
     fb_strip_t: "Help us improve the site", fb_strip_d: "Short survey: share your ideas and suggestions",
-    nav_read: "Reading", read_title: "Reading comprehension", read_sub: "Short exam-style texts (lessons 1–9): read, do the tasks, then see a sentence-by-sentence translation and the answers.",
+    nav_read: "Reading", read_title: "Reading comprehension", read_sub: "Short exam-style texts (lessons 1–12): read, do the tasks, then see a sentence-by-sentence translation and the answers.",
     r_done: "texts read", r_avg: "average score", r_time_limit: "Time limit", r_min: "{0} min", r_min_short: "min",
     r_furigana: "Furigana", fg_all: "All", fg_exam: "Except units 1–5", fg_none: "None",
     fg_hint: "Kanji from units 1–5 are shown without readings; all other kanji get furigana.",
@@ -428,7 +428,7 @@ const D = {
     fb_done_btn: "Я заполнил(а) форму", fb_done: "Оставил(а) отзыв", fb_later: "Позже", fb_after: "После отправки формы нажмите «Я заполнил(а) форму».",
     fb_thanks_t: "Спасибо!", fb_thanks: "Большое спасибо за отзыв — он помогает сделать MIRAI лучше 🌸", fb_link: "Оставить отзыв",
     fb_strip_t: "Помогите улучшить сайт", fb_strip_d: "Короткая анкета: поделитесь идеями и предложениями",
-    nav_read: "Чтение", read_title: "Чтение и понимание", read_sub: "Короткие тексты как на экзамене (уроки 1–9): прочитайте, выполните задания и посмотрите перевод по предложениям и ответы.",
+    nav_read: "Чтение", read_title: "Чтение и понимание", read_sub: "Короткие тексты как на экзамене (уроки 1–12): прочитайте, выполните задания и посмотрите перевод по предложениям и ответы.",
     r_done: "текстов прочитано", r_avg: "средний результат", r_time_limit: "Лимит времени", r_min: "{0} мин", r_min_short: "мин",
     r_furigana: "Фуригана", fg_all: "Везде", fg_exam: "Кроме юнитов 1–5", fg_none: "Нет",
     fg_hint: "Кандзи из юнитов 1–5 даются без чтения, над остальными — фуригана.",

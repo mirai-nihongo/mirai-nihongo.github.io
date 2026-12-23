@@ -178,6 +178,50 @@ service cloud.firestore {
     match /botsubs/{id} { allow read, write: if isBot(); }
     match /tgreset/{lc} { allow read, write: if isBot(); }
 
+    // Yangi yil archasi: har kim 3 tagacha tilak iladi. Muallif ochiq hujjatlarda yo'q — faqat wishOwn da (faqat o'zi ko'radi)
+    function wOwn() { return /databases/$(database)/documents/wishOwn/$(me()); }
+    function mineW(id) { return exists(wOwn()) && id in get(wOwn()).data.ids; }
+    // o'yinchoq aynan shu amalda yaratilayotgan bo'lsin (birovning tilagini o'ziniki qilib olish mumkin emas)
+    function newToy(id) { return !exists(/databases/$(database)/documents/tree/$(id)) && existsAfter(/databases/$(database)/documents/tree/$(id)); }
+    function toyOk(d) { return d.s is int && d.s >= 0 && d.s <= 5 && d.c is int && d.c >= 0 && d.c <= 5; }
+    match /wishOwn/{uid} {
+      allow read: if signedIn() && uid == me();
+      allow create: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['ids'])
+        && request.resource.data.ids is list && request.resource.data.ids.size() == 1
+        && newToy(request.resource.data.ids[0]);
+      // ro'yxatga bittadan qo'shiladi (jami 3), yoki tilak o'chirilgach ro'yxatdan chiqadi
+      allow update: if signedIn() && uid == me() && request.resource.data.keys().hasOnly(['ids'])
+        && ((request.resource.data.ids.size() == resource.data.ids.size() + 1 && request.resource.data.ids.size() <= 3
+              && request.resource.data.ids.hasAll(resource.data.ids)
+              && newToy(request.resource.data.ids.removeAll(resource.data.ids)[0]))
+          || (request.resource.data.ids.size() == resource.data.ids.size() - 1 && resource.data.ids.hasAll(request.resource.data.ids)
+              && !existsAfter(/databases/$(database)/documents/tree/$(resource.data.ids.removeAll(request.resource.data.ids)[0]))));
+    }
+    match /tree/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn() && !mineW(id) && id in getAfter(wOwn()).data.ids && existsAfter(/databases/$(database)/documents/wishes/$(id))
+        && request.resource.data.keys().hasOnly(['s', 'c', 'at', 'h']) && toyOk(request.resource.data)
+        && request.resource.data.at == request.time && request.resource.data.h == {}
+        && get(/databases/$(database)/documents/users/$(me())).data.disabled == false;
+      allow update: if signedIn() && (
+           (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['s', 'c']) && toyOk(request.resource.data) && mineW(id))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['h'])
+            && request.resource.data.h.diff(resource.data.h).affectedKeys().hasOnly([me()])
+            && request.resource.data.h.get(me(), true) == true && !mineW(id)));
+      allow delete: if signedIn() && (mineW(id) || isAdmin());
+    }
+    // Matnni faqat o'zi ham tilak ilgan odam o'qiy oladi
+    match /wishes/{id} {
+      allow get: if signedIn() && ((exists(wOwn()) && get(wOwn()).data.ids.size() > 0) || isAdmin());
+      allow create, update: if signedIn() && id in getAfter(wOwn()).data.ids
+        && existsAfter(/databases/$(database)/documents/tree/$(id))
+        && request.resource.data.keys().hasOnly(['t']) && request.resource.data.t is string
+        && request.resource.data.t.size() > 0 && request.resource.data.t.size() <= 140
+        && !request.resource.data.t.lower().matches('(?s).*(https?:|www[.]|t[.]me|@).*')
+        && (resource == null || mineW(id));
+      allow delete: if signedIn() && (mineW(id) || isAdmin());
+    }
+
     // Do'stlik: id = ikki uid (alifbo tartibida) "_" bilan; from so'rov yuboradi, to qabul qiladi
     function pid(a, b) { return a < b ? a + '_' + b : b + '_' + a; }
     function friends(id) {
@@ -251,7 +295,10 @@ service cloud.firestore {
              .hasOnly(['attempts', 'total', 'correct', 'mastered', 'review', 'lastSeen',
                        'kinds', 'pts', 'time', 'days', 'lastDay', 'statsV', 'fbDone',
                        'top3', 'gold', 'goldOn', 'goldAsked', 'prefix', 'pfxColor', 'pfxAsked',
-                       'bio', 'on', 'live', 'username', 'username_lc', 'unameAt', 'photoV', 'photoTip'])
+                       'bio', 'on', 'live', 'username', 'username_lc', 'unameAt', 'photoV', 'photoTip',
+                       'streak', 'sday'])
+        // ketma-ket kunlar (🔥)
+        && request.resource.data.get('streak', 0) is int && request.resource.data.get('sday', 0) is int
         // prefiks: faqat top 3 ga kirganlar, 14 belgigacha
         && (request.resource.data.get('prefix', '') == ''
             || (request.resource.data.prefix is string && request.resource.data.prefix.size() <= 14

@@ -1,15 +1,17 @@
 // Lug'at va Gaplar bo'limlari: sahifalar, test turlari, natija saqlash.
-import * as fx from "./fx.js?v=49";
+import * as fx from "./fx.js?v=50";
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=49";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=49";
-import { attachKana, normJP, toHira } from "./kana.js?v=49";
-import { t } from "./i18n.js?v=49";
-import { attemptPoints } from "./scoring.js?v=49";
-import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=49";
-import { kindUpd, kindLocal } from "./stats.js?v=49";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=50";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=50";
+import { attachKana, normJP, toHira } from "./kana.js?v=50";
+import { t } from "./i18n.js?v=50";
+import { attemptPoints } from "./scoring.js?v=50";
+import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=50";
+import { kindUpd, kindLocal } from "./stats.js?v=50";
+import { srsUpd } from "./srs.js?v=50";
+import { addPractice } from "./daily.js?v=50";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }
@@ -77,7 +79,11 @@ const QT_EXTRA = {};
 export const registerQt = map => Object.assign(QT_EXTRA, map);
 
 // ================= Statistika =================
-export async function loadStats(kind, uid = C.S.user.uid) {
+// Kirmagan mehmon: natijalar brauzerda turadi, ro'yxatdan o'tganda hisobga ko'chiriladi
+const guestKey = kind => "guest_" + kind;
+const guestStats = kind => { try { return JSON.parse(localStorage.getItem(guestKey(kind)) || "{}"); } catch (e) { return {}; } };
+export async function loadStats(kind, uid = C.S.user && C.S.user.uid) {
+  if (!uid) return guestStats(kind);
   const snap = await getDoc(doc(C.db, "users", uid, "meta", PKIND[kind].meta));
   return snap.exists() ? (snap.data().k || {}) : {};
 }
@@ -91,15 +97,24 @@ export async function practiceSummaries(uid) {
   return { vocab: summarize(vs, VOCAB), sent: summarize(ss, SENTENCES), vs, ss };
 }
 
-async function saveAttempt(kind, cfg, results, duration) {
-  const uid = C.S.user.uid, now = Date.now();
-  const stats = await loadStats(kind);
-  const pts = attemptPoints({ kind, answers: results, opts: cfg.opts }, k => (stats[k] || {}).s || 0);
+export function updStats(stats, results, now) {
   for (const a of results) {
     const s = stats[a.k] || (stats[a.k] = { seen: 0, r: 0, w: 0, s: 0, rv: 0 });
+    srsUpd(s, a.ok);
     s.seen++; s.t = now;
     if (a.ok) { s.r++; s.s++; if (s.rv && s.s >= CLEAR) s.rv = 0; } else { s.w++; s.s = 0; s.rv = 1; }
   }
+}
+function saveGuest(kind, results) {
+  const st = guestStats(kind); updStats(st, results, Date.now());
+  try { localStorage.setItem(guestKey(kind), JSON.stringify(st)); } catch (e) {}
+  return `#/try?ok=${results.filter(a => a.ok).length}&n=${results.length}`;
+}
+export async function saveAttempt(kind, cfg, results, duration) {
+  const uid = C.S.user.uid, now = Date.now();
+  const stats = await loadStats(kind);
+  const pts = attemptPoints({ kind, answers: results, opts: cfg.opts }, k => (stats[k] || {}).s || 0);
+  updStats(stats, results, now);
   const correct = results.filter(a => a.ok).length;
   const aref = doc(collection(C.db, "users", uid, "attempts"));
   const p = C.S.profile;
@@ -111,6 +126,7 @@ async function saveAttempt(kind, cfg, results, duration) {
   b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd(kind, results.length, correct, pts) });
   await b.commit();
   Object.assign(C.S.profile, upd); kindLocal(C.S.profile, kind, results.length, correct, pts);
+  if (!cfg.noDaily) await addPractice(results.length);
   return aref.id;
 }
 
@@ -192,7 +208,7 @@ export function runQuiz(kind, cfg, questions, title) {
     const q = questions[idx];
     ok ? okN++ : badN++;
     el.ok.textContent = `✓ ${okN}`; el.bad.textContent = `✗ ${badN}`;
-    results.push({ k: q.k, qt: q.qt, ok, ch: String(chosenText).slice(0, 80) });
+    results.push({ k: q.k, qt: q.qt, ok, ch: String(chosenText).slice(0, 80), ...(q.kd ? { kd: q.kd } : {}) });
     el.explain.className = "explain " + (ok ? "is-ok" : "is-bad");
     el.explain.innerHTML = `<div class="verdict">${ok ? t("correct") : t("wrong_answer_is")}</div>${note ? `<div class="kc-wrong">${note}</div>` : ""}${q.explain}`;
     el.explain.hidden = false; el.next.disabled = false;
@@ -231,7 +247,10 @@ export function runQuiz(kind, cfg, questions, title) {
     saving = true; clearInterval(timer);
     $("#quiz").hidden = true; $("#saving").hidden = false;
     try {
-      const aid = await saveAttempt(kind, cfg, results, Math.round((Date.now() - t0) / 1000));
+      const dur = Math.round((Date.now() - t0) / 1000);
+      if (cfg.onSave) return C.go(await cfg.onSave(results, dur));
+      if (!C.S.user) return C.go(saveGuest(kind, results));
+      const aid = await saveAttempt(kind, cfg, results, dur);
       C.go(`#/result/${C.S.user.uid}/${aid}`);
     } catch (e) {
       console.error(e);
@@ -340,8 +359,13 @@ export async function viewVocabQuiz(params) {
     if (!pool.length) { C.flash(t("no_mistakes_vocab")); return C.go("#/vocab"); }
     lessons = [...new Set(pool.map(v => v.l))].sort((a, b) => a - b);
   } else pool = VOCAB.filter(v => lessons.includes(v.l));
+  const make = vocabMaker({ mode, nOpt, lessons });
+  const questions = shuffle(pool).slice(0, Math.min(nQ, pool.length)).map(make);
+  runQuiz("vocab", { mode, lessons, opts: nOpt, review }, questions, review ? `${t("nav_vocab")} · ${t("mistakes_l")}` : `${t("nav_vocab")} · ${t("lessons_n", lessons.join(", "))}`);
+}
+// Bitta so'zdan savol yasaydi
+export function vocabMaker({ mode, nOpt, lessons }) {
   const lessonPool = VOCAB.filter(v => lessons.includes(v.l));
-
   const pickType = v => {
     let tp = mode === "mix" ? ["w2m", "m2w", "k2r", "type"][Math.floor(Math.random() * 4)] : mode;
     if (tp === "k2r" && !v.kanji) tp = mode === "k2r" ? "w2m" : "m2w";
@@ -363,7 +387,7 @@ export async function viewVocabQuiz(params) {
   const explain = v => `<div class="vcard"><div class="vc-p">${v.p || ""}</div><div><div class="vc-w">${wordHTML(v)}</div><div class="vc-m">${esc(v.uz)}</div>
     ${altShown(v).length ? `<div class="muted">${t("other_form")}: ${altShown(v).map(esc).join(", ")}</div>` : ""}<div class="muted small">${t("lesson_n", v.l)}</div></div>${sayBtn(v.kana)}</div>`;
 
-  const questions = shuffle(pool).slice(0, Math.min(nQ, pool.length)).map(v => {
+  return v => {
     const qt = pickType(v);
     const base = { k: v.id, qt, explain: explain(v) };
     if (qt === "w2m") {
@@ -385,8 +409,7 @@ export async function viewVocabQuiz(params) {
     }
     return { ...base, label: isKata(v.kana) ? t("vq_type_kata") : t("vq_type"), kind: "type", kata: isKata(v.kana),
       accepted: [v.kana, ...v.alt], prompt: `<div class="p-pic">${v.p || "❔"}</div><div class="p-mean">${esc(v.uz)}</div>` };
-  });
-  runQuiz("vocab", { mode, lessons, opts: nOpt, review }, questions, review ? `${t("nav_vocab")} · ${t("mistakes_l")}` : `${t("nav_vocab")} · ${t("lessons_n", lessons.join(", "))}`);
+  };
 }
 
 // ================= GAPLAR =================

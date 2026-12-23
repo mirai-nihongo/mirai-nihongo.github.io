@@ -21,3 +21,7 @@ Yangi mavzu qo'shish: `vocab-data.js` (so'zlar) va `sentence-data.js` (grammatik
 
 Texnik: GitHub Pages (sahifalar) + Firebase Auth va Firestore (login va natijalar).
 Firestore xavfsizlik qoidalari — `firestore.rules`.
+
+Yangi (v50): harflar bo'limi (hiragana/katakana), vaqtli takrorlash (SRS), kunlik maqsad va 🔥, yozish mashqi, umumiy qidiruv, mehmon rejimi, ilova sifatida o'rnatish, 20 ta o'qish matni, tilaklar archasi.
+Versiyani oshirish: `tools/bump.sh 50 51` va `sw.js` dagi raqam.
+Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulrich Apel, CC BY-SA 3.0.

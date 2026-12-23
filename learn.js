@@ -1,10 +1,10 @@
 // O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
-import { VOCAB, LESSONS } from "./vocab-data.js?v=49";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=49";
-import { GQ } from "./grammar-data.js?v=49";
-import { LISTEN } from "./listen-data.js?v=49";
-import { jpText } from "./practice.js?v=49";
-import { t, addT, LANG } from "./i18n.js?v=49";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=50";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=50";
+import { GQ } from "./grammar-data.js?v=50";
+import { LISTEN } from "./listen-data.js?v=50";
+import { jpText } from "./practice.js?v=50";
+import { t, addT, LANG } from "./i18n.js?v=50";
 
 let C;
 export function initLearn(ctx) { C = ctx; }
@@ -74,6 +74,7 @@ export async function viewLearn() {
   }).join("");
   C.page(`
   <section class="hero"><div><h1>${t("nav_learn")} · 学ぶ</h1><p class="muted">${t("learn_sub")}</p></div></section>
+  <a class="card k-first" href="#/kana"><b class="jp" aria-hidden="true">あ</b><span><b>${t("k_first")}</b><small>${t("k_first_d")}</small></span><span class="btn sm">${t("k_go")} →</span></a>
   <h2 class="sec">📚 ${t("learn_lessons")}</h2>
   <div class="ln-grid">${cards}</div>
   <h2 class="sec">🗂 ${t("learn_by_sec")}</h2>
@@ -94,7 +95,7 @@ export async function viewLesson(n) {
   const V = vid(n);
   const prev = LESSONS.includes(n - 1) ? n - 1 : 0, next = LESSONS.includes(n + 1) ? n + 1 : 0;
   C.page(`
-  <div class="ln-top"><a href="#/learn" class="btn ghost sm">← ${t("learn_back")}</a></div>
+  <div class="ln-top"><a href="${C.S.user ? "#/learn" : "#/try"}" class="btn ghost sm">← ${t("learn_back")}</a></div>
   <section class="hero ln-hero"><div><div class="ln-kicker">${t("lesson_n", n)} · 第${n}課</div><h1>${esc(lessonTitle(n))}</h1></div></section>
   <section class="card ln-video">
     <h2>🎬 ${t("learn_video")}${V ? ` <small class="muted">${V.dur}</small>` : ""}</h2>

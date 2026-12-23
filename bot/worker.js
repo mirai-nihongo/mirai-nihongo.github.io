@@ -411,6 +411,11 @@ function kanjiMsg() {
   const k = KJ[Math.floor((Date.now() + TZ_OFF) / 864e5) % KJ.length];
   return k ? `\n\n📖 <b>Kunning kanjisi: ${h(k[0])}</b> — ${h(k[1])}\n音: ${h(k[2] || "—")}　訓: ${h(k[3] || "—")}\n${k[4] ? `Misol: ${h(k[4])}（${h(k[5])}）— ${h(k[6])}` : ""}` : "";
 }
+// 🔥 ketma-ket kunlar: streak va sday (kun raqami) ni sayt yozadi
+function streakMsg(us) {
+  const d = Math.floor((Date.now() + TZ_OFF) / 864e5), u = us.filter(x => x.streak && x.sday >= d - 1).sort((a, b) => b.streak - a.streak)[0];
+  return !u ? "" : u.sday >= d ? `\n\n🔥 <b>${u.streak} kun</b> ketma-ket! Bugungi maqsad bajarilgan.` : `\n\n🔥 <b>${u.streak} kunlik seriyangiz</b> bugun uzilib qolmasin!`;
+}
 async function dueReminders() {
   const now = Date.now();
   const j = await fsReq(`${BASE}:runQuery`, { method: "POST", body: JSON.stringify({ structuredQuery: {
@@ -426,10 +431,10 @@ async function dueReminders() {
     if (!hm || d.blocked) continue;
     if (now - d.next > 6 * 3600e3) continue;            // juda eskirgan (bot uzoq ishlamagan) — o'tkazib yuboramiz
     const mine = tus.filter(t => String(t.chat) === String(d.id)).map(t => users[t.id]).filter(Boolean);
-    const did = mine.some(u => u.lastDay === today);
+    const did = mine.some(u => u.lastDay === today), sk = streakMsg(mine);
     const r = await send(d.id, did
-      ? `⏰ <b>Eslatma</b> — bugun allaqachon mashq qildingiz, zo'r! ✅\nYana 5 daqiqa takrorlab qo'ysangiz, yodda yaxshiroq qoladi.${kanjiMsg()}`
-      : `⏰ <b>Yapon tili vaqti!</b>\nKuniga 10 daqiqa ham katta natija beradi 💪${kanjiMsg()}`, [[appBtn("🎯 Mashq qilish")]]);
+      ? `⏰ <b>Eslatma</b> — bugun allaqachon mashq qildingiz, zo'r! ✅\nYana 5 daqiqa takrorlab qo'ysangiz, yodda yaxshiroq qoladi.${sk}${kanjiMsg()}`
+      : `⏰ <b>Yapon tili vaqti!</b>\nKuniga 10 daqiqa ham katta natija beradi 💪${sk}${kanjiMsg()}`, [[appBtn("🎯 Mashq qilish")]]);
     if (r && r.error_code === 403) await setDoc(`botsubs/${d.id}`, { blocked: true, next: null });
   }
 }
@@ -450,7 +455,7 @@ async function daily() {
   for (const t of tus) {
     const u = users[t.id]; if (!u || u.lastDay === today) continue;
     if (subs[String(t.chat)] && subs[String(t.chat)].rem) continue;   // o'z vaqtini tanlagan (yoki o'chirgan)
-    await send(t.chat, `🌙 <b>Bugun hali mashq qilmadingiz!</b>\nKuniga 10 daqiqa ham katta natija beradi 💪\n\n📖 <b>Kunning kanjisi: ${h(k[0])}</b> — ${h(k[1])}\n音: ${h(k[2] || "—")}　訓: ${h(k[3] || "—")}\n${k[4] ? `Misol: ${h(k[4])}（${h(k[5])}）— ${h(k[6])}` : ""}`,
+    await send(t.chat, `🌙 <b>Bugun hali mashq qilmadingiz!</b>\nKuniga 10 daqiqa ham katta natija beradi 💪${streakMsg([u])}\n\n📖 <b>Kunning kanjisi: ${h(k[0])}</b> — ${h(k[1])}\n音: ${h(k[2] || "—")}　訓: ${h(k[3] || "—")}\n${k[4] ? `Misol: ${h(k[4])}（${h(k[5])}）— ${h(k[6])}` : ""}`,
       [[appBtn("🎯 Mashq qilish")]]);
   }
 }

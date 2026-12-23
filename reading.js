@@ -1,10 +1,11 @@
 // O'qib tushunish (読解) bo'limi: matnlar ro'yxati, vaqtli test, natija (gapma-gap tarjima bilan).
 import { doc, getDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { READINGS, RMAP, qCount } from "./reading-data.js?v=49";
-import { KANJI } from "./kanji-data.js?v=49";
-import { t, LANG } from "./i18n.js?v=49";
-import { kindUpd, kindLocal } from "./stats.js?v=49";
-import { attemptPoints } from "./scoring.js?v=49";
+import { READINGS, RMAP, qCount } from "./reading-data.js?v=50";
+import { KANJI } from "./kanji-data.js?v=50";
+import { t, LANG } from "./i18n.js?v=50";
+import { kindUpd, kindLocal } from "./stats.js?v=50";
+import { attemptPoints } from "./scoring.js?v=50";
+import { addPractice } from "./daily.js?v=50";
 
 let C;
 export function initReading(ctx) { C = ctx; }
@@ -289,6 +290,7 @@ async function saveRead({ ids, tl, exam, timeout, duration, answers }) {
   b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd("read", answers.length, correct, pts) });
   await b.commit();
   Object.assign(C.S.profile, upd); kindLocal(C.S.profile, "read", answers.length, correct, pts);
+  await addPractice(answers.length);
   return aref.id;
 }
 
