@@ -8,37 +8,37 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=50";
-import { KANJI } from "./kanji-data.js?v=50";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=50";
-import { READINGS } from "./reading-data.js?v=50";
-import { GQ } from "./grammar-data.js?v=50";
-import { LISTEN } from "./listen-data.js?v=50";
-import { VOCAB } from "./vocab-data.js?v=50";
-import { SENTENCES } from "./sentence-data.js?v=50";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=50";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=50";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=50";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=50";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=50";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=51";
+import { KANJI } from "./kanji-data.js?v=51";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=51";
+import { READINGS } from "./reading-data.js?v=51";
+import { GQ } from "./grammar-data.js?v=51";
+import { LISTEN } from "./listen-data.js?v=51";
+import { VOCAB } from "./vocab-data.js?v=51";
+import { SENTENCES } from "./sentence-data.js?v=51";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=51";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=51";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=51";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=51";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=51";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=50";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=50";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=50";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=50";
-import * as fx from "./fx.js?v=50";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=50";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=50";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=50";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=50";
-import { initWrite, viewWrite } from "./write.js?v=50";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=50";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=50";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=50";
-import { install, installed } from "./pwa.js?v=50";
-import { sheet } from "./ui.js?v=50";
-import { KANA } from "./kana-data.js?v=50";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=50";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=51";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=51";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=51";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=51";
+import * as fx from "./fx.js?v=51";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=51";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=51";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=51";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=51";
+import { initWrite, viewWrite } from "./write.js?v=51";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=51";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=51";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=51";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=51";
+import { sheet } from "./ui.js?v=51";
+import { KANA } from "./kana-data.js?v=51";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=51";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -130,6 +130,7 @@ function renderHeader(active) {
     search: ["探", t("s_h"), []],
     tree: ["願", t("tr_nav"), []],
     try: ["試", t("try_btn"), []],
+    app: ["未", t("pwa_btn"), []],
     vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", "✍️ " + t("sub_test")], ["vocab-list", "#/vocab?v=list", "📖 " + t("sub_words")]]],
     sent: ["文", t("nav_sent"), [["sent", "#/sent", "✍️ " + t("sub_test")], ["sent-list", "#/sent?v=list", "📖 " + t("sub_grammar")]]],
     read: ["読解", t("nav_read"), []],
@@ -144,7 +145,7 @@ function renderHeader(active) {
     mod1: ["試", "Mod 1", []],
   };
   const secOf = { learn: "learn", "learn-lesson": "learn", kanji: "kanji", study: "kanji", vocab: "vocab", "vocab-list": "vocab", sent: "sent", "sent-list": "sent", read: "read", history: "history", admin: "admin", gram: "gram", "gram-list": "gram", listen: "listen", "listen-rec": "listen", live: "live", profile: "profile", user: "profile", contact: "contact", friends: "friends", mod1: "mod1",
-    kana: "kana", "kana-test": "kana", "kana-write": "kana", write: "kanji", review: "review", search: "search", tree: "tree", try: "try" };
+    kana: "kana", "kana-test": "kana", "kana-write": "kana", write: "kanji", review: "review", search: "search", tree: "tree", try: "try", app: "app" };
   // Yodlash sahifalari ikkala joyda ham bor: o'z bo'limida (Kanji, Lug'at...) va «O'rganish»da.
   // Qaysi bo'limdan kirilgan bo'lsa, menyu o'sha bo'limniki bo'lib qoladi.
   const DUAL = { kana: 1, study: 1, "vocab-list": 1, "sent-list": 1, "gram-list": 1 };
@@ -305,6 +306,7 @@ function viewAuth(mode) {
       ${reg ? "" : `<p class="forgot-l"><a href="#/forgot">${t("forgot_link")}</a></p>`}
       <p class="switch">${reg ? `${t("have_profile")} <a href="#/login">${t("login")}</a>` : `${t("no_profile")} <a href="#/register">${t("register_link")}</a>`}</p>
       <a class="btn ghost wide try-btn" href="#/try">👀 ${t("try_btn")}</a>
+      ${installed() ? "" : `<p class="switch"><a href="#/app">📲 ${t("pwa_btn")}</a></p>`}
     </form>
   </div>`);
   const f = $("#authf"), err = m => { $("#autherr").innerHTML = `<div class="flash error">${esc(m)}</div>`; $("#authbtn").disabled = false; };
@@ -642,6 +644,7 @@ async function viewHub() {
   ${todayHTML(daily, due)}
   ${searchBox()}
   ${trH}
+  ${appStrip()}
   ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip"><span class="fb-ico">💬</span><span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")} →</span></button>` : ""}
   ${!trH && WINTER && localStorage.getItem("nyHide") !== String(new Date().getFullYear() + (NEWYEAR ? 0 : 1)) ? `<div class="ny-strip" id="ny-strip"><span class="ny-ico" aria-hidden="true">🎍</span>
     <span><b>${NEWYEAR ? "あけましておめでとう！" : "よいお年を！"}</b><small>${t(NEWYEAR ? "ny_after" : "ny_before")}</small></span>
@@ -672,6 +675,7 @@ async function viewHub() {
     $("#lb").innerHTML = boardHTML(curTab, B[curTab]);
   };
   wireToday(due); wireSearchBox(app);
+  wireStrip();
   const st = $("#fb-strip"); if (st) st.onclick = () => showFeedback(true);
   const nx = $("#ny-x"); if (nx) nx.onclick = () => { localStorage.setItem("nyHide", String(new Date().getFullYear() + (NEWYEAR ? 0 : 1))); $("#ny-strip").remove(); };
   const pe = $("#pfx-edit"); if (pe) pe.onclick = () => showPrefix(false);
@@ -1274,7 +1278,7 @@ initFriends({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup =
 initSocial({ db, auth, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k), route: () => route(), onAuth: u => onAuth(u), EMAIL_DOMAIN, createRoom: u => createRoom(u) });
 const ctx2 = { db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, loadKstats: () => loadKstats(), cardHTML: (k, x) => cardHTML(k, x), saveKanji: (c, r, d) => saveAttempt(c, r, d), rankOf: u => rankOf(u), nameHTML: u => nameHTML(u),
   showKanji: id => sheet(`<div class="kcard">${cardHTML(KMAP[id], "", true)}</div>`) };
-initDaily(ctx2); initKana(ctx2); initWrite(ctx2); initReview(ctx2); initSearch2(ctx2); initTree(ctx2);
+initDaily(ctx2); initKana(ctx2); initWrite(ctx2); initReview(ctx2); initSearch2(ctx2); initTree(ctx2); initPwa(ctx2);
 initLive({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, errorPage: (m, k) => errorPage(m, k) });
 
 // ---------------- Router ----------------
@@ -1292,6 +1296,7 @@ async function route() {
     // Mehmon: ro'yxatdan o'tmasdan ochiq bo'limlar
     try {
       const mark = () => { try { sessionStorage.setItem("guest", "1"); } catch (e) {} };
+      if (parts[0] === "app") return viewApp();
       if (parts[0] === "try") { mark(); return viewTry(params); }
       if (parts[0] === "trytest") { mark(); return viewTryTest(); }
       if (parts[0] === "kana") return await viewKana(params);
@@ -1319,6 +1324,7 @@ async function route() {
       case "review": return await viewReview();
       case "search": return viewSearch(params);
       case "tree": return await viewTree();
+      case "app": return viewApp();
       case "try": case "trytest": return go("#/");
       case "u": return await viewUser(parts[1]);
       case "live": return parts[1] ? await viewRoom(parts[1]) : await viewLive();
@@ -1403,7 +1409,7 @@ $("#fb-link").onclick = e => { e.preventDefault(); if (S.profile) showFeedback(t
 $("#usermenu .menu").addEventListener("click", e => { if (e.target.closest("a,button")) $("#usermenu").open = false; });
 addEventListener("hashchange", () => { $("#usermenu").open = false; });
 document.addEventListener("click", e => { const m = $("#usermenu"); if (m.open && !m.contains(e.target)) m.open = false; });
-$("#um-app").onclick = () => install();
+$("#um-app").onclick = () => go("#/app");
 $("#um-pfx").onclick = () => { $("#usermenu").open = false; if (S.profile && S.profile.top3) showPrefix(false); };
 
 // Mehmon paytida yechilgan harf testlari hisobga ko'chadi (hisobda hali harf natijasi bo'lmasa)

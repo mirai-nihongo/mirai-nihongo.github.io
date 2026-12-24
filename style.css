@@ -1408,7 +1408,6 @@ button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation
 .w-msg{text-align:center;min-height:24px;margin:10px 0;font-weight:600;color:var(--ink2)}.w-msg.ok{color:var(--green)}.w-msg.bad{color:var(--red2)}
 .w-acts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.wbox .toggle{display:flex;justify-content:center;margin:12px 0 0}
 .w-ses{max-width:460px;margin:0 auto}
-.pwa-st{padding-left:22px;display:grid;gap:8px}
 
 /* --- Tilaklar archasi --- */
 .tr-ban{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:12px;border-radius:16px;text-decoration:none;color:#fff;background:linear-gradient(100deg,#14264f,#1d6249)}
@@ -1454,3 +1453,37 @@ button,a,label{-webkit-tap-highlight-color:transparent;touch-action:manipulation
 @media (max-width:900px){.tr-wrap{grid-template-columns:minmax(0,560px)}}
 @media (max-width:640px){.tr-scene{margin:0 -12px;border-radius:0;aspect-ratio:4/5}.tr-tree,.tr-gifts{left:3%;right:3%;width:auto}.tr-toy{width:11.5%;margin-left:-5.75%}}
 .lite .tr-toy{animation:none}.lite .tr-toy.me svg{filter:none}.lite .tr-fire{display:none}.lite .tr-l.on circle{animation:none}
+
+/* ---------- Ilova sahifasi (#/app) ---------- */
+.ap{max-width:560px;margin:0 auto;display:grid;gap:16px}
+.ap>*{min-width:0;margin:0}
+.ap-top{display:grid;grid-template-columns:112px 1fr;gap:18px;align-items:center}
+.ap-top h1{margin:0 0 6px}.ap-top p{margin:0}
+.ap-phone{height:148px;border-radius:22px;border:5px solid #1F1F1F;background:var(--redbg);padding:12px 9px;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:24px;gap:7px;align-content:start;overflow:hidden}
+.ap-phone i{border-radius:7px;background:var(--card);opacity:.75}
+.ap-app{grid-column:span 2;grid-row:span 2;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.ap-app img{width:42px;height:42px}.ap-app b{font:700 9.5px Sora,sans-serif;margin-top:3px;color:var(--ink)}
+.ap-seg{display:flex}
+.ap-card{padding:18px}.ap-card h2{margin:0 0 8px}.ap-card>p{margin:0 0 10px}.ap-card>.hint{margin:10px 0 0}
+.btn.ap-big{padding:14px 18px;font-size:16px;text-align:center}
+.ap-out{border-color:var(--red)}.ap-out .btn+.btn{margin-top:8px}
+.ap-steps{list-style:none;counter-reset:a;margin:14px 0 0;padding:0;display:grid;gap:12px}
+.ap-steps li{counter-increment:a;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start}
+.ap-steps li::before{content:counter(a);width:30px;height:30px;border-radius:50%;background:var(--red);color:#fff;font:700 15px/30px Sora,sans-serif;text-align:center}
+.ap-steps li span{padding-top:3px;line-height:1.6}
+.ap-ic{display:inline-flex;vertical-align:-7px;width:28px;height:26px;border-radius:8px;background:var(--soft);color:#0a7aff;align-items:center;justify-content:center;font-style:normal}
+.ap-ic svg{width:19px;height:19px}
+.ap-qr{display:flex;gap:16px;align-items:center}.ap-qr img{border-radius:10px;flex:none}.ap-qr p{margin:0}
+.ap-arrow{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:12px;padding:9px 22px;background:var(--red);color:#fff;pointer-events:none}
+.ap-arrow b{font:700 15px Sora,sans-serif}
+.ap-arrow svg{width:22px;height:31px;animation:apb 1.3s ease-in-out infinite}
+.ap-arrow.r{justify-content:flex-end}
+.ap-pt{padding-bottom:44px}
+@keyframes apb{50%{transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.ap-arrow svg{animation:none}}
+.ap-strip{display:flex;align-items:center;margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ap-strip a{flex:1;min-width:0;display:flex;align-items:center;gap:12px;padding:11px 4px 11px 14px;color:var(--ink);text-decoration:none}
+.ap-strip a>span:nth-child(2){flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}.ap-strip small{color:var(--ink2);font-size:13px}
+.ap-strip a .btn{flex:none}
+.ap-strip button{border:0;background:none;color:var(--ink2);width:42px;align-self:stretch;font-size:15px;cursor:pointer}
+@media (max-width:380px){.ap-top{grid-template-columns:92px 1fr;gap:14px}.ap-phone{height:130px;padding:9px 6px;gap:5px}.ap-top h1{font-size:22px}}

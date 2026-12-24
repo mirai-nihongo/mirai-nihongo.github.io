@@ -1,0 +1,14 @@
+[
+ {
+  "relation": [
+   "delegate_permission/common.handle_all_urls"
+  ],
+  "target": {
+   "namespace": "android_app",
+   "package_name": "uz.mirainihongo.app",
+   "sha256_cert_fingerprints": [
+    "D0:E9:15:0E:48:5D:59:24:87:08:9A:77:B6:D6:91:A2:38:D1:6E:3C:E1:83:D2:A2:23:AF:2B:0F:D0:FD:C5:E3"
+   ]
+  }
+ }
+]

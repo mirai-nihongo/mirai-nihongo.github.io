@@ -25,3 +25,8 @@ Firestore xavfsizlik qoidalari — `firestore.rules`.
 Yangi (v50): harflar bo'limi (hiragana/katakana), vaqtli takrorlash (SRS), kunlik maqsad va 🔥, yozish mashqi, umumiy qidiruv, mehmon rejimi, ilova sifatida o'rnatish, 20 ta o'qish matni, tilaklar archasi.
 Versiyani oshirish: `tools/bump.sh 50 51` va `sw.js` dagi raqam.
 Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulrich Apel, CC BY-SA 3.0.
+
+## v51: ilova
+- `#/app` (pwa.js): Android uchun `MIRAI.apk` va Chrome'ning bir bosishda o'rnatishi, iPhone uchun bosh ekranga qo'shish yo'l-yo'rig'i. Ulashish havolasi: https://mirai-nihongo.github.io/?go=/app
+- `MIRAI.apk` — Trusted Web Activity (`uz.mirainihongo.app`): saytning o'zini ochadi, shuning uchun sayt yangilansa qayta yig'ish shart emas.
+- `.well-known/assetlinks.json` ilovaning imzosini tasdiqlaydi (`.nojekyll` shu fayl chiqishi uchun kerak). Imzo kaliti repo'da SAQLANMAYDI.
