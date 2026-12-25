@@ -30,3 +30,9 @@ Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulr
 - `#/app` (pwa.js): Android uchun `MIRAI.apk` va Chrome'ning bir bosishda o'rnatishi, iPhone uchun bosh ekranga qo'shish yo'l-yo'rig'i. Ulashish havolasi: https://mirai-nihongo.github.io/?go=/app
 - `MIRAI.apk` — Trusted Web Activity (`uz.mirainihongo.app`): saytning o'zini ochadi, shuning uchun sayt yangilansa qayta yig'ish shart emas.
 - `.well-known/assetlinks.json` ilovaning imzosini tasdiqlaydi (`.nojekyll` shu fayl chiqishi uchun kerak). Imzo kaliti repo'da SAQLANMAYDI.
+
+## v52: ovozli suhbat (#/talk)
+- `talk.js`: yaponcha jonli ovozli suhbat (Gemini Live, `gemini-4-live`). Mavzu so'zlari va grammatikasi doirasida gaplashadi, kerak bo'lsa sayt tilida tushuntiradi.
+- `bot/worker.js` → `/talk`: foydalanuvchini tekshirib, bitta suhbatga yetadigan qisqa muddatli token beradi. Ko'rsatma (prompt) token ichida qulflangan. Kalit faqat Cloudflare'dagi **GEMINI_KEY** yashirin sozlamasida turadi, repo'da yoki saytda EMAS.
+- GEMINI_KEY qo'yilmagan bo'lsa bo'lim saytda ko'rinmaydi.
+- Lug'at yoki grammatika o'zgarsa: `node tools/talk-data.mjs`, so'ng worker.js ni Cloudflare'ga qayta qo'ying.

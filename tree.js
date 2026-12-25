@@ -2,8 +2,8 @@
 // tree/{id}: { s, c, at, h } — o'yinchoq (hamma ko'radi) · wishes/{id}: { t } — matn (faqat o'zi ham ilganlar o'qiydi)
 // wishOwn/{uid}: { ids } — kimniki ekani (faqat o'zi). Muallif hech bir ochiq hujjatda yo'q.
 import { doc, getDoc, updateDoc, deleteField, writeBatch, getDocs, collection, query, orderBy, limit, serverTimestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT, LANG } from "./i18n.js?v=51";
-import { sheet, esc } from "./ui.js?v=51";
+import { t, addT, LANG } from "./i18n.js?v=52";
+import { sheet, esc } from "./ui.js?v=52";
 
 let C;
 export function initTree(ctx) { C = ctx; }

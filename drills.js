@@ -1,10 +1,10 @@
 // Grammatika (文法) va Tinglash (聴解) bo'limlari. Test dvigateli — practice.js dagi runQuiz.
 import { doc, getDoc, setDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { runQuiz, lessonPicker, wirePicker, parseLs, seg, loadStats, summarize, grammarHTML, registerKind, registerQt } from "./practice.js?v=51";
-import { GQ, GQMAP, GQ_LESSONS, GQ_TYPES } from "./grammar-data.js?v=51";
-import { LISTEN, LMAP, L_LESSONS } from "./listen-data.js?v=51";
-import { GRAMMAR } from "./sentence-data.js?v=51";
-import { t, LANG } from "./i18n.js?v=51";
+import { runQuiz, lessonPicker, wirePicker, parseLs, seg, loadStats, summarize, grammarHTML, registerKind, registerQt } from "./practice.js?v=52";
+import { GQ, GQMAP, GQ_LESSONS, GQ_TYPES } from "./grammar-data.js?v=52";
+import { LISTEN, LMAP, L_LESSONS } from "./listen-data.js?v=52";
+import { GRAMMAR } from "./sentence-data.js?v=52";
+import { t, LANG } from "./i18n.js?v=52";
 
 let C;
 export function initDrills(ctx) { C = ctx; }

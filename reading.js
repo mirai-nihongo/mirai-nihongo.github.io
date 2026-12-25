@@ -1,11 +1,11 @@
 // O'qib tushunish (読解) bo'limi: matnlar ro'yxati, vaqtli test, natija (gapma-gap tarjima bilan).
 import { doc, getDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { READINGS, RMAP, qCount } from "./reading-data.js?v=51";
-import { KANJI } from "./kanji-data.js?v=51";
-import { t, LANG } from "./i18n.js?v=51";
-import { kindUpd, kindLocal } from "./stats.js?v=51";
-import { attemptPoints } from "./scoring.js?v=51";
-import { addPractice } from "./daily.js?v=51";
+import { READINGS, RMAP, qCount } from "./reading-data.js?v=52";
+import { KANJI } from "./kanji-data.js?v=52";
+import { t, LANG } from "./i18n.js?v=52";
+import { kindUpd, kindLocal } from "./stats.js?v=52";
+import { attemptPoints } from "./scoring.js?v=52";
+import { addPractice } from "./daily.js?v=52";
 
 let C;
 export function initReading(ctx) { C = ctx; }
