@@ -1,12 +1,12 @@
 // Profil (bio, login, parol), onlayn holat, parolni admin kodi bilan tiklash, o'yinga taklif oynasi
-import { ic } from "./icons.js?v=59";
+import { ic } from "./icons.js?v=60";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch,
   serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=59";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=59";
+import { t, addT } from "./i18n.js?v=60";
+import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=60";
 
 let C;
 export function initSocial(ctx) { C = ctx; }

@@ -1902,3 +1902,45 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 }
 @media (prefers-reduced-motion:reduce){.acard .art{transition:none}.acard:hover .art{transform:none}}
 .td-s small{font-size:13px;line-height:1.3}
+
+/* ===================== v60: tanlangan holat ramkasiz, ikkala rejim ranglari qayta ko'rilgan ===================== */
+/* --sel: tanlangan narsaning yengil ko'k rangi. Tanlanganda ramka chizilmaydi, faqat rang o'zgaradi. */
+:root{--sel:#B9DAF0;--sel2:#A9D0EA;--onsel:#12304B;--selred:#9A2113;--selgreen:#1A6A41;--seltrack:rgba(18,48,75,.16);--soft:#EBF2F6}
+:root[data-theme="dark"]{--paper:#0E1822;--card:#1B2A38;--top:#13202C;--soft:#26384A;--soft2:#324759;--line:#2E4152;--field:#223444;
+  --sel:#31597A;--sel2:#3A678B;--onsel:#fff;--selred:#FFC9C1;--selgreen:#9BE3B8;--seltrack:rgba(255,255,255,.2)}
+.unit-box,.mode-box,.tk-list button,.tk-ppl button{border:0;background:var(--soft)}
+.unit-box{padding:12px 13px}.mode-box{padding:16px}
+.unit:hover .unit-box,.mode:hover .mode-box,.tk-list button:hover,.tk-ppl button:hover{background:var(--soft2)}
+.unit input:checked+.unit-box,.mode input:checked+.mode-box,.mode input[type=checkbox]:checked+.mode-box,.tk-list button.on,.tk-ppl .on{background:var(--sel);color:var(--onsel);box-shadow:none}
+@media (hover:hover){.unit:hover input:checked+.unit-box,.mode:hover input:checked+.mode-box{background:var(--sel2)}}
+.unit input:checked+.unit-box :is(.unit-top small,.unit-foot),.mode input:checked+.mode-box small,.tk-ppl .on small{color:var(--onsel);opacity:.88}
+.unit input:checked+.unit-box .unit-foot em,.mode input:checked+.mode-box .mode-demo b,.tk-list .on b{color:var(--selred)}
+.unit input:checked+.unit-box .bar{background:var(--seltrack)}.unit input:checked+.unit-box .bar i{background:var(--selgreen)}
+.lchip input:checked+span,.unit-tabs button.on,.unit-tabs a.on,.k-sets a.on,.seg input:checked+span,.seg button.on,.chips button.on,.lb-tabs2 button.on,.kb-mode.on,.langsw button.on,.usermenu .menu .um-set .langsw button.on{background:var(--sel);color:var(--onsel);border-color:transparent}
+/* Klaviatura bilan yurganda ko'rinadigan ingichka belgi; sichqoncha yoki barmoqda chiqmaydi */
+.unit input:focus-visible+.unit-box,.mode input:focus-visible+.mode-box{outline:2px solid var(--focus);outline-offset:2px}
+[data-ptr] .unit input:focus-visible+.unit-box,[data-ptr] .mode input:focus-visible+.mode-box,[data-ptr] :is(.lchip,.seg) input:focus-visible+span{outline:0}
+/* Test javoblari ham ramkasiz */
+.opt{border:2px solid transparent;background:var(--soft)}
+@media (hover:hover){.opt:hover:not(:disabled){border-color:transparent;background:var(--soft2)}}
+.opt.right,.opt.right:hover{background:var(--greenbg);border-color:transparent}.opt.wrong,.opt.wrong:hover{background:var(--redbg);border-color:transparent}
+/* Tungi rejimda oppoq bo'laklar ko'zni qamashtirmasin */
+.review-banner{background:var(--redbg2);color:var(--ink)}:root[data-theme="dark"] .review-banner{border:0}
+.review-banner small{color:var(--ink2);opacity:1}.rb-kanji span{background:var(--card);color:var(--ink)}
+.msg.me .bub,.tk-b.me,.lq-sec,.ap-steps li::before{background:var(--sel);color:var(--onsel)}
+.progress i{background:var(--indigo)}input[type=checkbox]{accent-color:var(--indigo)}
+.td-w .now i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--sel2)}
+@media (hover:hover){.k-go:hover{background:var(--sel);color:var(--onsel)}}
+/* Sahifa foni: loyqa kulrang yo'lak o'rniga toza osmon rangi / tekis tungi ko'k */
+body::before{background:linear-gradient(rgba(222,236,247,.62),rgba(232,240,246,.93) 42%,rgba(233,240,244,.97)),url(UklGRqIAAABXRUJQVlA4IJYAAABwBgCdASokABgAPrVMnkunJCKhqrgMAOAWiWIAnTOFAWqygDTLfDrG/C5yipEyhj9siunh1ebmN+hhEAAA/sMgYnLShxGPnA3HedaC343jmXCevmV0ZVsliI98bAHEDtT80A5IGHhJtU0b3WZQ4+XSsYcchbqW+F/uzB+eI17MyAFO1GmztVhrUEJbWjIHQqwwx7FAAAA=) 50%/cover no-repeat}
+:root[data-theme="dark"] body::before{background:linear-gradient(rgba(14,25,38,.78),rgba(14,24,34,.94) 60%),url(UklGRngAAABXRUJQVlA4IGwAAADQBACdASokABgAPrVQoEunJKMhqqoA4BaJZQCxH+3CL5XIe4VVe13FyQI8g4T4QAD+uRebNxXUt9Cech+DZ55ftUd+U6R0KQg5XttyX35EdTLrMw8bfM6xMpX4NdN6wxWbPpzNWinizhhAAAA=) 50%/cover no-repeat}
+:root[data-theme="dark"] .review-banner{background:var(--card)}:root[data-theme="dark"] .rb-kanji span{background:var(--soft)}
+.btn.ghost{background:var(--soft2)}.btn.ghost:hover{background:var(--line2)}
+.btn.primary:disabled{background:var(--soft);border-color:transparent;color:var(--ink2)}
+:root[data-theme="dark"] .hub-scene{background-image:linear-gradient(90deg,rgba(12,22,40,.72),rgba(12,22,40,.35) 34%,transparent 58%),url(img/fuji-night.webp)}
+@media (max-width:640px){:root[data-theme="dark"] .hub-scene{background-image:linear-gradient(90deg,rgba(12,22,40,.5),transparent 60%),url(img/fuji-night-s.webp)}}
+:root[data-theme="dark"]{--selred:#FFDCD6}
+.unit input:checked+.unit-box .unit-foot em{opacity:1}
+main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);color:var(--ink)}
+:root[data-theme="dark"]{--hl:#3B3D3C;--hltx:#FFE2A0}
+:root[data-theme="dark"] .explain{background:var(--soft)}

@@ -1,9 +1,9 @@
 // Tarjimalar: o'zbek (uz), ingliz (en), rus (ru). Til tanlovi brauzerda saqlanadi.
-import { KANJI } from "./kanji-data.js?v=59";
-import { VOCAB } from "./vocab-data.js?v=59";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=59";
-import { CONTENT_EN } from "./content-en.js?v=59";
-import { CONTENT_RU } from "./content-ru.js?v=59";
+import { KANJI } from "./kanji-data.js?v=60";
+import { VOCAB } from "./vocab-data.js?v=60";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=60";
+import { CONTENT_EN } from "./content-en.js?v=60";
+import { CONTENT_RU } from "./content-ru.js?v=60";
 
 export const LANGS = ["uz", "en", "ru"];
 let lang = (() => {
