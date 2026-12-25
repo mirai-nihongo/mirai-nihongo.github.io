@@ -8,39 +8,39 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=54";
-import { KANJI } from "./kanji-data.js?v=54";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=54";
-import { READINGS } from "./reading-data.js?v=54";
-import { GQ } from "./grammar-data.js?v=54";
-import { LISTEN } from "./listen-data.js?v=54";
-import { VOCAB } from "./vocab-data.js?v=54";
-import { SENTENCES } from "./sentence-data.js?v=54";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=54";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=54";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=54";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=54";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=54";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=55";
+import { KANJI } from "./kanji-data.js?v=55";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=55";
+import { READINGS } from "./reading-data.js?v=55";
+import { GQ } from "./grammar-data.js?v=55";
+import { LISTEN } from "./listen-data.js?v=55";
+import { VOCAB } from "./vocab-data.js?v=55";
+import { SENTENCES } from "./sentence-data.js?v=55";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=55";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=55";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=55";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=55";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=55";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=54";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=54";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=54";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=54";
-import * as fx from "./fx.js?v=54";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=54";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=54";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=54";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=54";
-import { initWrite, viewWrite } from "./write.js?v=54";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=54";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=54";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=54";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=54";
-import { art, tint, heroArt } from "./art.js?v=54";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=54";
-import { sheet } from "./ui.js?v=54";
-import { KANA } from "./kana-data.js?v=54";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=54";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=55";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=55";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=55";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=55";
+import * as fx from "./fx.js?v=55";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=55";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=55";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=55";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=55";
+import { initWrite, viewWrite } from "./write.js?v=55";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=55";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=55";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=55";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=55";
+import { art, tint, heroArt } from "./art.js?v=55";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=55";
+import { sheet } from "./ui.js?v=55";
+import { KANA } from "./kana-data.js?v=55";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=55";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -657,7 +657,7 @@ async function viewHub() {
       <span class="hc-t">${esc(title)}</span>
       <span class="hc-k">${j}</span>
       <span class="hc-d">${esc(d)}</span>
-      <span class="hc-f"><span class="hc-p ${prog ? "" : "m-only"}">${prog ? esc(prog).replace(/^([\d/]+) (.+)$/, "<b>$1</b> <i>$2</i>") : esc(d)}</span>${f >= 0 ? `<span class="bar"><i style="width:${Math.round(f * 100)}%"></i></span>` : ""}</span>
+      <span class="hc-f"><span class="hc-p ${prog ? "" : "m-only"}">${prog ? esc(prog).replace(/^(\d+\/\d+) (.+)$/, "<b>$1</b> <i>$2</i>") : esc(d)}</span>${f >= 0 ? `<span class="bar"><i style="width:${Math.round(f * 100)}%"></i></span>` : ""}</span>
       ${art(k)}
     </a>`).join("")}</div>
   <div class="hub-more">
