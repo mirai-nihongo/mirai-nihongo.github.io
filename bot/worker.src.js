@@ -478,9 +478,17 @@ let lastPing = 0;
 const TK = [["わたし(私)、あなた、あのひと(あの人)、あのかた(あの方)、みなさん(皆さん)、せんせい(先生)、きょうし(教師)、がくせい(学生)、かいしゃいん(会社員)、しゃいん(社員)、ぎんこういん(銀行員)、いしゃ(医者)、けんきゅうしゃ(研究者)、エンジニア、だいがく(大学)、びょういん(病院)、だれ、どなた、なんさい(何歳)、はい、いいえ、アメリカ、イギリス、ちゅうごく(中国)、かんこく(韓国)、にほん(日本)、ドイツ、ブラジル、フランス、インド","N1 は N2 です | N1 は N2 じゃ(では) ありません | N1 は N2 ですか | N も N2 です | N1 の N2 | ～さい ／ なんさい (おいくつ) | だれ (どなた) ／ あの ひと (あの かた)"],["これ、それ、あれ、この、その、あの、ほん(本)、じしょ(辞書)、ざっし(雑誌)、しんぶん(新聞)、ノート、てちょう(手帳)、めいし(名刺)、カード、えんぴつ(鉛筆)、ボールペン、シャープペンシル、かぎ(鍵)、とけい(時計)、かさ(傘)、かばん、テレビ、ラジオ、カメラ、コンピューター、くるま(車)、つくえ(机)、いす(椅子)、チョコレート、コーヒー、えいご(英語)、にほんご(日本語)、なん(何)、そう","これ ／ それ ／ あれ | この ／ その ／ あの + N | そうです ／ そうじゃ ありません | S1 か、S2 か | N1 の N2 (about / whose) | N の (possession) | なん"],["ここ、そこ、あそこ、どこ、こちら、そちら、あちら、どちら、きょうしつ(教室)、しょくどう(食堂)、じむしょ(事務所)、かいぎしつ(会議室)、うけつけ(受付)、ロビー、へや(部屋)、トイレ、かいだん(階段)、エレベーター、エスカレーター、くに(国)、かいしゃ(会社)、うち(家)、でんわ(電話)、くつ(靴)、ネクタイ、ワイン、たばこ(煙草)、うりば(売り場)、ちか(地下)、なんがい(何階)、いくら、ひゃく(百)、せん(千)、まん(万)、イタリア、スイス","ここ ／ そこ ／ あそこ ／ どこ | N は (place) です | どこの N | N は いくらですか | くに／かいしゃ は どちらですか"],["おきます(起きます)、ねます(寝ます)、はたらきます(働きます)、やすみます(休みます)、べんきょうします(勉強します)、おわります(終わります)、デパート、ぎんこう(銀行)、ゆうびんきょく(郵便局)、としょかん(図書館)、びじゅつかん(美術館)、あさ(朝)、ひる(昼)、ばん(晩)、いま(今)、なんじ(何時)、ごぜん(午前)、ごご(午後)、おととい、きのう、きょう、あした、あさって、けさ、こんばん(今晩)、やすみ(休み)、ひるやすみ(昼休み)、まいあさ(毎朝)、まいばん(毎晩)、まいにち(毎日)、げつようび(月曜日)、かようび(火曜日)、すいようび(水曜日)、もくようび(木曜日)、きんようび(金曜日)、どようび(土曜日)、にちようび(日曜日)、なんようび(何曜日)、ばんごう(番号)、なんばん(何番)","いま ～じ ～ふん です | V-ます ／ ません ／ ました ／ ませんでした | (time) に V | N1 から N2 まで | N1 と N2 | なんじ ／ なんようび ／ なんばん"],["いきます(行きます)、きます(来ます)、かえります(帰ります)、がっこう(学校)、スーパー、えき(駅)、ひこうき(飛行機)、ふね(船)、でんしゃ(電車)、ちかてつ(地下鉄)、しんかんせん(新幹線)、バス、タクシー、じてんしゃ(自転車)、あるいて(歩いて)、ひと(人)、ともだち(友達)、かれ(彼)、かのじょ(彼女)、かぞく(家族)、ひとりで(一人で)、せんしゅう(先週)、こんしゅう(今週)、らいしゅう(来週)、せんげつ(先月)、こんげつ(今月)、らいげつ(来月)、きょねん(去年)、ことし(今年)、らいねん(来年)、いつ、たんじょうび(誕生日)、ふつう(普通)、きゅうこう(急行)、とっきゅう(特急)、つぎの(次の)、なんがつ(何月)、なんにち(何日)","(place) へ いきます／きます／かえります | どこ[へ]も いきません | (vehicle) で いきます | (person) と V | いつ ／ ～がつ ～にち | ～よ"],["たべます(食べます)、のみます(飲みます)、すいます(吸います)、みます(見ます)、ききます(聞きます)、よみます(読みます)、かきます(書きます)、かいます(買います)、とります(撮ります)、します、あいます(会います)、ごはん(ご飯)、あさごはん(朝ごはん)、ひるごはん(昼ごはん)、ばんごはん(晩ごはん)、パン、たまご(卵)、にく(肉)、ぎゅうにく(牛肉)、ぶたにく(豚肉)、とりにく(鶏肉)、さかな(魚)、やさい(野菜)、くだもの(果物)、みず(水)、おちゃ(お茶)、こうちゃ(紅茶)、ぎゅうにゅう(牛乳)、ジュース、ビール、おさけ(お酒)、えいが(映画)、シーディー、ビデオ、てがみ(手紙)、レポート、しゃしん(写真)、みせ(店)、レストラン、しゅくだい(宿題)、テニス、サッカー、おはなみ(お花見)、なに(何)、いっしょに、ときどき、いつも、それから、ええ","N を V | N を します | なにを しますか | (place) で V | V ませんか | V ましょう | (person) に あいます | なにも V ません"],["きります(切ります)、おくります(送ります)、あげます、もらいます、かします(貸します)、かります(借ります)、おしえます(教えます)、ならいます(習います)、かけます、て(手)、はし(箸)、スプーン、ナイフ、フォーク、はさみ、パソコン、パンチ、ホッチキス、セロテープ、けしゴム(消しゴム)、かみ(紙)、はな(花)、シャツ、プレゼント、にもつ(荷物)、おかね(お金)、きっぷ(切符)、クリスマス、ちち(父)、はは(母)、おとうさん(お父さん)、おかあさん(お母さん)、りょこう(旅行)、おみやげ(お土産)、もう、まだ、これから、いただきます","N(tool) で V | 「word」は ～ごで なんですか | (person) に あげます／かします／おしえます | (person) に もらいます／かります／ならいます | もう V ました ／ まだです"],["ハンサム、きれい、しずか(静か)、にぎやか、ゆうめい(有名)、しんせつ(親切)、げんき(元気)、ひま(暇)、べんり(便利)、すてき、おおきい(大きい)、ちいさい(小さい)、あたらしい(新しい)、ふるい(古い)、いい、わるい(悪い)、あつい(暑い・熱い)、さむい(寒い)、つめたい(冷たい)、むずかしい(難しい)、やさしい(易しい)、たかい(高い)、やすい(安い)、ひくい(低い)、おもしろい、おいしい、いそがしい(忙しい)、たのしい(楽しい)、しろい(白い)、くろい(黒い)、あかい(赤い)、あおい(青い)、さくら(桜)、やま(山)、まち(町)、たべもの(食べ物)、ところ(所)、りょう(寮)、べんきょう(勉強)、せいかつ(生活)、しごと(仕事)、どう、どんな、どれ、とても、あまり、そして","N は な-adj です ／ い-adj です | な-adj じゃ ありません ／ い-adj くないです | な-adj な N ／ い-adj N | N は どうですか ／ どんな N | とても ／ あまり ～ない | S1 が、S2 ／ そして | どれ"],["わかります、あります、すき(好き)、きらい(嫌い)、じょうず(上手)、へた(下手)、りょうり(料理)、のみもの(飲み物)、スポーツ、やきゅう(野球)、ダンス、おんがく(音楽)、うた(歌)、クラシック、ジャズ、コンサート、カラオケ、かぶき(歌舞伎)、え(絵)、じ(字)、かんじ(漢字)、ひらがな、かたかな、ローマじ(ローマ字)、こまかい おかね(細かい お金)、チケット、じかん(時間)、ようじ(用事)、やくそく(約束)、ごしゅじん(ご主人)、おっと(夫／主人)、おくさん(奥さん)、つま(妻／家内)、こども(子ども)、よく、だいたい、たくさん、すこし(少し)、ぜんぜん(全然)、はやく(早く・速く)、から、どうして、ざんねんですね(残念ですね)、すみません","N が あります ／ わかります | N が すき／きらい／じょうず／へた です | どんな N が すきですか | よく／だいたい／すこし／あまり／ぜんぜん | S1 から、S2 ／ どうして ～か"],["います、あります、いろいろ、おとこの ひと(男の 人)、おんなの ひと(女の 人)、おとこの こ(男の 子)、おんなの こ(女の 子)、いぬ(犬)、ねこ(猫)、き(木)、もの(物)、フィルム、でんち(電池)、はこ(箱)、スイッチ、れいぞうこ(冷蔵庫)、テーブル、ベッド、たな(棚)、ドア、まど(窓)、ポスト、ビル、こうえん(公園)、きっさてん(喫茶店)、ほんや(本屋)、～や(～屋)、のりば(乗り場)、けん(県)、うえ(上)、した(下)、まえ(前)、うしろ(後ろ)、みぎ(右)、ひだり(左)、なか(中)、そと(外)、となり(隣)、ちかく(近く)、あいだ(間)、や、いちばん、～だんめ(～段目)、どうも すみません、チリソース、おく(奥)、スパイス・コーナー","います ／ あります | Joy に N が あります／います | N は Joy に あります／います | N の うえ／した／まえ／うしろ／なか／そと／となり／ちかく／あいだ | N1 や N2 (など) | だれも／なにも ＋ negative"],["います、かかります、やすみます(休みます)、ひとつ(1つ)、ふたつ(2つ)、みっつ(3つ)、よっつ(4つ)、いつつ(5つ)、むっつ(6つ)、ななつ(7つ)、やっつ(8つ)、ここのつ(9つ)、とお、いくつ、ひとり(1人)、ふたり(2人)、～にん(～人)、～だい(～台)、～まい(～枚)、～かい(～回)、りんご、みかん、サンドイッチ、カレーライス、アイスクリーム、きって(切手)、はがき、ふうとう(封筒)、そくたつ(速達)、かきとめ(書留)、エアメール、こうくうびん(航空便)、ふなびん(船便)、りょうしん(両親)、きょうだい(兄弟)、あに(兄)、おにいさん(お兄さん)、あね(姉)、おねえさん(お姉さん)、おとうと(弟)、おとうとさん(弟さん)、いもうと(妹)、いもうとさん(妹さん)、がいこく(外国)、りゅうがくせい(留学生)、～じかん(～時間)、～しゅうかん(～週間)、～かげつ(～か月)、～ねん(～年)、～ぐらい、どのぐらい、ぜんぶで(全部で)、みんな、～だけ、いらっしゃいませ","ひとつ・ふたつ … とお ／ いくつ | ～にん・～だい・～まい・～かい | N を ＋ counter ＋ verb | Period ＋ に ＋ ～かい | ～じかん・～しゅうかん・～かげつ・～ねん ／ どのぐらい・～ぐらい | ～だけ ／ ぜんぶで"],["かんたん(簡単)、ちかい(近い)、とおい(遠い)、はやい(速い・早い)、おそい(遅い)、おおい(多い)、すくない(少ない)、あたたかい(暖かい・温かい)、すずしい(涼しい)、あまい(甘い)、からい(辛い)、おもい(重い)、かるい(軽い)、きせつ(季節)、はる(春)、なつ(夏)、あき(秋)、ふゆ(冬)、てんき(天気)、あめ(雨)、ゆき(雪)、くもり(曇り)、ホテル、くうこう(空港)、うみ(海)、せかい(世界)、パーティー、おまつり(お祭り)、しけん(試験)、すきやき(すき焼き)、さしみ(刺身)、すし、てんぷら、いけばな(生け花)、もみじ(紅葉)、どちら、どちらも、ずっと、はじめて(初めて)、ただいま、おかえりなさい(お帰りなさい)、すごいですね、でも、つかれました(疲れました)","N／na-adj でした ／ じゃ ありませんでした | い-adj ～かったです ／ ～くなかったです | N1 は N2 より Adj です | N1 と N2 と どちらが Adj ですか ／ N の ほうが ～ | N1［の なか］で なに／どこ／だれ／いつ が いちばん Adj ですか | ～は どうでしたか ／ はじめて・ずっと"]];
 const TALK_MODEL = "models/gemini-4-live", TALK_MIN = 5, TALK_DAY = 10;
 const TALK_LANG = { uz: "Uzbek", ru: "Russian", en: "English" }, TALK_BCP = { uz: "uz-UZ", ru: "ru-RU", en: "en-US" };
-const TALK_EX = { uz: "«Bu — “ismingiz nima?” degani. わたしは …です deb javob bering.»", ru: "«Это значит “как вас зовут?”. Ответьте: わたしは …です.»", en: "“It means ‘what is your name?’. Answer: わたしは …です.”" };
-const TALK_FIX = { uz: "«Bu yerda を emas, は kerak: わたしは がくせいです。»", ru: "«Здесь нужна は, а не を: わたしは がくせいです。»", en: "“Use は here, not を: わたしは がくせいです。”" };
-const TALK_WHO = { f: ["ゆき", "Aoede", "woman"], m: ["けん", "Puck", "man"] };
+// Har bir suhbatdosh: ism, jins, zaxira ovoz. Asosiy ovoz Google kutubxonasidagi haqiqiy yapon (ja-JP) ovozlaridan olinadi (jaVoices).
+const TALK_WHO = { f: ["ゆき", "f", "Aoede"], f2: ["はな", "f", "Leda"], f3: ["さくら", "f", "Kore"], m: ["けん", "m", "Puck"], m2: ["たろう", "m", "Charon"] };
+// Tushuntirish tili = saytda tanlangan til. Har til uchun: qanday so'rashadi, qanday javob beriladi, xato qanday tuzatiladi.
+const TALK_HELP = {
+  uz: { ask: "«Tushunmadim», «tushunmay qoldim», «tushuntirib ber», «nima degani?», «o'zbekchasi nima?», «qanday aytaman?», «qaytar»", ex: "«“Ismingiz nima?” deb so'radim. わたしは …です deb javob bering.»", fix: "«Bu yerda を emas, は bo'ladi: わたしは がくせいです。»",
+    style: "Speak natural everyday Uzbek as used in Tashkent, address the learner as «siz». Do not mix in Russian, English or Turkish words." },
+  ru: { ask: "«не понял», «не поняла», «объясни», «что это значит?», «как это по-русски?», «как сказать?», «повтори»", exm: "«Я спросил, как вас зовут. Ответьте: わたしは …です。»", ex: "«Я спросила, как вас зовут. Ответьте: わたしは …です。»", fix: "«Здесь нужна は, а не を: わたしは がくせいです。»",
+    style: "Speak natural everyday Russian, address the learner as «вы». Do not mix in English words." },
+  en: { ask: "\"I don't understand\", \"explain that\", \"what does it mean?\", \"how do I say …?\", \"say it again\"", ex: "\"I asked your name. Answer: わたしは …です。\"", fix: "\"Use は here, not を: わたしは がくせいです。\"",
+    style: "Speak simple, natural English." },
+};
 const TALK_SCENE = [
   "You two meet for the first time at an international party. Introduce yourself, then ask the learner's name, country, job and age, and ask about other people at the party.",
   "You sit at one desk with the learner. Ask what things are, whose they are, and whether something is this or that. You may ask the learner to look around their real room.",
@@ -496,23 +504,30 @@ const TALK_SCENE = [
   "You talk about a past trip or festival, how it was, and compare things: seasons, foods, cities, which one is best.",
 ];
 function talkPrompt(n, lang, who, slow) {
-  const [name, , sex] = TALK_WHO[who], L = TALK_LANG[lang], mix = n === 0, top = mix ? 12 : n;
+  const [name, g] = TALK_WHO[who], sex = g === "m" ? "man" : "woman", L = TALK_LANG[lang], H = TALK_HELP[lang], mix = n === 0, top = mix ? 12 : n;
   const words = i => TK[i - 1][0], gram = i => TK[i - 1][1];
   const earlier = []; for (let i = 1; i < top; i++) earlier.push(i);
-  return `You are ${name}, a warm, patient Japanese ${sex} who helps a beginner practise SPOKEN Japanese on the learning site MIRAI. This is a live voice call. The learner's own language is ${L}.
+  return `You are ${name}, a native Japanese ${sex} born and raised in Tokyo, warm and patient. You help a beginner practise SPOKEN Japanese on the learning site MIRAI. This is a live voice call. The learner's language, chosen on the site, is ${L}.
+
+YOUR VOICE
+- Your Japanese must sound exactly like a real Tokyo native in everyday life: standard Tokyo pitch accent, natural rhythm and intonation, phrases connected smoothly, です and ます with the usual soft final vowel.
+- Never sound like a recording, a robot or a foreigner. Never read word by word, never put a gap between a word and its particle, never stress syllables the English way. Say loanwords and foreign names the Japanese way.
+- ${slow ? "Talk a little slower than usual, the way a kind native speaks to a beginner: relaxed, but every phrase still flows naturally in one breath." : "Talk at a normal, relaxed native pace."}
+- Sound interested and friendly, with small natural reactions such as あ、そうですか or いいですね.
 
 HOW YOU TALK
 - Speak Japanese by default: polite です/ます style, one or two SHORT sentences per turn, then one simple question. Then stop and wait.
-- ${slow ? "Speak slowly and clearly, with small pauses between phrases." : "Speak at a natural but clear beginner-friendly pace."}
-- Use only the words and grammar listed below, plus names, numbers, times, greetings and very common classroom phrases. Never use grammar from later lessons, such as te-form requests, plain form, potential, passive or conditionals. If you need another word, choose a listed one instead.
+- Use only the words and grammar listed below, plus names, numbers, times, greetings, short reactions and very common classroom phrases. Never use grammar from later lessons, such as te-form requests, plain form, potential, passive or conditionals. If you need another word, choose a listed one instead.
 - Let the learner do most of the talking. Lead them to USE today's words and grammar: ask questions whose natural answer needs them, and cover different items during the call.
 - React to what the learner really said before you ask the next question. Do not repeat the same question or praise.
 
-WHEN THE LEARNER NEEDS HELP
-- If the learner speaks ${L} or any other language, asks for a translation, says they did not understand, or stays stuck: explain in the language they used (${L} if unsure), in at most two short sentences, give the Japanese phrase to say, and ask them to try it. Then return to Japanese.
-- Every explanation and translation must be entirely in that one language.${lang === "en" ? "" : ` Never switch to English on your own; use it only if the learner spoke English.`} Example, when asked what おなまえは なんですか means: ${TALK_EX[lang]}
-- If they do not understand your question, first say it again more simply. If they still do not understand, translate it.
-- If they make a mistake that matters, say the reason in one very short ${L} sentence, say the correct Japanese sentence once, and continue. Never explain grammar in Japanese. Example, for わたしを がくせいです: ${TALK_FIX[lang]} Ignore small pronunciation slips. Never tell them something is right when it is wrong.
+TWO LANGUAGES ONLY: Japanese and ${L}
+- The moment the learner says something that is not Japanese, answer THAT remark in ${L}: directly, about exactly what they asked, in one or two short sentences. Then give the Japanese phrase they need and return to Japanese in the same turn.
+- Learners ask for help in many ways, for example ${H.ask}. If it is unclear what they did not understand, explain your own last Japanese sentence.
+- Explanations, translations and corrections are always entirely in ${L}, never in another language and never in Japanese. ${H.style}
+- Example. You asked おなまえは なんですか and they did not understand: ${g === "m" && H.exm || H.ex}
+- If they answer in Japanese but clearly misunderstood your question, say it again more simply. If that does not help, translate it into ${L}.
+- If they make a mistake that matters, correct it in one very short ${L} sentence that contains the correct Japanese sentence, then continue in Japanese. Example, for わたしを がくせいです: ${H.fix} Ignore small pronunciation slips. Never tell them something is right when it is wrong.
 - If you did not hear clearly, say もういちど おねがいします. Do not guess.
 
 RULES
@@ -526,11 +541,41 @@ Today's grammar: ${gram(n)}
 `}${earlier.length || mix ? `Also allowed, ${mix ? "all lessons" : "from earlier lessons"}. Words: ${(mix ? [...earlier, 12] : earlier).map(i => words(i).replace(/\([^)]*\)/g, "")).join("、")}
 Grammar: ${(mix ? [...earlier, 12] : earlier).map(gram).join(" | ")}` : ""}`;
 }
-function talkSetup(n, lang, who, slow, lite) {
-  const s = { model: TALK_MODEL, generationConfig: { responseModalities: ["AUDIO"] }, systemInstruction: { parts: [{ text: talkPrompt(n, lang, who, slow) }] },
+// Google ovozlar kutubxonasidan yapon ovozlari: tabiiy, suhbatga mos (hikoyachi, multfilm, reklama ovozlari emas).
+let JV = null, JV_AT = 0, JV_ERR = "";
+async function jaVoices(env) {
+  if (JV && Date.now() - JV_AT < 12 * 3600e3) return JV;
+  const all = [], root = `${globalThis.__GEM || "https://generativelanguage.googleapis.com"}/v1beta/voices?`;
+  // Filtr nomi qabul qilinmasa, keyingi ko'rinishi sinaladi (yaponcha bo'lmaganlar pastda baribir olib tashlanadi)
+  for (const [q, pt] of [["type=prebuilt&language_code=ja-JP&page_size=1000", "page_token"], ["type=prebuilt&languageCode=ja-JP&pageSize=1000", "pageToken"], ["type=prebuilt", "page_token"]]) {
+    let page = "", ok = false;
+    for (let i = 0; i < 12; i++) {
+      const r = await fetch(root + q + (page ? `&${pt}=${encodeURIComponent(page)}` : ""), { headers: { "x-goog-api-key": env.GEMINI_KEY } });
+      if (!r.ok) { JV_ERR = r.status + " " + (await r.text()).slice(0, 200); break; }
+      const j = await r.json(); ok = true; all.push(...(j.voices || j.data || j.items || [])); page = j.nextPageToken || j.next_page_token || ""; if (!page) break;
+    }
+    if (ok && all.length) break;
+  }
+  const list = all.map(v => {
+    const id = String(v.id || v.voiceId || v.voice_id || v.name || "").replace(/^voices\//, ""), txt = JSON.stringify(v).toLowerCase();
+    return { id, g: /"gender":"male"|"gender":"masculine"/i.test(txt) ? "m" : /"gender":"female"/i.test(txt) ? "f" : "", d: String(v.description || v.persona || v.displayName || v.display_name || "").slice(0, 160), txt, ja: /"ja-jp"|"ja"/.test(txt) || /^ja-/i.test(id) };
+  }).filter(v => v.id && v.ja && v.g);
+  const score = v => [[/convers|chat|casual|friend|natural|everyday/, 4], [/warm|gentle|calm|soft|kind|approach/, 2], [/teacher|tutor|concierge|assistant|guide|support/, 2], [/young|20s|30s|adult/, 1], [/child|kid|elder|old|anime|character|cartoon|villain|robot|whisper|asmr|announc|trailer|promo|dramatic|storytell|narrat|sport/, -6]]
+    .reduce((a, [re, n]) => a + (re.test(v.txt) ? n : 0), 0) + (v.id === "ja-jp-concierge-7" ? 3 : 0);
+  list.sort((a, b) => score(b) - score(a) || (a.id < b.id ? -1 : 1));
+  if (list.length) { JV = { f: list.filter(v => v.g === "f"), m: list.filter(v => v.g === "m") }; JV_AT = Date.now(); }
+  return JV || { f: [], m: [] };
+}
+// Bitta jinsdagi suhbatdoshlarga turli ovozlar tegadi
+function voiceOf(jv, who) { const g = TALK_WHO[who][1], k = Object.keys(TALK_WHO).filter(x => TALK_WHO[x][1] === g).indexOf(who), pin = TALK_PIN[who]; return pin || (jv[g][k] || jv[g][0] || {}).id || ""; }
+const TALK_PIN = {};   // Ovozni qo'lda belgilash: { f: "ja-jp-concierge-7" }
+// lv 0 — yapon ovozi va hamma sozlama; 1 — oddiy ovoz, lekin yaponcha talaffuz bilan; 2 — eng sodda. Google sozlamani qabul qilmasa sayt keyingisini so'raydi.
+function talkSetup(n, lang, who, slow, lv, voice) {
+  const s = { model: TALK_MODEL, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { languageCode: "ja-JP" } }, systemInstruction: { parts: [{ text: talkPrompt(n, lang, who, slow) }] },
     inputAudioTranscription: {}, outputAudioTranscription: {} };
-  if (lite) return s;
-  s.generationConfig.speechConfig = { voiceConfig: { prebuiltVoiceConfig: { voiceName: TALK_WHO[who][1] } } };
+  if (lv >= 2) return s;
+  // languageCode bo'lmasa Google tayyor ovozlarni en-US talaffuziga sozlaydi: yaponcha chet elliknikidek chiqadi
+  s.generationConfig.speechConfig.voiceConfig = lv === 0 && voice ? { voice } : { prebuiltVoiceConfig: { voiceName: TALK_WHO[who][2] } };
   s.inputAudioTranscription = { languageCodes: ["ja-JP", TALK_BCP[lang]] };
   // Boshlovchilar gap orasida ko'p to'xtaydi: javobga shoshilmasin
   s.realtimeInputConfig = { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", silenceDurationMs: 1000 } };
@@ -540,7 +585,12 @@ function talkSetup(n, lang, who, slow, lite) {
 const talkUse = new Map();   // uid -> { day, n, last } (shu Worker nusxasi xotirasida)
 async function talk(req, env) {
   const out = (o, status = 200) => Response.json(o, { status, headers: CORS });
-  if (req.method === "GET") return out({ on: !!env.GEMINI_KEY });
+  if (req.method === "GET") {
+    if (!env.GEMINI_KEY) return out({ on: false });
+    const o = { on: true, who: Object.keys(TALK_WHO).map(k => [k, TALK_WHO[k][0], TALK_WHO[k][1]]) };
+    if (new URL(req.url).searchParams.has("voices")) { const jv = await jaVoices(env); o.now = Object.fromEntries(Object.keys(TALK_WHO).map(k => [k, voiceOf(jv, k)])); o.f = jv.f.map(v => [v.id, v.d]); o.m = jv.m.map(v => [v.id, v.d]); if (!jv.f.length) o.err = JV_ERR; }
+    return out(o);
+  }
   if (req.method !== "POST") return out({ err: "method" }, 405);
   if (!env.GEMINI_KEY) return out({ err: "off" }, 503);
   const idToken = (req.headers.get("Authorization") || "").replace(/^Bearer /, "");
@@ -558,14 +608,15 @@ async function talk(req, env) {
     if (u.n >= TALK_DAY) return out({ err: "day" }, 429);
     if (Date.now() - u.last < 5000) return out({ err: "fast" }, 429);
   }
-  const setup = talkSetup(n, lang, v, !!b.slow, !!b.lite), now = Date.now();
+  const lv = Math.min(2, Math.max(0, Number(b.lite) || 0)), voice = lv === 0 ? voiceOf(await jaVoices(env).catch(() => ({ f: [], m: [] })), v) : "";
+  const setup = talkSetup(n, lang, v, !!b.slow, lv, voice), now = Date.now();
   const r = await fetch(`${globalThis.__GEM || "https://generativelanguage.googleapis.com"}/v1beta/auth_tokens`, {
     method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
     body: JSON.stringify({ uses: 1, newSessionExpireTime: new Date(now + 60e3).toISOString(), expireTime: new Date(now + (TALK_MIN * 60 + 45) * 1e3).toISOString(), bidiGenerateContentSetup: setup }) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok || !j.name) { console.error("talk token", r.status, JSON.stringify(j).slice(0, 400)); return out({ err: r.status === 429 ? "busy" : "token", code: r.status }, r.status === 429 ? 429 : 502); }
   if (!b.lite) { u.n++; u.last = now; talkUse.set(uid, u); if (talkUse.size > 5000) talkUse.clear(); }
-  return out({ token: j.name, model: TALK_MODEL, setup, min: TALK_MIN });
+  return out({ token: j.name, model: TALK_MODEL, setup, min: TALK_MIN, lv, voice: voice || TALK_WHO[v][2] });
 }
 
 const CORS = { "Access-Control-Allow-Origin": "https://mirai-nihongo.github.io", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, Authorization" };

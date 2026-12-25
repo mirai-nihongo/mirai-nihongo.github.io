@@ -36,3 +36,5 @@ Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulr
 - `bot/worker.js` → `/talk`: foydalanuvchini tekshirib, bitta suhbatga yetadigan qisqa muddatli token beradi. Ko'rsatma (prompt) token ichida qulflangan. Kalit faqat Cloudflare'dagi **GEMINI_KEY** yashirin sozlamasida turadi, repo'da yoki saytda EMAS.
 - GEMINI_KEY qo'yilmagan bo'lsa bo'lim saytda ko'rinmaydi.
 - Lug'at yoki grammatika o'zgarsa: `node tools/talk-data.mjs`, so'ng worker.js ni Cloudflare'ga qayta qo'ying.
+- Ovoz: `/talk` Google kutubxonasidan ja-JP (asl yapon) ovozlarini o'zi tanlaydi; `languageCode: "ja-JP"` shart, aks holda talaffuz en-US ga sozlanadi. Tanlangan ovozlar: `/talk?voices=1`. Qo'lda belgilash: worker'dagi `TALK_PIN`.
+- Tushuntirish tili = saytda tanlangan til (uz/ru/en), har biri uchun alohida ko'rsatma: `TALK_HELP`.

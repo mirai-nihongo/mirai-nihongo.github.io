@@ -1,16 +1,16 @@
 // Ovozli suhbat (#/talk): yaponcha gaplashib o'rganish. Suhbatdosh — Gemini Live; token va ko'rsatmani bot/worker.js (/talk) beradi.
 // Sayt hech qanday kalit saqlamaydi. Kalit Worker'ga qo'yilmagan bo'lsa bo'lim ko'rinmaydi.
 import { doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=52";
-import { GRAMMAR } from "./sentence-data.js?v=52";
-import { lessonTitle } from "./learn.js?v=52";
-import { BOT_URL } from "./tgbot.js?v=52";
-import { addPractice } from "./daily.js?v=52";
-import { esc } from "./ui.js?v=52";
-import { t, addT, LANG } from "./i18n.js?v=52";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=53";
+import { GRAMMAR } from "./sentence-data.js?v=53";
+import { lessonTitle } from "./learn.js?v=53";
+import { BOT_URL } from "./tgbot.js?v=53";
+import { addPractice } from "./daily.js?v=53";
+import { esc } from "./ui.js?v=53";
+import { t, addT, LANG } from "./i18n.js?v=53";
 addT({
   uz: { nav_talk: "Ovozli suhbat", tk_d: "Yaponcha gaplashib o'rganing", tk_h: "Yaponcha gaplashamiz", tk_sub: "Mavzuni tanlang va gapiring. Tushunmasangiz, o'zbekcha so'rang: tushuntirib beradi.",
-    tk_topic: "Nima haqida gaplashamiz?", tk_mix: "Aralash", tk_mix_d: "1–12 mavzular", tk_who: "Suhbatdosh", tk_f: "ゆき (ayol)", tk_m: "けん (erkak)", tk_speed: "Tezlik", tk_slow: "Sekin", tk_norm: "Odatiy", tk_go: "Suhbatni boshlash", tk_len: "Bitta suhbat {0} daqiqagacha. Quloqchin bilan yaxshiroq eshitiladi.",
+    tk_topic: "Nima haqida gaplashamiz?", tk_mix: "Aralash", tk_mix_d: "1–12 mavzular", tk_who: "Suhbatdosh", tk_f: "ayol", tk_m: "erkak", tk_speed: "Tezlik", tk_slow: "Sekin", tk_norm: "Odatiy", tk_go: "Suhbatni boshlash", tk_len: "Bitta suhbat {0} daqiqagacha. Quloqchin bilan yaxshiroq eshitiladi.",
     tk_priv: "Suhbatdosh sun'iy intellekt (Google Gemini) va ba'zan xato qilishi mumkin. Ovozingiz Google'ga yuboriladi va xizmatni yaxshilash uchun ishlatilishi mumkin, shuning uchun shaxsiy ma'lumot aytmang.",
     tk_mic: "Mikrofonga ruxsat bering", tk_conn: "Ulanmoqda", tk_listen: "Sizni eshityapti", tk_speak: "Gapiryapti", tk_muted: "Mikrofon o'chiq", tk_mute: "Mikrofonni o'chirish", tk_unmute: "Mikrofonni yoqish", tk_end: "Tugatish", tk_type: "Yozib yuborish", tk_send: "Yuborish", tk_ph: "Yaponcha yoki o'zbekcha yozing",
     tk_q1: "Tushunmadim", tk_q2: "Sekinroq qaytaring", tk_q3: "Nima deyman?", tk_q4: "To'g'ri aytdimmi?", tk_words: "Mavzu so'zlari", tk_used: "{0} / {1} ishlatildi", tk_say1: "Gapiring yoki yozing",
@@ -18,7 +18,7 @@ addT({
     tk_e_mic: "Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida shu sayt uchun mikrofonni yoqing va qayta urining.", tk_e_nomic: "Mikrofon topilmadi.", tk_e_old: "Bu brauzerda ovozli suhbat ishlamaydi. Saytni Chrome yoki Safari'da oching.", tk_e_busy: "Hozir suhbatdosh band: bir vaqtda gaplashayotganlar ko'p. Bir-ikki daqiqadan keyin urinib ko'ring.",
     tk_e_day: "Bugungi suhbatlaringiz soni tugadi. Ertaga davom etamiz!", tk_e_off: "Bu bo'lim tez orada ishga tushadi.", tk_e_net: "Ulanib bo'lmadi. Internetni tekshirib, qayta urining.", tk_e_drop: "Aloqa uzildi.", tk_e_auth: "Qaytadan login qiling va yana urinib ko'ring.", tk_retry: "Qayta urinish" },
   en: { nav_talk: "Voice chat", tk_d: "Learn by speaking Japanese", tk_h: "Let's talk in Japanese", tk_sub: "Pick a topic and speak. If you get lost, ask in English and you'll get an explanation.",
-    tk_topic: "What shall we talk about?", tk_mix: "Mixed", tk_mix_d: "Lessons 1–12", tk_who: "Partner", tk_f: "ゆき (woman)", tk_m: "けん (man)", tk_speed: "Speed", tk_slow: "Slow", tk_norm: "Normal", tk_go: "Start talking", tk_len: "One conversation lasts up to {0} minutes. Headphones sound better.",
+    tk_topic: "What shall we talk about?", tk_mix: "Mixed", tk_mix_d: "Lessons 1–12", tk_who: "Partner", tk_f: "woman", tk_m: "man", tk_speed: "Speed", tk_slow: "Slow", tk_norm: "Normal", tk_go: "Start talking", tk_len: "One conversation lasts up to {0} minutes. Headphones sound better.",
     tk_priv: "Your partner is an AI (Google Gemini) and can make mistakes. Your voice is sent to Google and may be used to improve its services, so don't share personal information.",
     tk_mic: "Allow the microphone", tk_conn: "Connecting", tk_listen: "Listening to you", tk_speak: "Speaking", tk_muted: "Microphone is off", tk_mute: "Turn microphone off", tk_unmute: "Turn microphone on", tk_end: "End", tk_type: "Type instead", tk_send: "Send", tk_ph: "Type in Japanese or English",
     tk_q1: "I don't understand", tk_q2: "Again, slower", tk_q3: "What do I say?", tk_q4: "Was that right?", tk_words: "Lesson words", tk_used: "{0} / {1} used", tk_say1: "Speak or type",
@@ -26,7 +26,7 @@ addT({
     tk_e_mic: "The microphone is blocked. Allow it for this site in your browser settings and try again.", tk_e_nomic: "No microphone found.", tk_e_old: "Voice chat doesn't work in this browser. Open the site in Chrome or Safari.", tk_e_busy: "Your partner is busy: many people are talking right now. Try again in a minute or two.",
     tk_e_day: "You've used all of today's conversations. See you tomorrow!", tk_e_off: "This section opens soon.", tk_e_net: "Couldn't connect. Check your internet and try again.", tk_e_drop: "The connection dropped.", tk_e_auth: "Log in again and retry.", tk_retry: "Try again" },
   ru: { nav_talk: "Голосовой чат", tk_d: "Учитесь, говоря по-японски", tk_h: "Поговорим по-японски", tk_sub: "Выберите тему и говорите. Если что-то непонятно, спросите по-русски: вам объяснят.",
-    tk_topic: "О чём поговорим?", tk_mix: "Всё вместе", tk_mix_d: "Уроки 1–12", tk_who: "Собеседник", tk_f: "ゆき (жен.)", tk_m: "けん (муж.)", tk_speed: "Темп", tk_slow: "Медленно", tk_norm: "Обычно", tk_go: "Начать разговор", tk_len: "Один разговор до {0} минут. В наушниках слышно лучше.",
+    tk_topic: "О чём поговорим?", tk_mix: "Всё вместе", tk_mix_d: "Уроки 1–12", tk_who: "Собеседник", tk_f: "жен.", tk_m: "муж.", tk_speed: "Темп", tk_slow: "Медленно", tk_norm: "Обычно", tk_go: "Начать разговор", tk_len: "Один разговор до {0} минут. В наушниках слышно лучше.",
     tk_priv: "Собеседник — искусственный интеллект (Google Gemini), он может ошибаться. Ваш голос отправляется в Google и может использоваться для улучшения сервиса, поэтому не называйте личные данные.",
     tk_mic: "Разрешите доступ к микрофону", tk_conn: "Соединяем", tk_listen: "Слушает вас", tk_speak: "Говорит", tk_muted: "Микрофон выключен", tk_mute: "Выключить микрофон", tk_unmute: "Включить микрофон", tk_end: "Завершить", tk_type: "Написать", tk_send: "Отправить", tk_ph: "Пишите по-японски или по-русски",
     tk_q1: "Не понимаю", tk_q2: "Повторите медленнее", tk_q3: "Что мне сказать?", tk_q4: "Я правильно сказал(а)?", tk_words: "Слова урока", tk_used: "Использовано {0} / {1}", tk_say1: "Говорите или пишите",
@@ -37,13 +37,13 @@ addT({
 const WS = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=";
 const $ = s => document.querySelector(s), JA = /[\u3040-\u30ff\u4e00-\u9fff]/;
 const ls = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
-let C, call = null;
+let C, call = null, WHO = [["f", "ゆき", "f"], ["m", "けん", "m"]];   // [kalit, ism, jins] — ro'yxatni Worker beradi, har biri boshqa yapon ovozi
 export function initTalk(ctx) { C = ctx; }
 
 // Bo'lim yoqilganmi? (Worker'da kalit bormi) Natija keyingi ochilishgacha eslab qolinadi.
 export const talkOn = () => ls("talkOn", "") === "1";
 export async function checkTalk() {
-  try { const r = await fetch(BOT_URL + "/talk"), j = await r.json(); put("talkOn", j.on ? "1" : "0"); return !!j.on; } catch (e) { return talkOn(); }
+  try { const r = await fetch(BOT_URL + "/talk"), j = await r.json(); put("talkOn", j.on ? "1" : "0"); if (Array.isArray(j.who) && j.who.length) WHO = j.who; return !!j.on; } catch (e) { return talkOn(); }
 }
 
 /* ---------- Ovoz ---------- */
@@ -69,7 +69,7 @@ class Call {
     this.onState("conn");
     const url = URL.createObjectURL(new Blob([WORKLET], { type: "text/javascript" }));
     await this.ac.audioWorklet.addModule(url); URL.revokeObjectURL(url);
-    try { await this.open(false); } catch (e) { if (e && e.lite) await this.open(true); else throw e; }
+    for (let lv = 0; ; lv++) try { await this.open(lv); break; } catch (e) { if (!(e && e.lite) || this.over) throw e; }
     if (this.over) return this.free();
     const src = this.ac.createMediaStreamSource(this.mic), node = this.node = new AudioWorkletNode(this.ac, "mirai-mic", { numberOfOutputs: 0 });
     this.inp = this.ac.createAnalyser(); this.inp.fftSize = 256; src.connect(this.inp); src.connect(node); this.src = src;
@@ -79,15 +79,15 @@ class Call {
     try { this.lock = await navigator.wakeLock.request("screen"); } catch (e) {}
     this.tx({ realtimeInput: { text: "[The call has just started. Greet the learner in Japanese in one short sentence and ask your first simple question.]" } });
   }
-  async open(lite) {
+  async open(lv) {
     let r, j = {};
     try {
       const idt = await C.S.user.getIdToken();
-      r = await fetch(BOT_URL + "/talk", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + idt }, body: JSON.stringify({ n: this.n, lang: LANG(), who: this.who, slow: this.slow, lite }) });
+      r = await fetch(BOT_URL + "/talk", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + idt }, body: JSON.stringify({ n: this.n, lang: LANG(), who: this.who, slow: this.slow, lite: lv }) });
     } catch (e) { throw { k: "net" }; }
     try { j = await r.json(); } catch (e) { throw { k: "off" }; }
     if (!j.token) throw { k: { off: "off", auth: "auth", day: "day", busy: "busy", fast: "busy" }[j.err] || "net" };
-    this.min = j.min || 5;
+    this.min = j.min || 5; this.voice = `${j.voice || "?"} · ${lv}`;
     await new Promise((ok, no) => {
       const ws = this.ws = new WebSocket(WS + encodeURIComponent(j.token)); let ready = false;
       const tm = setTimeout(() => { if (!ready) { ws.onclose = null; ws.close(); no({ k: "net" }); } }, 15000);
@@ -99,7 +99,7 @@ class Call {
       ws.onclose = e => {
         clearTimeout(tm); console.info("talk ws", e.code, e.reason);
         const busy = /quota|exhaust|limit|concurren|overload|unavailable/i.test(e.reason || "");
-        if (!ready) return no(busy ? { k: "busy" } : { k: "net", lite: !lite && e.code !== 1006 });
+        if (!ready) return no(busy ? { k: "busy" } : { k: "net", lite: lv < 2 && e.code !== 1006 });
         if (!this.over) this.end(busy ? "busy" : "drop");
       };
     });
@@ -165,10 +165,11 @@ const mmss = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2
 export async function viewTalk(params) {
   const q = params && params.get("l"), pr = q !== null && q !== undefined && q !== "" && LESSONS.includes(+q) ? +q : null;
   S.n = pr !== null ? pr : +ls("tkN", "1"); if (S.n && !LESSONS.includes(S.n)) S.n = 1;
-  S.who = ls("tkWho", "f"); S.slow = ls("tkSlow", "1") === "1";
+  S.slow = ls("tkSlow", "1") === "1";
   C.loading();
   const [on, tot] = await Promise.all([checkTalk(), getDoc(doc(C.db, "users", C.S.user.uid, "meta", "talk")).then(d => d.exists() ? d.data() : null).catch(() => null)]);
   if (!/^#\/talk/.test(location.hash)) return;
+  S.who = ls("tkWho", "f"); if (!WHO.some(w => w[0] === S.who)) S.who = WHO[0][0];
   pick(on, tot);
 }
 function pick(on, tot, err) {
@@ -178,7 +179,7 @@ function pick(on, tot, err) {
     ${!on ? `<section class="card center"><p>${t("tk_e_off")}</p></section>` : `
     <section class="card"><h2>${t("tk_topic")}</h2>
       <div class="tk-list" id="tk-list">${[...LESSONS, 0].map(n => `<button type="button" data-n="${n}" class="${n === S.n ? "on" : ""}" aria-pressed="${n === S.n}"><b>${n || "全"}</b><span>${esc(n ? lessonTitle(n) : t("tk_mix"))}</span></button>`).join("")}</div>
-      <div class="tk-opt"><div><h3>${t("tk_who")}</h3>${seg("tk-who", [["f", t("tk_f")], ["m", t("tk_m")]], S.who)}</div><div><h3>${t("tk_speed")}</h3>${seg("tk-slow", [["1", t("tk_slow")], ["0", t("tk_norm")]], S.slow ? "1" : "0")}</div></div>
+      <div class="tk-opt"><div><h3>${t("tk_who")}</h3><div class="tk-ppl" id="tk-who">${WHO.map(([k, n, g]) => `<button type="button" data-v="${k}" class="${k === S.who ? "on" : ""}" aria-pressed="${k === S.who}"><b class="jp">${n}</b><small>${t(g === "m" ? "tk_m" : "tk_f")}</small></button>`).join("")}</div></div><div><h3>${t("tk_speed")}</h3>${seg("tk-slow", [["1", t("tk_slow")], ["0", t("tk_norm")]], S.slow ? "1" : "0")}</div></div>
       <button type="button" class="btn primary wide tk-go" id="tk-go">${t("tk_go")}</button>
       <p class="hint">${t("tk_len", 5)}</p></section>
     <p class="hint tk-priv">${t("tk_priv")}</p>`}
@@ -190,7 +191,7 @@ function pick(on, tot, err) {
 }
 
 function talkNow(tot) {
-  const seen = new Set(), words = VOCAB.filter(v => (S.n ? v.l === S.n : true) && !seen.has(v.kana) && seen.add(v.kana)), show = S.n ? words : [], name = S.who === "m" ? "けん" : "ゆき";
+  const seen = new Set(), words = VOCAB.filter(v => (S.n ? v.l === S.n : true) && !seen.has(v.kana) && seen.add(v.kana)), show = S.n ? words : [], name = (WHO.find(w => w[0] === S.who) || WHO[0])[1];
   C.page(`<div class="tk-call" data-st="conn">
     <div class="tk-head"><span class="tk-topic">${esc(topic(S.n))}</span><span class="tk-time" id="tk-time">0:00</span></div>
     <div class="tk-stage"><div class="tk-sun" id="tk-sun"><i></i><b class="jp">${name}</b></div><p class="tk-st" id="tk-st" role="status">${t("tk_conn")}</p></div>
@@ -243,7 +244,7 @@ function finish(c, sec, why, tot) {
   const total = { sec: ((tot && tot.sec) || 0) + sec, calls: ((tot && tot.calls) || 0) + (sec >= 5 ? 1 : 0) }, used = c.words.filter(v => c.used.has(v.id)), lines = c.log.filter(x => x.text.trim());
   C.page(`<div class="tk">
     <section class="card tk-fin"><h1>${t("tk_done")}</h1>${why ? `<p class="tk-err" role="alert">${esc(t("tk_e_" + why))}</p>` : ""}
-      <div class="tk-kpi"><div><b>${mmss(sec)}</b><span>${t("tk_time")}</span></div><div><b>${c.turns}</b><span>${t("tk_turns")}</span></div><div><b>${used.length}</b><span>${t("tk_wused")}</span></div></div>
+      <div class="tk-kpi"><div><b>${mmss(sec)}</b><span>${t("tk_time")}</span></div><div><b>${c.turns}</b><span>${t("tk_turns")}</span></div><div><b>${used.length}</b><span>${t("tk_wused")}</span></div></div>${C.S.profile && C.S.profile.isAdmin && c.voice ? `<p class="hint">🎙 ${esc(c.voice)}</p>` : ""}
       ${used.length ? `<h2>${t("tk_usedw")}</h2><div class="tk-ws">${used.map(v => `<span class="on"><b>${esc(v.kana)}</b> ${esc(v.uz)}</span>`).join("")}</div>` : ""}
       <div class="tk-act"><button type="button" class="btn primary" id="tk-again">${t("tk_again")}</button><button type="button" class="btn" id="tk-other">${t("tk_other")}</button>${S.n ? `<a class="btn ghost" href="#/learn/${S.n}">${t("tk_lesson")}</a>` : ""}</div></section>
     ${lines.length ? `<details class="card tk-script"><summary><b>${t("tk_script")}</b></summary><div class="tk-log open">${lines.map(x => `<p class="tk-b ${x.who}">${esc(x.text.trim())}</p>`).join("")}</div></details>` : ""}
