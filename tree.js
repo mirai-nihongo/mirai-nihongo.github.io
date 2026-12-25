@@ -1,11 +1,11 @@
 // Yangi yil archasi (願い): har kim tilak yozib o'yinchoq iladi.
 // tree/{id}: { s, c, at, h } — o'yinchoq (hamma ko'radi) · wishes/{id}: { t } — matn (faqat o'zi ham ilganlar o'qiydi)
 // wishOwn/{uid}: { ids } — kimniki ekani (faqat o'zi). Muallif hech bir ochiq hujjatda yo'q.
-import { ic } from "./icons.js?v=57";
+import { ic } from "./icons.js?v=58";
 import { doc, getDoc, updateDoc, deleteField, writeBatch, getDocs, collection, query, orderBy, limit, serverTimestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { art } from "./art.js?v=57";
-import { t, addT, LANG } from "./i18n.js?v=57";
-import { sheet, esc } from "./ui.js?v=57";
+import { art } from "./art.js?v=58";
+import { t, addT, LANG } from "./i18n.js?v=58";
+import { sheet, esc } from "./ui.js?v=58";
 
 let C;
 export function initTree(ctx) { C = ctx; }

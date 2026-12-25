@@ -1,18 +1,18 @@
 // Lug'at va Gaplar bo'limlari: sahifalar, test turlari, natija saqlash.
-import { ic, icT } from "./icons.js?v=57";
-import * as fx from "./fx.js?v=57";
+import { ic, icT } from "./icons.js?v=58";
+import * as fx from "./fx.js?v=58";
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=57";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=57";
-import { attachKana, normJP, toHira } from "./kana.js?v=57";
-import { t } from "./i18n.js?v=57";
-import { attemptPoints } from "./scoring.js?v=57";
-import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=57";
-import { kindUpd, kindLocal } from "./stats.js?v=57";
-import { srsUpd } from "./srs.js?v=57";
-import { addPractice } from "./daily.js?v=57";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=58";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=58";
+import { attachKana, normJP, toHira } from "./kana.js?v=58";
+import { t } from "./i18n.js?v=58";
+import { attemptPoints } from "./scoring.js?v=58";
+import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=58";
+import { kindUpd, kindLocal } from "./stats.js?v=58";
+import { srsUpd } from "./srs.js?v=58";
+import { addPractice } from "./daily.js?v=58";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }

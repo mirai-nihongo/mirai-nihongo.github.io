@@ -1,5 +1,5 @@
 // MIRAI service worker: versiyali fayllar keshdan (tez ochiladi), sahifa esa avval tarmoqdan (yangilanish darrov ko'rinadi).
-const CACHE = "mirai-?v=57";
+const CACHE = "mirai-?v=58";
 self.addEventListener("install", () => self.skipWaiting());
 self.addEventListener("activate", e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 const put = (req, res) => { if (res.ok && res.status === 200) { const c = res.clone(); caches.open(CACHE).then(x => x.put(req, c)).catch(() => {}); } return res; };

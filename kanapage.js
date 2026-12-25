@@ -1,10 +1,10 @@
 // Harflar (あ / ア): jadval, talaffuz, eslab qolish usuli va testlar.
-import { ic, icT } from "./icons.js?v=57";
-import { TABLE, KANA, CMAP, mnemo, looksLike, sndOf } from "./kana-data.js?v=57";
-import { runQuiz, registerKind, registerQt, loadStats, seg } from "./practice.js?v=57";
-import { t, addT, LANG } from "./i18n.js?v=57";
-import { sheet, esc, shuffle, playFile } from "./ui.js?v=57";
-import { slide } from "./fx.js?v=57";
+import { ic, icT } from "./icons.js?v=58";
+import { TABLE, KANA, CMAP, mnemo, looksLike, sndOf } from "./kana-data.js?v=58";
+import { runQuiz, registerKind, registerQt, loadStats, seg } from "./practice.js?v=58";
+import { t, addT, LANG } from "./i18n.js?v=58";
+import { sheet, esc, shuffle, playFile } from "./ui.js?v=58";
+import { slide } from "./fx.js?v=58";
 
 let C;
 export function initKana(ctx) { C = ctx; }

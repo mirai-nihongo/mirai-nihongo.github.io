@@ -1743,15 +1743,15 @@ main>.unit-tabs button:not(.on),main>.unit-tabs a:not(.on),.k-sets a:not(.on){ba
 
 /* --- Kirish sahifasi --- */
 .auth{min-height:70vh;gap:24px;grid-template-columns:1fr 420px;align-items:stretch}
-.auth-scene{border-radius:22px;background:#A9CBD8 url(img/scene-day.webp) 74% 100%/cover;padding:40px;color:#14304B;min-height:560px}
+.auth-scene{border-radius:22px;background:#A9CBD8 url(img/fuji-day.webp) 74% 100%/cover;padding:40px;color:#14304B;min-height:560px}
 .as-n{font:900 52px/1 var(--ui);margin:0 0 14px}.as-n span{font:600 34px var(--jp-serif);margin-left:8px}
 .as-t{font-size:18px;font-weight:700;line-height:1.5;max-width:24em;margin:0;text-wrap:pretty}
 .auth-card{padding:32px;align-self:center;width:100%}
-:root[data-theme="dark"] .auth-scene,:root[data-theme="dark"] .hub-scene{color:#fff;background-image:url(img/scene-night.webp);background-color:#17305A}
+:root[data-theme="dark"] .auth-scene,:root[data-theme="dark"] .hub-scene{color:#fff;background-image:url(img/fuji-night.webp);background-color:#17305A}
 @media (max-width:900px){.auth{grid-template-columns:1fr;gap:0;min-height:0}.auth-scene{min-height:320px}}
 
 /* --- Bosh sahifa: manzara + bugungi reja --- */
-.hub-scene{position:relative;min-height:340px;border-radius:22px;background:#A9CBD8 url(img/scene-day.webp) 50% 78%/cover;padding:34px 38px;margin:0 0 16px;color:#14304B}
+.hub-scene{position:relative;min-height:340px;border-radius:22px;background:#A9CBD8 url(img/fuji-day.webp) 50% 78%/cover;padding:34px 38px;margin:0 0 16px;color:#14304B}
 .hub-scene h1{margin:0 0 8px;font-size:40px;line-height:1.1;overflow-wrap:anywhere;max-width:11em}
 .hub-scene h1 small{display:block;font:600 20px/1.5 var(--jp-serif)}
 .hs-st{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0;font-size:16px;font-weight:500}.hs-st b{font-weight:900}
@@ -1797,14 +1797,14 @@ main>.unit-tabs button:not(.on),main>.unit-tabs a:not(.on),.k-sets a:not(.on){ba
   .kpis.row{flex-wrap:wrap;row-gap:12px;padding:14px 16px}
   .kpis:has(.kpi:nth-child(4)){display:grid;grid-template-columns:1fr 1fr;row-gap:14px}.kpis:has(.kpi:nth-child(4)) .kpi:nth-child(odd){border-left:0;padding-left:0}
   /* manzara */
-  .hub-scene{margin:-16px -12px 0;border-radius:0;min-height:276px;padding:14px 16px;background-image:url(img/scene-day-s.webp);background-position:50% 100%}
-  :root[data-theme="dark"] .hub-scene{background-image:url(img/scene-night-s.webp)}
+  .hub-scene{margin:-16px -12px 0;border-radius:0;min-height:276px;padding:14px 16px;background-image:url(img/fuji-day-s.webp);background-position:50% 100%}
+  :root[data-theme="dark"] .hub-scene{background-image:url(img/fuji-night-s.webp)}
   .hub-scene h1{font-size:27px;max-width:56%;margin-bottom:4px}.hub-scene h1 small{font-size:16px}.hs-st{font-size:14px;gap:0 12px;max-width:44%}
   .flash+.hub-scene{margin-top:0}
   .today{position:relative;margin:-46px 0 12px;padding:14px 16px}
   .td-w{gap:5px}.td-w i{width:24px;height:24px}.td-s>span:last-child{font-size:13px}
-  .auth-scene{margin:-16px -12px 0;border-radius:0;min-height:0;height:calc(73vw + 74px);max-height:520px;padding:16px;background:linear-gradient(var(--sky) 72px,transparent 130px),url(img/scene-day-s.webp) 50% 100%/100% auto no-repeat var(--sky);--sky:#92bccb}
-  :root[data-theme="dark"] .auth-scene{--sky:#142849;background-image:linear-gradient(var(--sky) 72px,transparent 130px),url(img/scene-night-s.webp);background-color:var(--sky)}
+  .auth-scene{margin:-16px -12px 0;border-radius:0;min-height:0;height:calc(73vw + 74px);max-height:520px;padding:16px;background:linear-gradient(var(--sky) 72px,transparent 130px),url(img/fuji-day-s.webp) 50% 100%/100% auto no-repeat var(--sky);--sky:#92bccb}
+  :root[data-theme="dark"] .auth-scene{--sky:#142849;background-image:linear-gradient(var(--sky) 72px,transparent 130px),url(img/fuji-night-s.webp);background-color:var(--sky)}
   .as-n{font-size:32px;margin-bottom:8px}.as-n span{font-size:24px}.as-t{font-size:15px;line-height:1.4;max-width:none}
   .auth-card{position:relative;margin-top:-40px;padding:22px 18px}
   /* plakatlar */
@@ -1861,3 +1861,43 @@ body:has(main .modal:not([hidden])) .tabbar{display:none!important}
 @supports (color:oklch(from red l c h)){:root[data-theme="dark"] .acard{--p:oklch(from var(--c) .42 calc(c*.72 + .012) h)}}
 @media (max-width:640px){.top-in:has(#hd-login:not([hidden])) .brand-t{display:none!important}#hd-login{margin-left:0}}
 @media (max-width:350px){.langsw button{min-width:36px;padding:6px 6px}}
+
+/* ===================== v58: haqiqiy fotolar ===================== */
+/* Kartochka = xira foto fon (--b) + o'ngda tiniq foto + chapda yozuv uchun soya. Ustiga borilganda foto kattalashib, xiralashadi. */
+.acard,.lite .acard,:root[data-theme="dark"] .acard{--p:#1B2A3A;--dk:#142130;color:#fff;background:var(--p)}
+@supports (color:oklch(from red l c h)){.acard,.lite .acard,:root[data-theme="dark"] .acard{--dk:oklch(from var(--c) .27 calc(c*.55 + .012) h);--p:var(--dk)}}
+.acard::before{content:"";position:absolute;inset:-2px;z-index:-3;border-radius:0;width:auto;aspect-ratio:auto;background:var(--b) 50%/cover no-repeat;opacity:1!important}
+.acard::after{content:"";position:absolute;inset:-2px;z-index:-1;border-radius:0;width:auto;aspect-ratio:auto;transform:none!important;opacity:1!important;
+  background:linear-gradient(90deg,var(--dk) 0,color-mix(in srgb,var(--dk) 82%,transparent) 38%,color-mix(in srgb,var(--dk) 22%,transparent) 64%,transparent 90%)}
+.acard .art,.hub-card .art,.learn-hero .art,.k-first .art,.hub-grid.c5>.hub-card:last-child:nth-child(odd) .art{z-index:-2;right:0;bottom:0;top:0;width:74%;height:100%;object-fit:cover;object-position:50% 50%;transform-origin:60% 50%;
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 52%);mask-image:linear-gradient(90deg,transparent 0,#000 52%);transition:transform .4s ease,filter .4s ease,opacity .2s}
+.learn-hero .art{width:66%}.k-first .art{width:62%}
+.hub-grid.c5>.hub-card:last-child:nth-child(odd) .art{width:60%}
+.hc-t,.hc-k,.hc-d,.hc-p,.learn-hero b,.learn-hero small,.k-first b,.k-first small{text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.hc-k,.learn-hero b i,.ln-n,:root[data-theme="dark"] .hc-k,:root[data-theme="dark"] .ln-n{color:#fff;opacity:.88}.hc-d,.learn-hero small,.k-first small{color:#fff;opacity:.94}
+.hc-f .bar,:root[data-theme="dark"] .hc-f .bar{background:rgba(255,255,255,.3)}.hc-f .bar i,:root[data-theme="dark"] .hc-f .bar i{background:#fff}
+.acard .fv-h,.acard .score{text-shadow:none}
+@media (hover:hover){.acard:hover .art{transform:scale(1.12);filter:blur(5px)}}
+.acard:active .art,.acard.zoom .art{transform:scale(1.12);opacity:.35}
+.acard:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+/* Ichki sahifa va lentalardagi kichik fotolar */
+.hero-art,.hero.has-art .hero-art{object-fit:cover;border-radius:16px;width:168px;height:112px;animation:none}
+.strip-art,.fs-art{object-fit:cover!important;border-radius:12px;width:64px!important;height:48px!important;flex:none}
+.td-f{filter:none;opacity:1;color:var(--ink2)}.td-f .ic{width:34px;height:34px}.td-f.on{color:var(--act)}.td-f.on .ic path{fill:#FFC04D}
+/* Sahifa foni: juda xira foto */
+body{background:none}html{background:var(--paper)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(rgba(236,243,247,.80),rgba(236,243,247,.88)),url(data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBgCdASokABgAPrVMnkunJCKhqrgMAOAWiWIAnTOFAWqygDTLfDrG/C5yipEyhj9siunh1ebmN+hhEAAA/sMgYnLShxGPnA3HedaC343jmXCevmV0ZVsliI98bAHEDtT80A5IGHhJtU0b3WZQ4+XSsYcchbqW+F/uzB+eI17MyAFO1GmztVhrUEJbWjIHQqwwx7FAAAA=) 50%/cover no-repeat}
+:root[data-theme="dark"] body::before{background:linear-gradient(rgba(13,22,33,.60),rgba(13,22,33,.78)),url(data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQBACdASokABgAPrVQoEunJKMhqqoA4BaJZQCxH+3CL5XIe4VVe13FyQI8g4T4QAD+uRebNxXUt9Cech+DZ55ftUd+U6R0KQg5XttyX35EdTLrMw8bfM6xMpX4NdN6wxWbPpzNWinizhhAAAA=) 50%/cover no-repeat}
+/* Manzara */
+.hub-scene,.auth-scene{background-color:#8DBDF2;color:#10283F}
+.hub-scene{background-position:50% 40%}
+:root[data-theme="dark"] .hub-scene,:root[data-theme="dark"] .auth-scene{color:#fff;background-color:#22304A}
+:root[data-theme="dark"] .hub-scene h1,:root[data-theme="dark"] .hs-st,:root[data-theme="dark"] .hub-scene .link-btn,:root[data-theme="dark"] .as-n,:root[data-theme="dark"] .as-t{text-shadow:0 1px 8px rgba(8,16,30,.8)}
+@media (max-width:640px){
+  .hero-art,.hero.has-art .hero-art{width:112px;height:84px;border-radius:14px}
+  .hub-scene{background-image:url(img/fuji-day-s.webp)}
+  .auth-scene{--sky:#8DBEFC;height:calc(71vw + 58px);background:linear-gradient(var(--sky) 58px,transparent 110px),url(img/fuji-day-s.webp) 50% 100%/100% auto no-repeat var(--sky)}
+  :root[data-theme="dark"] .auth-scene{--sky:#2C3E60;background:linear-gradient(var(--sky) 58px,transparent 110px),url(img/fuji-night-s.webp) 50% 100%/100% auto no-repeat var(--sky)}
+  .hub-card .art,.hub-grid.c5>.hub-card .art{width:80%}
+}
+@media (prefers-reduced-motion:reduce){.acard .art{transition:none}.acard:hover .art{transform:none}}

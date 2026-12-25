@@ -51,5 +51,10 @@ Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulr
 - Ranglar `style.css` boshidagi `:root` da (kunduz/tun). `--act` faqat asosiy tugma foni, `--red` matndagi qizil, `--solid` tanlangan holat.
 - Shrift: Zen Maru Gothic (hamma yozuv, 3 til) va Klee One (o'rganiladigan kana/kanji, maktab darsligidagi shakl).
 - `icons.js`: Lucide belgilari, `ic("sound")`. Sayt tugma va sarlavhalarida emoji ishlatilmaydi (o'quv kartochkalaridagi rasm-emoji bundan mustasno).
-- `img/scene-*.webp`: bosh sahifa va kirish manzarasi (kunduz/tun; `-s` telefon uchun).
 - Telefonda pastki menyu `#tabbar`; til va mavzu tugmalari foydalanuvchi menyusida (`#um-set`).
+
+## v58: haqiqiy fotolar
+- AI chizgan rasmlar olib tashlandi. Hamma fotolar Pexels'dan (Pexels License: bepul, muallif ko'rsatish shart emas). Manba: `https://www.pexels.com/photo/<raqam>/`.
+- Kartochkalar (`img/ph/*.webp`): learn: 33229953, kana: 1498273, talk: 7564375, kanji: 30960017, vocab: 5473023, sent: 33390911, read: 18848524, listen: 7241444, gram: 15830266, live: 38919504, history: 31267563, admin: 17634813, l1: 8190802, l2: 31827099, l3: 33341973, l4: 210528, l5: 23345456, l6: 31418932, l7: 6305599, l8: 33368124, l9: 9008841, l10: 31071006, l11: 39648515, l12: 34974797, write: 29583280, review: 9785146, friends: 7964140, contact: 5844847, search: 33388641, tree: 10674024. Manzara: kunduz 209798, tun 2451038 (`img/fuji-*.webp`, `-s` telefon uchun).
+- `art.js` dagi `BLUR`: har fotoning 20x14 nuqtali nusxasi, kartochkaning xira foni. Fotoni almashtirsangiz uni ham yangilang va fayl nomini o'zgartiring (service worker keshi).
+- Kompyuterda ustiga borganda foto kattalashib xiralashadi (`filter: blur`), telefonda bosilganda faqat `opacity` ishlatiladi (yengil).

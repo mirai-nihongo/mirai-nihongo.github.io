@@ -1,7 +1,7 @@
 // Telegram bot bilan bog'lanish: Mini App ichida avtomatik ulash, saytdan esa "Telegramga ulash" tugmasi
-import { ic } from "./icons.js?v=57";
+import { ic } from "./icons.js?v=58";
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=57";
+import { t, addT } from "./i18n.js?v=58";
 
 export const BOT_USER = "learn_mirai_bot";   // @ belgisisiz
 export const BOT_URL = "https://mirai-bot.okabrat707.workers.dev";

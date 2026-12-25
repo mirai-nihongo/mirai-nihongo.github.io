@@ -1,14 +1,14 @@
 // Ovozli suhbat (#/talk): yaponcha gaplashib o'rganish. Suhbatdosh — Gemini Live; token va ko'rsatmani bot/worker.js (/talk) beradi.
 // Sayt hech qanday kalit saqlamaydi. Kalit Worker'ga qo'yilmagan bo'lsa bo'lim ko'rinmaydi.
-import { art } from "./art.js?v=57";
+import { art } from "./art.js?v=58";
 import { doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=57";
-import { GRAMMAR } from "./sentence-data.js?v=57";
-import { lessonTitle } from "./learn.js?v=57";
-import { BOT_URL } from "./tgbot.js?v=57";
-import { addPractice } from "./daily.js?v=57";
-import { esc } from "./ui.js?v=57";
-import { t, addT, LANG } from "./i18n.js?v=57";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=58";
+import { GRAMMAR } from "./sentence-data.js?v=58";
+import { lessonTitle } from "./learn.js?v=58";
+import { BOT_URL } from "./tgbot.js?v=58";
+import { addPractice } from "./daily.js?v=58";
+import { esc } from "./ui.js?v=58";
+import { t, addT, LANG } from "./i18n.js?v=58";
 addT({
   uz: { nav_talk: "Ovozli suhbat", tk_d: "Yaponcha gaplashib o'rganing", tk_h: "Yaponcha gaplashamiz", tk_sub: "Mavzuni tanlang va gapiring. Tushunmasangiz, o'zbekcha so'rang: tushuntirib beradi.",
     tk_topic: "Nima haqida gaplashamiz?", tk_mix: "Aralash", tk_mix_d: "1–12 mavzular", tk_who: "Suhbatdosh", tk_f: "ayol", tk_m: "erkak", tk_speed: "Tezlik", tk_slow: "Sekin", tk_norm: "Odatiy", tk_go: "Suhbatni boshlash", tk_len: "Bitta suhbat {0} daqiqagacha. Quloqchin bilan yaxshiroq eshitiladi.",
@@ -42,7 +42,7 @@ let C, call = null, WHO = [["f", "ゆき", "f"], ["m", "けん", "m"]];   // [ka
 export function initTalk(ctx) { C = ctx; }
 
 // Bo'lim yoqilganmi? (Worker'da kalit bormi) Natija keyingi ochilishgacha eslab qolinadi.
-export const talkOn = () => ls("talkOn", "") === "1";
+export const talkOn = () => ls("talkOn", "1") === "1";
 export async function checkTalk() {
   try { const r = await fetch(BOT_URL + "/talk"), j = await r.json(); put("talkOn", j.on ? "1" : "0"); if (Array.isArray(j.who) && j.who.length) WHO = j.who; return !!j.on; } catch (e) { return talkOn(); }
 }

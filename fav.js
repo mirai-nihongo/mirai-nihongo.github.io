@@ -1,6 +1,6 @@
 // Sevimli bo'limlar: sarlavha yonidagi yulduzcha. users/{uid}/meta/fav: { list: ["kanji", ...] } — oxirgi belgilangani birinchi.
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=57";
+import { t, addT } from "./i18n.js?v=58";
 addT({
   uz: { fv_h: "Sevimli bo'limlar", fv_add: "Bosh sahifada tepaga qo'yish", fv_del: "Tepadan olish", fv_on: "Bu bo'lim endi bosh sahifada eng tepada turadi", fv_off: "Bo'lim odatdagi joyiga qaytdi", fv_err: "Saqlanmadi. Internetni tekshirib, qayta bosing." },
   en: { fv_h: "Favourite sections", fv_add: "Put at the top of the home page", fv_del: "Remove from the top", fv_on: "This section is now at the top of the home page", fv_off: "The section is back in its usual place", fv_err: "Not saved. Check your internet and tap again." },
