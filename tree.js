@@ -1,10 +1,11 @@
 // Yangi yil archasi (願い): har kim tilak yozib o'yinchoq iladi.
 // tree/{id}: { s, c, at, h } — o'yinchoq (hamma ko'radi) · wishes/{id}: { t } — matn (faqat o'zi ham ilganlar o'qiydi)
 // wishOwn/{uid}: { ids } — kimniki ekani (faqat o'zi). Muallif hech bir ochiq hujjatda yo'q.
+import { ic } from "./icons.js?v=57";
 import { doc, getDoc, updateDoc, deleteField, writeBatch, getDocs, collection, query, orderBy, limit, serverTimestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { art } from "./art.js?v=56";
-import { t, addT, LANG } from "./i18n.js?v=56";
-import { sheet, esc } from "./ui.js?v=56";
+import { art } from "./art.js?v=57";
+import { t, addT, LANG } from "./i18n.js?v=57";
+import { sheet, esc } from "./ui.js?v=57";
 
 let C;
 export function initTree(ctx) { C = ctx; }
@@ -99,7 +100,7 @@ export const season = () => { const d = new Date(), m = d.getMonth(), x = d.getD
 export async function treeBanner() {
   if (!season()) return "";
   try { const n = (await getCountFromServer(collection(C.db, "tree"))).data().count;
-    return `<a class="tr-ban" href="#/tree">${art("tree", "strip-art")}<span><b>${t("tr_ban")}</b><small>${n ? t("tr_ban_n", n) : t("tr_ban_0")}</small></span><span class="btn sm">${t("tr_add")} →</span></a>`;
+    return `<a class="tr-ban" href="#/tree">${art("tree", "strip-art")}<span><b>${t("tr_ban")}</b><small>${n ? t("tr_ban_n", n) : t("tr_ban_0")}</small></span><span class="btn sm">${t("tr_add")}</span></a>`;
   } catch (e) { return ""; }
 }
 
@@ -114,16 +115,16 @@ const q = s => document.querySelector(s);
 function draw(fresh) {
   const W = NOW, n = W.length, g = GOALS.findIndex(x => n < x), mine = W.filter(w => own.includes(w.id));
   const pages = Math.max(1, Math.ceil(n / PER)), end = n - pageNo * PER, from = Math.max(0, end - PER), show = W.slice(from, end), y = window.scrollY;
-  C.page(`<section class="tr-top"><h1>${t("tr_h")} · 願いの木</h1><p class="muted">${t("tr_sub")}</p></section>
+  C.page(`<section class="tr-top"><h1>${t("tr_h")} <span class="h-jp" lang="ja">願いの木</span></h1><p class="muted">${t("tr_sub")}</p></section>
   <div class="tr-wrap"><div class="tr-scene" id="tr-scene"><div class="tr-cam" id="tr-cam">${SCENE}${n >= GOALS[2] ? FIRE : ""}<div class="tr-tree">${TREE(n)}
     ${show.map((w, i) => { const [x, yy] = SLOTS[(from + i) % PER]; return `<button type="button" class="tr-toy ${own.includes(w.id) ? "me" : ""} ${w.id === fresh ? "new" : ""}" data-w="${w.id}" style="left:${x.toFixed(1)}%;top:${(yy / 1.12).toFixed(1)}%;--t:${(3.4 + (i * 37 % 20) / 10).toFixed(1)}s;--o:-${(i * 53 % 40) / 10}s" aria-label="${t("tr_toy")} ${from + i + 1}">${toy(w.s, w.c)}</button>`; }).join("")}</div>${GIFTS}</div>
     <div class="tr-over" id="tr-over" hidden></div>
-    ${pages > 1 ? `<div class="tr-pg"><button class="btn sm" id="tr-o" ${pageNo + 1 >= pages ? "disabled" : ""}>← ${t("tr_older")}</button><button class="btn sm" id="tr-nw" ${pageNo ? "" : "disabled"}>${t("tr_newer")} →</button></div>` : ""}</div>
+    ${pages > 1 ? `<div class="tr-pg"><button class="btn sm" id="tr-o" ${pageNo + 1 >= pages ? "disabled" : ""}>← ${t("tr_older")}</button><button class="btn sm" id="tr-nw" ${pageNo ? "" : "disabled"}>${t("tr_newer")}</button></div>` : ""}</div>
   <aside class="tr-side"><div class="card"><b>${g < 0 ? t("tr_g3", n) : t("tr_g" + g, GOALS[g] - n)}</b><span class="bar"><i style="width:${g < 0 ? 100 : Math.round(100 * n / GOALS[g])}%"></i></span>
-      ${own.length ? "" : `<p class="muted small">🔒 ${t("tr_locked")}</p>`}
-      ${own.length < MAXW ? `<button class="btn primary wide" id="tr-add">✍️ ${t(own.length ? "tr_more" : "tr_add")}</button>` : `<p class="muted small">${t("tr_full")}</p>`}
-      ${own.length && n > mine.length ? `<button class="btn wide" id="tr-r">🎲 ${t("tr_rnd")}</button>` : ""}<button class="btn ghost wide" id="tr-s">📣 ${t("tr_share")}</button></div>
-    ${mine.length ? `<div class="card tr-mine">${mine.map(w => `<button type="button" data-w="${w.id}">${toy(w.s, w.c)}<span data-mt="${w.id}">${t("tr_mine")}</span><b>❤️ ${Object.keys(w.h).length}</b></button>`).join("")}</div>` : ""}</aside></div>`, "tree");
+      ${own.length ? "" : `<p class="muted small">${t("tr_locked")}</p>`}
+      ${own.length < MAXW ? `<button class="btn primary wide" id="tr-add">${t(own.length ? "tr_more" : "tr_add")}</button>` : `<p class="muted small">${t("tr_full")}</p>`}
+      ${own.length && n > mine.length ? `<button class="btn wide" id="tr-r">${t("tr_rnd")}</button>` : ""}<button class="btn ghost wide" id="tr-s">${t("tr_share")}</button></div>
+    ${mine.length ? `<div class="card tr-mine">${mine.map(w => `<button type="button" data-w="${w.id}">${toy(w.s, w.c)}<span data-mt="${w.id}">${t("tr_mine")}</span><b>${ic("heart")} ${Object.keys(w.h).length}</b></button>`).join("")}</div>` : ""}</aside></div>`, "tree");
   if (fresh || pageNo) window.scrollTo(0, y);
   mine.forEach(async w => { try { const x = await textOf(w.id), e = q(`[data-mt="${w.id}"]`); if (e && x) e.textContent = x; } catch (e) {} });
   document.querySelectorAll("[data-w]").forEach(b => b.onclick = () => zoom(b.dataset.w));
@@ -156,8 +157,8 @@ async function zoom(id, head = "") {
   const mine = own.includes(id), me = C.S.user.uid;
   const put = (first) => {
     const n = Object.keys(w.h).length;
-    ov.innerHTML = `<button type="button" class="tr-x" data-close aria-label="×">×</button>${head ? `<h2 class="tr-hd">${head}</h2>` : ""}<div class="tr-ema ${first ? "in" : ""}"><i aria-hidden="true"></i>${locked ? `<p class="lk">🔒 ${t("tr_lock")}</p><small>${t("tr_lock_d")}</small>` : `<p>${esc(tx)}</p>`}</div>
-      <div class="tr-act">${locked ? `<button class="btn primary" data-a>✍️ ${t("tr_add")}</button>` : mine ? `<span class="tr-ct">❤️ ${n}</span><button class="btn sm" data-e>${t("tr_edit")}</button>` : `<button class="btn ${w.h[me] ? "primary" : ""}" data-h aria-pressed="${!!w.h[me]}">❤️ ${n || t("tr_like")}</button><button class="btn" data-r>🎲 ${t("tr_rnd")}</button>`}
+    ov.innerHTML = `<button type="button" class="tr-x" data-close aria-label="×">×</button>${head ? `<h2 class="tr-hd">${head}</h2>` : ""}<div class="tr-ema ${first ? "in" : ""}"><i aria-hidden="true"></i>${locked ? `<p class="lk">${t("tr_lock")}</p><small>${t("tr_lock_d")}</small>` : `<p>${esc(tx)}</p>`}</div>
+      <div class="tr-act">${locked ? `<button class="btn primary" data-a>${t("tr_add")}</button>` : mine ? `<span class="tr-ct">${ic("heart")} ${n}</span><button class="btn sm" data-e>${t("tr_edit")}</button>` : `<button class="btn ${w.h[me] ? "primary" : ""}" data-h aria-pressed="${!!w.h[me]}">${ic("heart")} ${n || t("tr_like")}</button><button class="btn" data-r>${t("tr_rnd")}</button>`}
       ${mine || C.S.profile.isAdmin ? `<button class="btn sm ghost" data-d>${t("tr_del")}</button>` : ""}</div>`;
     const on = (k, f) => { const e = ov.querySelector(`[data-${k}]`); if (e) e.onclick = f; };
     on("a", () => edit()); on("e", () => edit(w, tx)); on("r", () => { let x = rnd(), i = 0; while (x === id && i++ < 9) x = rnd(); zoom(x); });
@@ -168,7 +169,7 @@ async function zoom(id, head = "") {
   const close = () => { zid++; ov.hidden = true; ov.innerHTML = ""; cam.style.transform = ""; sc.classList.remove("zoomed"); };
   ov.onclick = e => { if (e.target === ov || e.target.closest("[data-close]")) close(); };
 }
-function burst(b) { if (!b || !b.animate || document.documentElement.classList.contains("lite")) return; for (let i = 0; i < 6; i++) { const e = document.createElement("span"); e.className = "tr-hrt"; e.textContent = "❤️"; b.append(e); e.animate([{ transform: "translate(-50%,0) scale(.6)", opacity: 1 }, { transform: `translate(${-50 + (i - 2.5) * 46}%,${-46 - (i % 3) * 16}px) scale(1)`, opacity: 0 }], { duration: 800 + i * 60, easing: "ease-out" }).onfinish = () => e.remove(); } }
+function burst(b) { if (!b || !b.animate || document.documentElement.classList.contains("lite")) return; for (let i = 0; i < 6; i++) { const e = document.createElement("span"); e.className = "tr-hrt"; e.innerHTML = ic("heart"); b.append(e); e.animate([{ transform: "translate(-50%,0) scale(.6)", opacity: 1 }, { transform: `translate(${-50 + (i - 2.5) * 46}%,${-46 - (i % 3) * 16}px) scale(1)`, opacity: 0 }], { duration: 800 + i * 60, easing: "ease-out" }).onfinish = () => e.remove(); } }
 
 // ---------- Yozish ----------
 function edit(w, old = "") {
@@ -178,7 +179,7 @@ function edit(w, old = "") {
       <div class="tr-co" role="group" aria-label="${t("tr_color")}">${COL.map((x, i) => `<button type="button" data-c="${i}" style="--c:${x}" aria-label="${t("tr_color")} ${i + 1}"></button>`).join("")}</div></div></div>
     <label>${t("tr_t")}<textarea name="t" maxlength="140" rows="3" placeholder="${esc(t("tr_ph"))}">${esc(old)}</textarea></label>
     <div class="tr-tpl">${(TPL[LANG()] || TPL.uz).map(x => `<button type="button" class="chip-btn" data-x="${esc(x)}">${esc(x)}</button>`).join("")}${TPJ.map(([x, g]) => `<button type="button" class="chip-btn" data-x="${esc(x)}"><b class="jp">${x}</b> <small>${esc(g[LANG()] || g.uz)}</small></button>`).join("")}</div>
-    <p class="muted small">🎭 ${t("tr_see")}</p><div id="tr-e"></div><button class="btn primary wide">${t(w ? "tr_save" : "tr_hang")}</button></form>`, { cls: "tr-m" });
+    <p class="muted small">${t("tr_see")}</p><div id="tr-e"></div><button class="btn primary wide">${t(w ? "tr_save" : "tr_hang")}</button></form>`, { cls: "tr-m" });
   const f = m.querySelector("#tr-f"), pv = () => { m.querySelector("#tr-pv").innerHTML = toy(s, c); f.querySelectorAll("[data-s]").forEach(b => { b.classList.toggle("on", +b.dataset.s === s); b.innerHTML = toy(+b.dataset.s, c); }); f.querySelectorAll("[data-c]").forEach(b => b.classList.toggle("on", +b.dataset.c === c)); };
   pv();
   f.onclick = e => { const b = e.target.closest("[data-s],[data-c],[data-x]"); if (!b) return; if (b.dataset.s) s = +b.dataset.s; if (b.dataset.c) c = +b.dataset.c;
@@ -193,7 +194,7 @@ function edit(w, old = "") {
       if (w) { b.update(D("tree", id), { s, c }); b.set(D("wishes", id), { t: tx }); }
       else { b.set(D("tree", id), { s, c, at: serverTimestamp(), h: {} }); b.set(D("wishes", id), { t: tx }); b.set(D("wishOwn", C.S.user.uid), { ids: [...own, id] }); }
       await b.commit(); texts[id] = tx; m.close(); pageNo = 0; NOW = await load(); draw(id);
-      if (!w) setTimeout(() => { if (!q("#tr-scene") || q(".modal")) return; const r = rnd(); if (r) zoom(r, t("tr_gift")); else { const k = sheet(`<div class="center"><h2>${t("tr_first")}</h2><button class="btn primary" id="tr-s2">📣 ${t("tr_share")}</button></div>`); k.querySelector("#tr-s2").onclick = share; } }, 1900);
+      if (!w) setTimeout(() => { if (!q("#tr-scene") || q(".modal")) return; const r = rnd(); if (r) zoom(r, t("tr_gift")); else { const k = sheet(`<div class="center"><h2>${t("tr_first")}</h2><button class="btn primary" id="tr-s2">${t("tr_share")}</button></div>`); k.querySelector("#tr-s2").onclick = share; } }, 1900);
     } catch (x) { go.disabled = false; err(t("tr_err", x.message)); }
   };
 }

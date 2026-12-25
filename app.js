@@ -1,4 +1,5 @@
 // MIRAI 未来 — GitHub Pages + Firebase (Auth + Firestore)
+import { ic } from "./icons.js?v=57";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
@@ -8,47 +9,47 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=56";
-import { KANJI } from "./kanji-data.js?v=56";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=56";
-import { READINGS } from "./reading-data.js?v=56";
-import { GQ } from "./grammar-data.js?v=56";
-import { LISTEN } from "./listen-data.js?v=56";
-import { VOCAB } from "./vocab-data.js?v=56";
-import { SENTENCES } from "./sentence-data.js?v=56";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=56";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=56";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=56";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=56";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=56";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=57";
+import { KANJI } from "./kanji-data.js?v=57";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=57";
+import { READINGS } from "./reading-data.js?v=57";
+import { GQ } from "./grammar-data.js?v=57";
+import { LISTEN } from "./listen-data.js?v=57";
+import { VOCAB } from "./vocab-data.js?v=57";
+import { SENTENCES } from "./sentence-data.js?v=57";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=57";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=57";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=57";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=57";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=57";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=56";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=56";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=56";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=56";
-import * as fx from "./fx.js?v=56";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=56";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=56";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=56";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=56";
-import { initWrite, viewWrite } from "./write.js?v=56";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=56";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=56";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=56";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=56";
-import { art, tint, heroArt } from "./art.js?v=56";
-import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=56";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=56";
-import { sheet } from "./ui.js?v=56";
-import { KANA } from "./kana-data.js?v=56";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=56";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=57";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=57";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=57";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=57";
+import * as fx from "./fx.js?v=57";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=57";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=57";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=57";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=57";
+import { initWrite, viewWrite } from "./write.js?v=57";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=57";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=57";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=57";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=57";
+import { art, tint, heroArt } from "./art.js?v=57";
+import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=57";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=57";
+import { sheet } from "./ui.js?v=57";
+import { KANA } from "./kana-data.js?v=57";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=57";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
 addT({
-  uz: { ny_before: "Yangi yil yaqin! Yaponlar shunday tilaydi: «Yaxshi yil kutib oling». Bayram oldidan bir-ikki test yechib qo'ying ❄️", ny_after: "Yangi yil muborak! Yaponcha tabrik shunday. Yangi yilda har kuni ozgina — kanji o'zi yodlanib boradi ✨" },
-  en: { ny_before: "New Year is close! This is how Japanese wish “have a good year”. Squeeze in a test or two before the holidays ❄️", ny_after: "Happy New Year! That's the Japanese greeting. A little every day this year and the kanji will stick ✨" },
-  ru: { ny_before: "Скоро Новый год! Так японцы желают «хорошо встретить год». Пройдите пару тестов перед праздником ❄️", ny_after: "С Новым годом! Так звучит японское поздравление. Понемногу каждый день — и кандзи запомнятся сами ✨" },
+  uz: { ny_before: "Yangi yil yaqin! Yaponlar shunday tilaydi: «Yaxshi yil kutib oling». Bayram oldidan bir-ikki test yechib qo'ying", ny_after: "Yangi yil muborak! Yaponcha tabrik shunday. Yangi yilda har kuni ozgina — kanji o'zi yodlanib boradi" },
+  en: { ny_before: "New Year is close! This is how Japanese wish “have a good year”. Squeeze in a test or two before the holidays", ny_after: "Happy New Year! That's the Japanese greeting. A little every day this year and the kanji will stick" },
+  ru: { ny_before: "Скоро Новый год! Так японцы желают «хорошо встретить год». Пройдите пару тестов перед праздником", ny_after: "С Новым годом! Так звучит японское поздравление. Понемногу каждый день — и кандзи запомнятся сами" },
 });
 
 // ---------------- Sozlamalar ----------------
@@ -122,24 +123,25 @@ function overview(ks) {
 }
 
 // ---------------- Header ----------------
+const PH = matchMedia("(max-width:640px)"); PH.addEventListener("change", () => renderHeader(curActive));
 function renderHeader(active) {
   const me = S.profile;
   // Asosiy sahifada menyu yo'q; bo'lim ichida — "← Asosiy", bo'lim nomi va bo'lim ichki qismlari
   const SEC = {
-    learn: ["学", t("nav_learn"), [["learn", "#/learn", "📚 " + t("learn_lessons")], ["kana", "#/kana", "あ " + t("nav_kana")], ["study", "#/study", "漢字 " + t("learn_kanji")], ["vocab-list", "#/vocab?v=list", "語彙 " + t("sub_words")], ["sent-list", "#/sent?v=list", "文 " + t("sub_grammar")], ["gram-list", "#/gram?v=list", "文法 " + t("sub_rules")]]],
-    kanji: ["漢字", t("nav_kanji"), [["kanji", "#/kanji", "✍️ " + t("sub_test")], ["study", "#/study", "🗂 " + t("nav_study")], ["write", "#/write", "🖌 " + t("w_nav")]]],
-    kana: ["あ", t("nav_kana"), [["kana", "#/kana", "📋 " + t("k_chart")], ["kana-test", "#/kana?v=test", "✍️ " + t("k_test")], ["kana-write", "#/write?s=h", "🖌 " + t("w_nav")]]],
+    learn: ["学", t("nav_learn"), [["learn", "#/learn", t("learn_lessons")], ["kana", "#/kana", t("nav_kana")], ["study", "#/study", t("learn_kanji")], ["vocab-list", "#/vocab?v=list", t("sub_words")], ["sent-list", "#/sent?v=list", t("sub_grammar")], ["gram-list", "#/gram?v=list", t("sub_rules")]]],
+    kanji: ["漢字", t("nav_kanji"), [["kanji", "#/kanji", t("sub_test")], ["study", "#/study", t("nav_study")], ["write", "#/write", t("w_nav")]]],
+    kana: ["あ", t("nav_kana"), [["kana", "#/kana", t("k_chart")], ["kana-test", "#/kana?v=test", t("k_test")], ["kana-write", "#/write?s=h", t("w_nav")]]],
     review: ["復習", t("nav_review"), []],
     search: ["探", t("s_h"), []],
     tree: ["願", t("tr_nav"), []],
     talk: ["話", t("nav_talk"), []],
     try: ["試", t("try_btn"), []],
     app: ["未", t("pwa_btn"), []],
-    vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", "✍️ " + t("sub_test")], ["vocab-list", "#/vocab?v=list", "📖 " + t("sub_words")]]],
-    sent: ["文", t("nav_sent"), [["sent", "#/sent", "✍️ " + t("sub_test")], ["sent-list", "#/sent?v=list", "📖 " + t("sub_grammar")]]],
+    vocab: ["語彙", t("nav_vocab"), [["vocab", "#/vocab", t("sub_test")], ["vocab-list", "#/vocab?v=list", t("sub_words")]]],
+    sent: ["文", t("nav_sent"), [["sent", "#/sent", t("sub_test")], ["sent-list", "#/sent?v=list", t("sub_grammar")]]],
     read: ["読解", t("nav_read"), []],
-    gram: ["文法", t("nav_gram"), [["gram", "#/gram", "✍️ " + t("sub_test")], ["gram-list", "#/gram?v=list", "📖 " + t("sub_rules")]]],
-    listen: ["聴解", t("nav_listen"), [["listen", "#/listen", "🎧 " + t("sub_test")], ...(S.profile && S.profile.isAdmin ? [["listen-rec", "#/listen?v=rec", "🎙 " + t("sub_rec")]] : [])]],
+    gram: ["文法", t("nav_gram"), [["gram", "#/gram", t("sub_test")], ["gram-list", "#/gram?v=list", t("sub_rules")]]],
+    listen: ["聴解", t("nav_listen"), [["listen", "#/listen", t("sub_test")], ...(S.profile && S.profile.isAdmin ? [["listen-rec", "#/listen?v=rec", t("sub_rec")]] : [])]],
     history: ["成績", t("nav_history"), []],
     admin: ["管理", t("nav_admin"), []],
     live: ["対戦", t("nav_live"), []],
@@ -158,28 +160,34 @@ function renderHeader(active) {
   if (active) { try { sessionStorage.setItem("lastSec", secName || ""); } catch (e) {} }
   const sec = me ? SEC[secName] : S.ready && secName ? (secName === "learn" ? ["学", t("nav_learn"), []] : SEC[secName]) : null;
   $("#nav").innerHTML = sec ? `
-    <a href="${me ? "#/" : "#/try"}" class="nav-back">← ${t("nav_home")}</a>
+    <a href="${me ? "#/" : "#/try"}" class="nav-back">${ic("left")}${t("nav_home")}</a>
     <span class="nav-sec"><b>${sec[0]}</b><span class="lbl">${esc(sec[1])}</span></span>
     ${sec[2].map(([k, h, l]) => `<a href="${h}" class="nav-sub ${active === k ? "on" : ""}">${l}</a>`).join("")}` : "";
-  $("#nav").classList.toggle("empty", !sec);
+  $("#nav").classList.toggle("empty", !sec); $("#nav").classList.toggle("one", !!sec && !sec[2].length);
+  // Telefonda asosiy bo'limlar pastki menyuda, til va mavzu esa foydalanuvchi menyusida
+  const TAB = [["hub", "#/", "home", t("nav_home")], ["learn", "#/learn", "learn", t("nav_learn")], ["review", "#/review", "review", t("nav_review")], ["friends", "#/friends", "friends", t("nav_friends")], ["profile", "#/profile", "user", t("nav_me")]];
+  const cur = active === "hub" ? "hub" : secName;
+  $("#tabbar").innerHTML = me ? TAB.map(([k, h, i, l]) => `<a href="${h}" data-k="${k}"${k === cur ? ' class="on" aria-current="page"' : ""}>${ic(i)}<span>${l}</span></a>`).join("") : "";
+  if (me && PH.matches) $("#um-set").append($("#langsw"), $("#themesw")); else { $("#nav").after($("#langsw")); $("#fr-btn").before($("#themesw")); }
   navFit();
   $("#usermenu").hidden = !me;
   const hl = $("#hd-login"); hl.hidden = !!me || !S.ready || !active; hl.textContent = t("login");
   $("#hd-search").hidden = !me; $("#hd-search").title = t("s_h"); $("#hd-search").setAttribute("aria-label", t("s_h"));
-  $("#um-app").textContent = "📲 " + t("pwa_btn"); $("#um-app").hidden = installed();
+  $("#um-app").textContent = t("pwa_btn"); $("#um-app").hidden = installed();
   document.documentElement.style.setProperty("--hh", $(".top").offsetHeight + "px"); // o'qish testidagi yopishqoq panel uchun
-  $("#fb-link").hidden = !me; $("#fb-link").textContent = "💬 " + t("fb_link");
-  $("#um-hist").textContent = "成績 · " + t("nav_history");
-  $("#um-pfx").hidden = !(me && me.top3); $("#um-pfx").textContent = "🏷 " + t("pfx_menu");
+  $("#fb-link").hidden = !me; $("#fb-link").textContent = t("fb_link");
+  $("#um-hist").textContent = t("nav_history");
+  $("#um-pfx").hidden = !(me && me.top3); $("#um-pfx").textContent = t("pfx_menu");
   if (me) $("#um-name").innerHTML = avaHTML({ uid: S.user.uid, ...me }, "xs") + `<span>${esc(me.username)}</span>`;
   $("#um-pw").textContent = t("change_pw");
-  $("#um-prof").textContent = "👤 " + t("nav_profile");
-  $("#um-ct").textContent = "✉️ " + t("nav_contact");
-  $("#um-fr").textContent = "👥 " + t("nav_friends");
+  $("#um-prof").textContent = t("nav_profile");
+  $("#um-ct").textContent = t("nav_contact");
+  $("#um-fr").textContent = t("nav_friends");
   frBadge();
   $("#logout").textContent = t("logout");
   const dark = document.documentElement.dataset.theme === "dark";
-  $("#themesw").textContent = dark ? "☀️" : "🌙";
+  $("#themesw").innerHTML = ic(dark ? "sun" : "moon"); $("#themesw").setAttribute("aria-label", t(dark ? "theme_light" : "theme_dark"));
+  document.querySelector('meta[name="theme-color"]').content = dark ? "#152230" : "#FFFFFF";
   $("#themesw").title = t(dark ? "theme_light" : "theme_dark");
   $("#langsw").innerHTML = LANGS.map(l => `<button type="button" data-lang="${l}" class="${l === LANG() ? "on" : ""}">${l.toUpperCase()}</button>`).join("");
 }
@@ -208,16 +216,16 @@ function navFade() {
 
 // Darajalar: 0 foydalanuvchi < 1 admin < 2 yuqori admin < 3 owner (firestore.rules bilan bir xil)
 const rankOf = u => !u ? 0 : u.username_lc === ADMIN_USERNAME.toLowerCase() ? 3 : u.role === "senior" ? 2 : u.isAdmin ? 1 : 0;
-const roleTag = u => { const r = rankOf(u); return r === 3 ? `<span class="tag role-own">👑 ${t("role_owner")}</span>` : r === 2 ? `<span class="tag role-sr">⭐ ${t("role_senior")}</span>` : r === 1 ? `<span class="tag">${t("role_admin")}</span>` : ""; };
+const roleTag = u => { const r = rankOf(u); return r === 3 ? `<span class="tag role-own">${t("role_owner")}</span>` : r === 2 ? `<span class="tag role-sr">${t("role_senior")}</span>` : r === 1 ? `<span class="tag">${t("role_admin")}</span>` : ""; };
 addT({
   uz: { role_user: "Foydalanuvchi", role_admin: "admin", role_senior: "yuqori admin", role_owner: "owner", role_h: "Daraja", role_admin_c: "Admin", role_senior_c: "Yuqori admin",
-        role_locked: "🔒 Bu foydalanuvchi sizdan yuqori yoki siz bilan bir darajada — uni o'zgartira olmaysiz.", role_changed: "Daraja o'zgartirildi: {0}",
+        role_locked: "Bu foydalanuvchi sizdan yuqori yoki siz bilan bir darajada — uni o'zgartira olmaysiz.", role_changed: "Daraja o'zgartirildi: {0}",
         role_hint: "Adminni faqat yuqori admin yoki owner tayinlaydi/olib tashlaydi. Yuqori adminni faqat owner tayinlaydi." },
   en: { role_user: "User", role_admin: "admin", role_senior: "senior admin", role_owner: "owner", role_h: "Role", role_admin_c: "Admin", role_senior_c: "Senior admin",
-        role_locked: "🔒 This user is above you or at your level — you can't change them.", role_changed: "Role changed: {0}",
+        role_locked: "This user is above you or at your level — you can't change them.", role_changed: "Role changed: {0}",
         role_hint: "Only a senior admin or the owner can add/remove admins. Only the owner can appoint senior admins." },
   ru: { role_user: "Пользователь", role_admin: "админ", role_senior: "старший админ", role_owner: "владелец", role_h: "Роль", role_admin_c: "Админ", role_senior_c: "Старший админ",
-        role_locked: "🔒 Этот пользователь выше вас или на вашем уровне — изменить его нельзя.", role_changed: "Роль изменена: {0}",
+        role_locked: "Этот пользователь выше вас или на вашем уровне — изменить его нельзя.", role_changed: "Роль изменена: {0}",
         role_hint: "Назначать и снимать админов может только старший админ или владелец. Старших админов назначает только владелец." },
 });
 
@@ -233,9 +241,10 @@ function page(html, active) {
   window.scrollTo(0, 0);
   // Harakat faqat yangi sahifada: jonli o'yin xonasi kabi qayta chizilishlarda emas
   document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|kquiz|review|trytest|live\/)/.test(location.hash));
+  document.body.classList.toggle("has-tabs", !!S.profile && !/^#\/(chat|app)/.test(location.hash) && (!document.body.classList.contains("in-quiz") || (active === "review" && !app.querySelector(".quiz,#quiz,.qcard"))));
   if (lastHash !== location.hash) { lastHash = location.hash; fx.enter(app); fx.result(app); }
 }
-// Parol maydonlariga 👁 tugmasi: bosilsa yozilgan parol ko'rinadi
+// Parol maydonlariga tugmasi: bosilsa yozilgan parol ko'rinadi
 const EYE = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>`;
 const EYE_OFF = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
 function addEyes(root) {
@@ -261,46 +270,19 @@ const loading = () => {
 };
 const errorPage = (msg, k = "無") => page(`<div class="card narrow center"><div class="big-kanji">${k}</div><p>${esc(msg)}</p><a class="btn" href="#/">${t("to_home")}</a></div>`);
 
-// ---------------- Brend: MIRAI 未来 ----------------
-const TORII = `<path d="M8 24Q50 35 92 24L90 33Q50 42 10 33Z"/><rect x="17" y="46" width="66" height="7" rx="1"/><path d="M27 35h9l1.5 50h-12z"/><path d="M64 35h9l1.5 50h-12z"/><rect x="46.5" y="36" width="7" height="11"/>`;
-// sakura guli (5 gulbarg)
-const flower = (x, y, r, rot = 0, o = 1) => `<g transform="translate(${x} ${y}) rotate(${rot})" opacity="${o}">${[0, 72, 144, 216, 288].map(a => `<ellipse cx="0" cy="${-r * .62}" rx="${r * .52}" ry="${r * .66}" transform="rotate(${a})" fill="#F4C9CF"/>`).join("")}<circle r="${r * .28}" fill="#D9707F"/></g>`;
-const HERO_SVG = `<svg class="hero-svg" viewBox="0 0 600 470" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2A2440"/><stop offset=".45" stop-color="#6E4A6A"/><stop offset=".78" stop-color="#D99A97"/><stop offset="1" stop-color="#F1D6CB"/></linearGradient>
-    <linearGradient id="fuji" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4A4262"/><stop offset="1" stop-color="#2E2A40"/></linearGradient>
-    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8F6EF" stop-opacity="0"/><stop offset="1" stop-color="#F8F6EF"/></linearGradient>
-  </defs>
-  <rect width="600" height="470" fill="url(#sky)"/>
-  <g fill="#fff" opacity=".7"><circle cx="80" cy="60" r="1.4"/><circle cx="520" cy="40" r="1.2"/><circle cx="450" cy="95" r="1"/><circle cx="150" cy="120" r="1"/><circle cx="560" cy="150" r="1.3"/></g>
-  <circle cx="300" cy="262" r="104" fill="#D73A31"/>
-  <g fill="#F8F6EF" transform="translate(220 192) scale(1.6)">${TORII}</g>
-  <path d="M455 470L560 392L650 450V470Z" fill="#5A4E6C" opacity=".55"/><path d="M-40 470L60 405L150 470Z" fill="#5A4E6C" opacity=".45"/>
-  <path d="M50 480L248 356Q300 341 352 356L550 480Z" fill="url(#fuji)"/>
-  <path d="M248 356Q300 341 352 356L384 377L362 372L342 389L321 374L300 391L279 374L258 389L238 372L216 377Z" fill="#F8F6EF"/>
-  <rect y="405" width="600" height="65" fill="url(#mist)"/>
-  <path d="M-10 18C40 28 80 50 110 90M50 32C60 62 58 92 48 120M110 90C120 110 122 130 118 150" stroke="#4A3430" stroke-width="5" fill="none" stroke-linecap="round"/>
-  ${flower(110, 90, 13, 10)}${flower(84, 62, 11, 40)}${flower(48, 120, 12, 5)}${flower(118, 150, 11, 25)}${flower(30, 40, 10, 60)}${flower(60, 88, 9, 15, .9)}
-  <path d="M610 300C565 292 528 272 500 240M548 280C556 252 553 232 543 217" stroke="#4A3430" stroke-width="4" fill="none" stroke-linecap="round"/>
-  ${flower(502, 242, 11, 20)}${flower(542, 218, 10, 50)}${flower(568, 292, 11, 0)}${flower(528, 268, 8, 35, .9)}
-  ${flower(420, 150, 5, 30, .8)}${flower(175, 200, 4, 10, .7)}${flower(445, 330, 4, 70, .7)}${flower(150, 290, 5, 45, .75)}
-</svg>`;
 
 // ---------------- Kirish / ro'yxatdan o'tish ----------------
+addT({
+  uz: { auth_about: "Yapon tilini noldan o'rganing: harflar, 112 ta kanji, video darslar va ovozli suhbat. Hammasi bepul.", nav_me: "Profil", hs_tests: "test", hs_rank: "-o'rin", um_lang: "Til", um_theme: "Mavzu" },
+  en: { auth_about: "Learn Japanese from zero: letters, 112 kanji, video lessons and voice chat. All free.", nav_me: "Profile", hs_tests: "tests", hs_rank: "in the ranking", um_lang: "Language", um_theme: "Theme" },
+  ru: { auth_about: "Японский с нуля: буквы, 112 кандзи, видеоуроки и голосовой чат. Всё бесплатно.", nav_me: "Профиль", hs_tests: "тестов", hs_rank: "место", um_lang: "Язык", um_theme: "Тема" },
+});
 function viewAuth(mode) {
   const reg = mode === "register";
   page(`
   <div class="auth">
-    <div class="auth-hero">
-      ${HERO_SVG}
-      <div class="ah-brand">
-        <div class="ah-logo"><span class="ah-name">MIRAI</span><span class="ah-bar"></span><span class="ah-jp">未来</span></div>
-        <div class="ah-sub">JAPANESE LEARNING PLATFORM</div>
-      </div>
-      <div class="ah-tag"><span class="ah-pill">🌸 Learn Japanese. Build Your Mirai.</span></div>
-    </div>
+    <div class="auth-scene"><p class="as-n">MIRAI <span lang="ja">未来</span></p><p class="as-t">${t("auth_about")}</p></div>
     <form class="card auth-card" id="authf">
-      <div class="kicker jp">${reg ? "はじめまして" : "ようこそ"}</div>
       <h1>${reg ? t("register") : t("login")}</h1>
       <div id="autherr"></div>
       <label>${t("username")}<input name="username" autocomplete="username" required autofocus></label>
@@ -309,8 +291,8 @@ function viewAuth(mode) {
       <button class="btn primary wide" id="authbtn">${reg ? t("create_profile") : t("login")}</button>
       ${reg ? "" : `<p class="forgot-l"><a href="#/forgot">${t("forgot_link")}</a></p>`}
       <p class="switch">${reg ? `${t("have_profile")} <a href="#/login">${t("login")}</a>` : `${t("no_profile")} <a href="#/register">${t("register_link")}</a>`}</p>
-      <a class="btn ghost wide try-btn" href="#/try">👀 ${t("try_btn")}</a>
-      ${installed() ? "" : `<p class="switch"><a href="#/app">📲 ${t("pwa_btn")}</a></p>`}
+      <a class="btn ghost wide try-btn" href="#/try">${t("try_btn")}</a>
+      ${installed() ? "" : `<p class="switch"><a href="#/app">${t("pwa_btn")}</a></p>`}
     </form>
   </div>`);
   const f = $("#authf"), err = m => { $("#autherr").innerHTML = `<div class="flash error">${esc(m)}</div>`; $("#authbtn").disabled = false; };
@@ -393,11 +375,11 @@ async function viewHome() {
   const top = topSnap.docs.map(d => d.data()).filter(u => u.attempts > 0 && !u.disabled)
     .sort((a, b) => (b.mastered - a.mastered) || (b.correct - a.correct)).slice(0, 10);
   const modeInfo = {
-    k2h: ["日", "にち・ひ"], h2k: ["にち・ひ", "日"], p2k: ["☀️", "日"], k2m: ["日", t("demo_day")], mix: ["🎲", ""],
+    k2h: ["日", "にち・ひ"], h2k: ["にち・ひ", "日"], p2k: [ic("sun"), "日"], k2m: ["日", t("demo_day")], mix: [ic("mix"), ""],
   };
   page(`
   <section class="hero">
-    <div><h1>${t("nav_kanji")} · 漢字</h1><p class="muted">${t("home_sub")}</p></div>
+    <div><h1>${t("nav_kanji")} <span class="h-jp" lang="ja">漢字</span></h1><p class="muted">${t("home_sub")}</p></div>
     <div class="kpis">
       <div class="kpi"><b>${ov.mastered}<small>/112</small></b><span>${t("mastered")}</span></div>
       <div class="kpi"><b>${ov.acc}<small>%</small></b><span>${t("accuracy")}</span></div>
@@ -408,7 +390,7 @@ async function viewHome() {
   <a class="review-banner" href="#/quiz?review=1&mode=mix&opts=8&n=112">
     <div class="rb-kanji">${ov.review.slice(0, 12).map(k => `<span>${k.k}</span>`).join("")}${ov.review.length > 12 ? `<em>+${ov.review.length - 12}</em>` : ""}</div>
     <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("kanji_mistakes_n", ov.review.length)}</span></div>
-    <span class="btn primary">${t("start")} →</span>
+    <span class="btn primary">${t("start")}</span>
   </a>` : ""}
   <form class="card setup" id="setup">
     <div class="setup-head"><h2>1. ${t("units")}</h2>
@@ -437,7 +419,7 @@ async function viewHome() {
         <div class="seg">${[[10, "10"], [20, "20"], [30, "30"], [50, "50"], [112, t("all")]].map(([n, l]) => `<label><input type="radio" name="n" value="${n}" ${n === 20 ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
         <p class="hint">${t("nq_hint")}</p></div>
     </div>
-    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start_test")} →</button></div>
+    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start_test")}</button></div>
   </form>
   <div class="two">
     <section class="card"><h2>${t("recent_tests")}</h2>
@@ -447,7 +429,7 @@ async function viewHome() {
         <td class="r"><span class="score ${scoreCls(a.correct, a.total)}">${a.correct}/${a.total}</span></td></tr>`).join("")}</table>`
       : `<p class="muted">${t("no_tests_yet")}</p>`}
     </section>
-    <section class="card"><h2>${t("rating")} 🏆</h2>
+    <section class="card"><h2>${t("rating")}</h2>
       ${top.length ? `<table class="tbl">${top.map((x, i) => `<tr class="${x.username === me.username ? "me" : ""}">
         <td class="rank">${i + 1}</td><td>${esc(x.username)}</td>
         <td class="r"><b>${x.mastered}</b> <small class="muted">kanji · ${pct(x.correct, x.total)}%</small></td></tr>`).join("")}</table>`
@@ -522,13 +504,13 @@ async function loadMeta(name) { try { const s = await getDoc(doc(db, "users", S.
 const PFX_COLORS = ["#D73A31", "#E0728A", "#E8833A", "#3F8A5F", "#2A8C8C", "#3B6FD8", "#7B52C9", "#5E5A54"];
 const pfxColor = c => PFX_COLORS.includes(c) ? c : PFX_COLORS[0];
 // Har bir kategoriya bo'yicha hozirgi 1-o'rin egasining nikidan keyin mos stiker
-const LEAD_STK = { overall: "🔥", kanji: "🖌️", vocab: "📚", sent: "✍️", read: "📖", listen: "🎧", gram: "🧩" };
+const LEAD_STK = { overall: "flame", kanji: "brush", vocab: "books", sent: "text", read: "book", listen: "ears", gram: "puzzle" };
 let LEADERS = {};
 function setLeaders(B) {
   LEADERS = {};
   Object.keys(LEAD_STK).forEach(k => { const u = (B[k] || [])[0]; if (u) (LEADERS[u.uid] = LEADERS[u.uid] || []).push(k); });
 }
-const leadHTML = u => (LEADERS[u.uid] || []).map(k => `<span class="lead-stk" title="${esc(t("lead_t", t(k === "overall" ? "lb_overall" : "nav_" + k)))}">${LEAD_STK[k]}</span>`).join("");
+const leadHTML = u => (LEADERS[u.uid] || []).map(k => `<span class="lead-stk" title="${esc(t("lead_t", t(k === "overall" ? "lb_overall" : "nav_" + k)))}">${ic(LEAD_STK[k])}</span>`).join("");
 function nameHTML(u) {
   const pf = u.prefix && u.top3 ? `<span class="pfx" style="--pc:${pfxColor(u.pfxColor)}">${esc(u.prefix)}</span>` : "";
   const nm = u.gold && u.goldOn ? `<span class="gold-name">${esc(u.username)}</span>` : esc(u.username);
@@ -542,7 +524,7 @@ function boards(users) {
   const cat = k => act.filter(u => kd(u, k).p > 0).sort((a, b) => kd(b, k).p - kd(a, k).p || kd(b, k).c - kd(a, k).c);
   return { overall, kanji: cat("kanji"), vocab: cat("vocab"), sent: cat("sent"), read: cat("read"), listen: cat("listen"), gram: cat("gram") };
 }
-const MEDAL = ["🥇", "🥈", "🥉"];
+const MEDAL = [1, 2, 3].map(n => `<span class="medal m${n}">${n}</span>`);
 function boardHTML(key, list) {
   const top = key === "overall" ? 10 : 5;
   const meIdx = list.findIndex(u => u.uid === S.user.uid);
@@ -563,7 +545,7 @@ function boardHTML(key, list) {
     <div class="tbl-wrap"><table class="tbl lb">${head}${list.slice(0, top).map(row).join("")}
     ${meIdx >= top ? `<tr class="lb-gap"><td colspan="5">⋯</td></tr>${row(list[meIdx], meIdx)}` : ""}</table></div>
     ${meIdx < 0 ? `<p class="muted small lb-you">${t("lb_not_yet")}</p>` : ""}
-    <details class="pts-help"><summary>ℹ️ ${t("pts_how")}</summary><div>${t("pts_rules")}</div></details>`;
+    <details class="pts-help"><summary>${t("pts_how")}</summary><div>${t("pts_rules")}</div></details>`;
 }
 
 // Admin kirganda: hali yig'ilmagan foydalanuvchilar statistikasini (bo'limlar, vaqt) eski testlardan to'ldirish
@@ -640,7 +622,7 @@ async function viewHub() {
   const favs = fav.slice(), favSecs = favs.map(k => secs.find(x => x[0] === k)).filter(Boolean);
   const learnCard = `<a class="card learn-hero acard" href="#/learn"${tint("learn")}>
     <span class="lh-b"><b>${t("nav_learn")} <i class="jp">学ぶ</i></b><small>${t("hub_learn_d")}</small>
-      <span class="btn primary">${t("hub_learn_go")} →</span></span>
+      <span class="btn primary">${t("hub_learn_go")}</span></span>
     ${art("learn", "", true)}
   </a>`;
   const secCard = ([k, j, title, d, prog, f]) => `
@@ -652,14 +634,10 @@ async function viewHub() {
       ${art(k)}
     </a>`;
   page(`
-  <section class="hero hub-hero">
-    <div><h1>おかえり、${nameHTML(me)}!</h1><p class="muted">${t("hub_sub")}</p>
-      ${me.top3 ? `<button type="button" class="link-btn" id="pfx-edit">🏷 ${me.prefix ? t("pfx_menu") : t("pfx_set")}</button>` : ""}</div>
-    <div class="kpis">
-      <div class="kpi"><b>${(me.pts || 0).toLocaleString()}</b><span>${t("lb_h_points")}</span></div>
-      <div class="kpi"><b>${me.attempts || 0}</b><span>${t("tests_done")}</span></div>
-      <div class="kpi"><b>${myRank ? `#${myRank}` : "—"}</b><span>${t("hub_rank")}</span></div>
-    </div>
+  <section class="hub-scene">
+    <h1><small lang="ja">おかえり</small>${nameHTML(me)}</h1>
+    <p class="hs-st"><span><b>${(me.pts || 0).toLocaleString()}</b> ${t("lb_points")}</span><span><b>${me.attempts || 0}</b> ${t("hs_tests")}</span>${myRank ? `<span><b>${myRank}</b>${t("hs_rank").startsWith("-") ? "" : " "}${t("hs_rank")}</span>` : ""}</p>
+    ${me.top3 ? `<button type="button" class="link-btn" id="pfx-edit">${me.prefix ? t("pfx_menu") : t("pfx_set")}</button>` : ""}
   </section>
   ${todayHTML(daily, due)}
   ${searchBox()}
@@ -670,13 +648,13 @@ async function viewHub() {
   <div class="hub-more">
   ${trH}
   ${appStrip()}
-  ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip">${art("contact", "strip-art")}<span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")} →</span></button>` : ""}
-  ${!trH && WINTER && localStorage.getItem("nyHide") !== String(new Date().getFullYear() + (NEWYEAR ? 0 : 1)) ? `<div class="ny-strip" id="ny-strip"><span class="ny-ico" aria-hidden="true">🎍</span>
+  ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip">${art("contact", "strip-art")}<span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")}</span></button>` : ""}
+  ${!trH && WINTER && localStorage.getItem("nyHide") !== String(new Date().getFullYear() + (NEWYEAR ? 0 : 1)) ? `<div class="ny-strip" id="ny-strip">
     <span><b>${NEWYEAR ? "あけましておめでとう！" : "よいお年を！"}</b><small>${t(NEWYEAR ? "ny_after" : "ny_before")}</small></span>
-    <button type="button" class="ny-x" id="ny-x" aria-label="✕">✕</button></div>` : ""}
+    <button type="button" class="ny-x" id="ny-x" aria-label="${t("ap_x")}">${ic("x")}</button></div>` : ""}
   </div>
   <section class="card lb-card">
-    <div class="sec-head"><h2>${t("lb_title")} <span class="jp-h">・ランキング</span></h2></div>
+    <div class="sec-head"><h2>${t("lb_title")} </h2></div>
     <div class="lb-tabs2" id="lbtabs">${tabs.map(([k, j, l], i) => `<button type="button" data-k="${k}" class="${i ? "" : "on"}"><b>${j}</b><span>${esc(l)}</span></button>`).join("")}</div>
     <div id="lb">${boardHTML("overall", B.overall)}</div>
   </section>`, "hub");
@@ -694,7 +672,7 @@ async function viewHub() {
   adminBackfill(users, () => { B = boards(users); setLeaders(B); const el = $("#lb"); if (el) el.innerHTML = boardHTML(curTab, B[curTab]); });
   try { await trackRanks(B); pendingReward(); } catch (e) { console.warn("ranks", e); }
   checkReplies();
-  if (me.isAdmin) loadMessages().then(ms => { const n = ms.filter(m => m.st === "new").length; if (n && location.hash.replace(/^#\/?$/, "") === "") { const a = document.createElement("a"); a.className = "reply-note"; a.href = "#/admin"; a.textContent = t("ct_admin_n", n) + " →"; $("#app").prepend(a); } });
+  if (me.isAdmin) loadMessages().then(ms => { const n = ms.filter(m => m.st === "new").length; if (n && location.hash.replace(/^#\/?$/, "") === "") { const a = document.createElement("a"); a.className = "reply-note"; a.href = "#/admin"; a.textContent = t("ct_admin_n", n); $("#app").prepend(a); } });
   setTimeout(maybePhotoTip, 1200);
 }
 
@@ -706,12 +684,12 @@ function showPrefix(congrats) {
   m.className = "modal pfxm"; m.id = "pfxm";
   m.innerHTML = `<div class="modal-bg" data-x></div>
     <div class="modal-box fb-box pfx-box" role="dialog" aria-modal="true">
-      ${congrats ? `<div class="pfx-conf" aria-hidden="true">🎉</div><div class="kicker jp center">おめでとう</div><h2 class="center">${t("pfx_congrats_t", esc(me.username))}</h2><p class="center">${t("pfx_congrats")}</p>`
+      ${congrats ? `<div class="kicker jp center">おめでとう</div><h2 class="center">${t("pfx_congrats_t", esc(me.username))}</h2><p class="center">${t("pfx_congrats")}</p>`
         : `<div class="fb-top"><span class="fb-seal">称</span><div><div class="kicker jp">称号</div><h2>${t("pfx_edit_t")}</h2></div></div>`}
       <label class="pfx-lab">${t("pfx_text")}<input id="pfx-in" maxlength="14" value="${esc(me.prefix || "")}" placeholder="${t("pfx_ph")}" autocomplete="off"></label>
       <div class="pfx-lab">${t("pfx_color")}</div>
       <div class="pfx-colors">${PFX_COLORS.map(c => `<label><input type="radio" name="pc" value="${c}" ${c === cur ? "checked" : ""}><span style="--pc:${c}"></span></label>`).join("")}</div>
-      ${me.gold ? `<label class="toggle pfx-goldt"><input type="checkbox" id="pfx-gold" ${me.goldOn ? "checked" : ""}> 👑 ${t("pfx_gold_on")}</label>` : `<p class="muted small">👑 ${t("pfx_gold_hint")}</p>`}
+      ${me.gold ? `<label class="toggle pfx-goldt"><input type="checkbox" id="pfx-gold" ${me.goldOn ? "checked" : ""}> ${t("pfx_gold_on")}</label>` : `<p class="muted small">${t("pfx_gold_hint")}</p>`}
       <div class="pfx-prev"><span class="muted small">${t("pfx_preview")}:</span> <span class="lb-name" id="pfx-prev"></span></div>
       <div class="fb-actions">
         <button type="button" class="btn primary" id="pfx-save">${t("save")}</button>
@@ -739,10 +717,10 @@ function showGold() {
   m.className = "modal pfxm"; m.id = "pfxm";
   m.innerHTML = `<div class="modal-bg"></div>
     <div class="modal-box fb-box pfx-box gold-box" role="dialog" aria-modal="true">
-      <div class="pfx-conf" aria-hidden="true">👑</div><div class="kicker jp center">チャンピオン</div>
+      <div class="kicker jp center">チャンピオン</div>
       <h2 class="center">${t("gold_t")}</h2><p class="center">${t("gold_text")}</p>
       <div class="pfx-prev center"><span class="lb-name">${nameHTML({ ...me, goldOn: true })}</span></div>
-      <div class="fb-actions"><button type="button" class="btn primary" id="g-on">👑 ${t("gold_on")}</button><button type="button" class="btn ghost" id="g-off">${t("gold_off")}</button></div>
+      <div class="fb-actions"><button type="button" class="btn primary" id="g-on">${t("gold_on")}</button><button type="button" class="btn ghost" id="g-off">${t("gold_off")}</button></div>
     </div>`;
   document.body.append(m);
   const set = async on => {
@@ -773,7 +751,7 @@ function showFeedback(manual) {
       <p>${t("fb_text")}</p>
       <p class="muted small">${t("fb_optional")}</p>
       <div class="fb-actions">
-        <a class="btn primary" id="fb-open" href="${FORM_URL}" target="_blank" rel="noopener">📝 ${t("fb_open")}</a>
+        <a class="btn primary" id="fb-open" href="${FORM_URL}" target="_blank" rel="noopener">${t("fb_open")}</a>
         <button type="button" class="btn ok" id="fb-done" ${done ? "" : "hidden"}>✓ ${t("fb_done_btn")}</button>
         <button type="button" class="btn ghost" id="fb-later" data-later>${done || manual ? t("close") : t("fb_later")}</button>
       </div>
@@ -787,7 +765,7 @@ function showFeedback(manual) {
   });
   $("#fb-open", m).onclick = () => {
     $("#fb-done", m).hidden = false; $("#fb-after", m).hidden = S.profile.fbDone;
-    $("#fb-open", m).innerHTML = "📝 " + t("fb_reopen"); $("#fb-open", m).classList.remove("primary");
+    $("#fb-open", m).innerHTML = t("fb_reopen"); $("#fb-open", m).classList.remove("primary");
     $("#fb-done", m).classList.add("primary");
   };
   $("#fb-done", m).onclick = async () => {
@@ -808,8 +786,8 @@ function cardHTML(k, extra = "", wr = false) {
       <div class="kc-read"><span class="lab">ON</span>${k.on.map(esc).join("・")}</div>
       <div class="kc-read"><span class="lab kun">KUN</span>${k.kun.length ? k.kun.map(esc).join("・") : "—"}</div>
       <div class="kc-ex"><b>${esc(k.ex.w)}</b> <span>${esc(k.ex.r)}</span> — ${esc(k.ex.m)}</div>
-      <div class="kc-mn">💡 ${esc(k.mn)}</div>
-      <button type="button" class="btn sm ghost kc-say" data-say="${k.id}">🔊 ${t("listen")}</button>${wr ? ` <button type="button" class="btn sm ghost" data-write="${k.k}">🖌 ${t("w_btn")}</button>` : ""}
+      <div class="kc-mn">${esc(k.mn)}</div>
+      <button type="button" class="btn sm ghost kc-say" data-say="${k.id}">${t("listen")}</button>${wr ? ` <button type="button" class="btn sm ghost" data-write="${k.k}">${t("w_btn")}</button>` : ""}
       ${extra}
     </div>`;
 }
@@ -856,7 +834,7 @@ async function viewQuiz(params) {
       <div class="explain" id="q-explain" hidden></div>
       <div class="qfoot">
         <label class="toggle"><input type="checkbox" id="auto" checked> ${t("auto_next")}</label>
-        <div><button class="btn ghost" id="finish">${t("finish")}</button><button class="btn primary" id="next" disabled>${t("next")} →</button></div>
+        <div><button class="btn ghost" id="finish">${t("finish")}</button><button class="btn primary" id="next" disabled>${t("next")}</button></div>
       </div>
     </div>
     <p class="hint center">${t("kbd_hint")}</p>
@@ -932,7 +910,7 @@ async function viewQuiz(params) {
     el.explain.className = "explain kcard " + (ok ? "is-ok" : "is-bad");
     el.explain.innerHTML = `<div class="verdict">${ok ? t("correct") : t("wrong_here")}</div>` + cardHTML(q.k, extra);
     el.explain.hidden = false; el.next.disabled = false;
-    el.next.textContent = idx + 1 < questions.length ? t("next") + " →" : t("see_result") + " →";
+    el.next.textContent = idx + 1 < questions.length ? t("next") : t("see_result");
     $("#quiz").classList.add("answered");
     const rb = el.opts.querySelector(".right"); if (ok) fx.maru(rb);
     if (ok && el.auto.checked) autoTimer = setTimeout(next, 1100); else { el.next.focus({ preventScroll: true }); fx.reveal(rb, el.explain); }
@@ -1002,7 +980,7 @@ function attLabel(a) {
   if (k === "kanji") return a.review ? "Kanji · " + t("mistakes_l") : "Kanji · " + t("unit") + " " + unitsLabel(a.units);
   return kindLabel(k) + (a.review ? " · " + t("mistakes_l") : " · " + t("lessons_n", lessonsLabel(a.units)));
 }
-const modeLabel = a => a.mode === "srs" ? t("nav_review") : a.mode === "mod1" ? "16 × 0.5" : a.kind === "read" ? `⏱ ${a.tl || "—"} ${t("r_min_short")}${a.timeout ? " · ⏰" : ""}` : (a.kind || "kanji") === "kanji" ? (MODE_KEYS.includes(a.mode) ? modeName(a.mode) : a.mode)
+const modeLabel = a => a.mode === "srs" ? t("nav_review") : a.mode === "mod1" ? "16 × 0.5" : a.kind === "read" ? `${a.tl || "—"} ${t("r_min_short")}${a.timeout ? " · 0:00" : ""}` : (a.kind || "kanji") === "kanji" ? (MODE_KEYS.includes(a.mode) ? modeName(a.mode) : a.mode)
   : String(a.mode || "").split(",").map(m => m === "mix" ? t("km_mix") : qtLabel(m)).join(", ");
 const qtAny = qt => MODE_KEYS.includes(qt) ? modeName(qt) : qtLabel(qt);
 
@@ -1059,7 +1037,7 @@ async function viewResult(uid, aid) {
   <div class="wrong-grid">${wrong.map(x => { const k = KMAP[x.k]; return `
     <div class="card wcard"><div class="wk">${k.k}</div><div>
       <div class="wm">${k.p} ${esc(k.m)}</div><div class="wr">${esc(readings(k))}</div>
-      <div class="wc">${t("you_chose")}: <s>${esc(x.ch)}</s></div><div class="wmn">💡 ${esc(k.mn)}</div></div></div>`; }).join("")}
+      <div class="wc">${t("you_chose")}: <s>${esc(x.ch)}</s></div><div class="wmn">${esc(k.mn)}</div></div></div>`; }).join("")}
   </div>` : ""}
   <h2 class="sec">${t("all_answers")}</h2>
   <div class="card"><table class="tbl"><tr><th>#</th><th>Kanji</th><th>${t("q_type")}</th><th>${t("answer")}</th><th class="r">${t("result")}</th></tr>
@@ -1091,11 +1069,11 @@ async function viewHistory(uid) {
       return `<div class="admin-actions">
       ${can && myR >= 2 ? `<span class="role-pick" title="${esc(t("role_hint"))}"><b>${t("role_h")}:</b>${roles.map(([r, n]) => `<button class="btn sm ${r === tR ? "primary" : "ghost"}" data-act="role_${r}" ${r === tR ? "disabled" : ""}>${n}</button>`).join("")}</span>` : ""}
       ${can ? `<button class="btn sm ghost" data-act="toggle_block">${who.disabled ? t("unblock") : t("block")}</button>
-      <button class="btn sm ghost" data-act="reset_pw">🔑 ${t("admin_reset_pw")}</button>` : ""}
-      <a class="btn sm ghost" href="#/u/${uid}">👤 ${t("nav_profile")}</a>
-      <button class="btn sm primary" id="adm-chat">✉️ ${t("fr_write")}</button>
+      <button class="btn sm ghost" data-act="reset_pw">${t("admin_reset_pw")}</button>` : ""}
+      <a class="btn sm ghost" href="#/u/${uid}">${t("nav_profile")}</a>
+      <button class="btn sm primary" id="adm-chat">${t("fr_write")}</button>
       ${can || uid === S.user.uid ? `<button class="btn sm ghost" data-act="reset_stats">${t("reset_stats")}</button>` : ""}
-      ${can && who.prefix ? `<button class="btn sm ghost" data-act="clear_prefix">🏷 ${t("pfx_clear")}</button>` : ""}
+      ${can && who.prefix ? `<button class="btn sm ghost" data-act="clear_prefix">${t("pfx_clear")}</button>` : ""}
       ${can ? `<button class="btn sm danger" data-act="delete">${t("delete")}</button>` : ""}
       ${!can && uid !== S.user.uid ? `<p class="muted small role-lock">${t("role_locked")}</p>` : ""}
     </div>`; })()}
@@ -1123,7 +1101,7 @@ async function viewHistory(uid) {
     <div class="sec-head"><h2>${t("kanji_mistakes_list")} <small class="muted">(${ov.review.length})</small></h2>
       ${ov.review.length && !adminView ? `<a class="btn primary sm" href="#/quiz?review=1&mode=mix&opts=8&n=112">${t("mistakes_test")}</a>` : ""}</div>
     ${ov.review.length ? `<div class="kanji-chips">${ov.review.map(k => `<span class="kchip" title="${esc(k.m)} — ${esc(readings(k))}"><b>${k.k}</b><small>${esc(k.m)}</small><em>✗${ks[k.id].w}</em></span>`).join("")}</div>
-      <p class="hint">${t("kanji_clear_hint")}</p>` : `<p class="muted">${t("no_mistakes")} 🎉</p>`}
+      <p class="hint">${t("kanji_clear_hint")}</p>` : `<p class="muted">${t("no_mistakes")}</p>`}
   </section>
   ${ov.weak.length ? `<section class="card"><h2>${t("weak_kanji")}</h2><table class="tbl">
     <tr><th>Kanji</th><th>${t("meaning")}</th><th>${t("reading")}</th><th class="r">${t("right_l")}</th><th class="r">${t("wrong_l")}</th></tr>
@@ -1197,14 +1175,14 @@ async function viewAdmin() {
     <div class="kpi"><b>${pct(tot.c, tot.t)}<small>%</small></b><span>${t("avg_accuracy")}</span></div>
   </div>
   ${messagesHTML(msgs)}
-  ${reqs.length ? `<section class="card rr-card"><h2>🔑 ${t("reset_reqs")} <span class="tag bad">${reqs.length}</span></h2>
+  ${reqs.length ? `<section class="card rr-card"><h2>${t("reset_reqs")} <span class="tag bad">${reqs.length}</span></h2>
     ${reqs.map(r => { const u = users.find(x => x.username_lc === r.lc); return `<div class="rr-row"><b>${esc(u ? u.username : r.lc)}</b>
       <span class="muted small">${fmtDt(r.at)}${r.note ? " · " + esc(r.note) : ""}</span>
       ${u && rankOf(u) < rankOf(S.profile) ? `<button class="btn sm primary" data-rr="${esc(r.lc)}" data-u="${u.uid}" data-n="${esc(u.username)}">${t("rr_give")}</button>` : ""}
       <button class="btn sm ghost" data-rx="${esc(r.lc)}">${t("rr_dismiss")}</button></div>`; }).join("")}</section>` : ""}
   <section class="card"><h2>${t("users")}</h2><div class="tbl-wrap"><table class="tbl">
     <tr><th>${t("username")}</th><th>${t("registered")}</th><th>${t("last_active")}</th><th class="r">${t("tests")}</th><th class="r">${t("accuracy")}</th><th class="r">${t("mastered_kanji")}</th><th class="r">${t("mistakes_h")}</th><th></th></tr>
-    ${users.map(u => `<tr><td>${dotHTML(u)}<b>${nameHTML(u)}</b> ${roleTag(u)}${u.disabled ? ` <span class="tag bad">${t("blocked")}</span>` : ""}${u.fbDone ? ` <span class="tag ok" title="${t("fb_done")}">💬</span>` : ""}</td>
+    ${users.map(u => `<tr><td>${dotHTML(u)}<b>${nameHTML(u)}</b> ${roleTag(u)}${u.disabled ? ` <span class="tag bad">${t("blocked")}</span>` : ""}${u.fbDone ? ` <span class="tag ok" title="${t("fb_done")}">${ic("chat")}</span>` : ""}</td>
       <td class="muted">${fmtDt(u.createdAt)}</td><td>${fmtDt(u.lastSeen)}</td><td class="r">${u.attempts || 0}</td>
       <td class="r">${pct(u.correct, u.total)}%</td><td class="r">${u.mastered || 0}/112</td><td class="r">${u.review || 0}</td>
       <td class="r"><a class="btn sm" href="#/admin/user/${u.uid}">${t("details")}</a></td></tr>`).join("")}
@@ -1237,7 +1215,7 @@ async function viewStudy(params) {
   <div id="grid" class="study-grid show-pic show-read show-mean"></div>
   <div class="modal" id="modal" hidden><div class="modal-bg" data-close></div>
     <div class="modal-box kcard"><button class="modal-x" data-close aria-label="×">×</button><div id="modal-body"></div>
-      <div class="modal-nav"><button class="btn ghost" id="prevk">← ${t("prev")}</button><span id="modal-pos" class="muted"></span><button class="btn ghost" id="nextk">${t("next")} →</button></div></div></div>`, "study");
+      <div class="modal-nav"><button class="btn ghost" id="prevk">← ${t("prev")}</button><span id="modal-pos" class="muted"></span><button class="btn ghost" id="nextk">${t("next")}</button></div></div></div>`, "study");
   const grid = $("#grid"), tabs = $("#tabs"), modal = $("#modal");
   let list = [], cur = 0;
   function draw() {

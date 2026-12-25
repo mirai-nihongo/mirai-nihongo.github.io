@@ -1,11 +1,12 @@
 // O'qib tushunish (読解) bo'limi: matnlar ro'yxati, vaqtli test, natija (gapma-gap tarjima bilan).
+import { ic } from "./icons.js?v=57";
 import { doc, getDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { READINGS, RMAP, qCount } from "./reading-data.js?v=56";
-import { KANJI } from "./kanji-data.js?v=56";
-import { t, LANG } from "./i18n.js?v=56";
-import { kindUpd, kindLocal } from "./stats.js?v=56";
-import { attemptPoints } from "./scoring.js?v=56";
-import { addPractice } from "./daily.js?v=56";
+import { READINGS, RMAP, qCount } from "./reading-data.js?v=57";
+import { KANJI } from "./kanji-data.js?v=57";
+import { t, LANG } from "./i18n.js?v=57";
+import { kindUpd, kindLocal } from "./stats.js?v=57";
+import { attemptPoints } from "./scoring.js?v=57";
+import { addPractice } from "./daily.js?v=57";
 
 let C;
 export function initReading(ctx) { C = ctx; }
@@ -69,7 +70,7 @@ document.addEventListener("click", e => {
   b.classList.add("playing");
   speakJP(b.dataset.rspeak, () => b.classList.remove("playing"));
 });
-const listenBtn = (text, label = "🔊") => `<button type="button" class="btn sm ghost" data-rspeak="${esc(text)}">${label}</button>`;
+const listenBtn = (text, label = ic("sound")) => `<button type="button" class="btn sm ghost" data-rspeak="${esc(text)}">${label}</button>`;
 
 // ---------- Statistika ----------
 async function loadRstats(uid = C.S.user.uid) {
@@ -86,22 +87,22 @@ export async function viewReadHome() {
   const avg = done ? Math.round(READINGS.filter(r => rs[r.id]).reduce((a, r) => a + rs[r.id].best, 0) / done) : 0;
   C.page(`
   <section class="hero">
-    <div><h1>${t("read_title")} <span class="jp-h">・読解</span></h1><p class="muted">${t("read_sub")}</p></div>
+    <div><h1>${t("read_title")} <span class="h-jp" lang="ja">読解</span></h1><p class="muted">${t("read_sub")}</p></div>
     <div class="kpis"><div class="kpi"><b>${done}<small>/${READINGS.length}</small></b><span>${t("r_done")}</span></div>
       <div class="kpi"><b>${avg}<small>%</small></b><span>${t("r_avg")}</span></div></div>
   </section>
   <section class="card" id="rset">
     <div class="r-settings">
-      <div><h2>⏱ ${t("r_time_limit")}</h2>
+      <div><h2>${t("r_time_limit")}</h2>
         <div class="seg">${LIMITS.map(m => `<label><input type="radio" name="tl" value="${m}" ${m === tl ? "checked" : ""}><span>${t("r_min", m)}</span></label>`).join("")}</div></div>
-      <div><h2>あ ${t("r_furigana")}</h2>${fgSeg(fg)}<p class="hint">${t("fg_hint")}</p></div>
-      <div><h2>🎧 ${t("r_listen")}</h2>
+      <div><h2>${t("r_furigana")}</h2>${fgSeg(fg)}<p class="hint">${t("fg_hint")}</p></div>
+      <div><h2>${t("r_listen")}</h2>
         <label class="toggle"><input type="checkbox" id="listen" ${listen ? "checked" : ""}> ${t("r_listen_d")}</label></div>
     </div>
   </section>
   <section class="card exam-card">
-    <div><h2>📝 ${t("r_exam")}</h2><p class="muted">${t("r_exam_d")}</p></div>
-    <div class="actions"><button class="btn" id="rand">🎲 ${t("r_random")}</button><button class="btn primary" id="exam">${t("start")} →</button></div>
+    <div><h2>${t("r_exam")}</h2><p class="muted">${t("r_exam_d")}</p></div>
+    <div class="actions"><button class="btn" id="rand">${t("r_random")}</button><button class="btn primary" id="exam">${t("start")}</button></div>
   </section>
   <div class="rgrid">${READINGS.map((r, i) => { const s = rs[r.id]; return `
     <a class="card rcard" href="#/rquiz?ids=${r.id}" data-id="${r.id}">
@@ -143,8 +144,8 @@ export function viewReadQuiz(params) {
     <section class="card rtext">
       <div class="rt-head"><div><span class="rc-n">${texts.length > 1 ? t("r_text_n", i + 1) + " · " : ""}${r.type === "cloze" ? t("r_cloze") : t("r_qa")}</span>
         <h2 class="jp-s rtext-area fg-${fg}">${rubyHTML(r.title[0])}</h2></div>
-        ${hideText ? listenBtn(r.s.map(([jp]) => kanaOf(jp)).join("\n"), "▶ " + t("r_play")) : ""}</div>
-      ${hideText ? `<div class="r-hidden"><p class="muted">🎧 ${t("r_hidden")}</p><button class="btn sm ghost" data-show="${r.id}">${t("r_show_text")}</button></div>` : ""}
+        ${hideText ? listenBtn(r.s.map(([jp]) => kanaOf(jp)).join("\n"), ic("play") + " " + t("r_play")) : ""}</div>
+      ${hideText ? `<div class="r-hidden"><p class="muted">${t("r_hidden")}</p><button class="btn sm ghost" data-show="${r.id}">${t("r_show_text")}</button></div>` : ""}
       <div class="rtext-area fg-${fg}" id="txt-${r.id}" ${hideText ? "hidden" : ""}>${body}</div>
       ${r.type === "cloze" ? `
         <div class="bank" data-r="${r.id}">
@@ -163,7 +164,7 @@ export function viewReadQuiz(params) {
   C.page(`
   <div class="rquiz" id="quiz">
     <div class="rbar">
-      <div class="qmeta"><b>${exam ? "📝 " + t("r_exam") : esc(title(texts[0]))}</b><span class="dot">·</span><span id="r-prog">${t("r_answered", 0, total)}</span></div>
+      <div class="qmeta"><b>${exam ? "" + t("r_exam") : esc(title(texts[0]))}</b><span class="dot">·</span><span id="r-prog">${t("r_answered", 0, total)}</span></div>
       <div class="rbar-r">${fgSeg(fg)}<span class="pill timer" id="r-time">${fmt(tl * 60)}</span></div>
       <div class="progress"><i id="r-tbar" style="transform:none"></i></div>
     </div>
@@ -318,7 +319,7 @@ export function viewReadResult(uid, a, usnap, ctx) {
     <section class="card rtext rres">
       <div class="rt-head"><div><span class="rc-n">${r.type === "cloze" ? t("r_cloze") : t("r_qa")} · ${t("lessons_n", r.lv)}</span>
         <h2 class="jp-s rtext-area fg-${fg}">${rubyHTML(r.title[0])} <small class="muted">— ${esc(title(r))}</small></h2></div>
-        <div class="rt-score"><span class="score s${Math.min(3, Math.floor(pct(okN, mineN) / 25))}">${okN}/${mineN}</span>${listenBtn(fullKana, "🔊 " + t("r_listen_all"))}</div></div>
+        <div class="rt-score"><span class="score s${Math.min(3, Math.floor(pct(okN, mineN) / 25))}">${okN}/${mineN}</span>${listenBtn(fullKana, ic("sound") + " " + t("r_listen_all"))}</div></div>
       <div class="rtext-area fg-${fg}">${r.s.map(([jp], i) => `<span class="rs ${evAll.has(i + 1) ? "ev" : ""}">${evAll.has(i + 1) ? `<sup class="sn">${i + 1}</sup>` : ""}${sentHTML(jp, blankRes)}</span>`).join(" ")}</div>
       ${r.type === "qa" ? `<div class="rqs res rtext-area fg-${fg}">${r.q.map((q, j) => { const x = A[`${r.id}:${j}`] || {}; const has = x.v !== null && x.v !== undefined;
         const good = q.o ? rubyHTML(q.o[q.a]) : (q.a ? `○ ${t("r_true")}` : `× ${t("r_false")}`);
@@ -328,7 +329,7 @@ export function viewReadResult(uid, a, usnap, ctx) {
           <div class="rq-q"><span class="tag ${x.ok ? "ok" : "bad"}">${x.ok ? "✓" : "✗"}</span> <b>問${j + 1}</b> <span class="jp-s">${rubyHTML(q.q)}</span></div>
           <div class="rq-tr muted">${esc(tr(q.tr))}</div>
           <div class="rq-a">${x.ok ? `<span class="green">✓ ${yours}</span>` : `<span>${t("r_your")}: <s class="red">${yours}</s></span><span>${t("r_correct_ans")}: <b class="green">${good}</b></span>`}</div>
-          <div class="rq-ev">${q.ev.map(n => `<span>📍 <b>${t("r_sent_n", n)}</b> <span class="jp-s">${speakerWrap(rubyHTML(r.s[n - 1][0]))}</span> <span class="muted">— ${esc(r.s[n - 1][li()])}</span></span>`).join("")}</div>
+          <div class="rq-ev">${q.ev.map(n => `<span><b>${t("r_sent_n", n)}</b> <span class="jp-s">${speakerWrap(rubyHTML(r.s[n - 1][0]))}</span> <span class="muted">— ${esc(r.s[n - 1][li()])}</span></span>`).join("")}</div>
         </div>`; }).join("")}</div>` : ""}
       <details class="rtrans" open><summary>${t("r_translation")}</summary>
         <div class="tbl-wrap"><table class="tbl rtbl rtext-area fg-${fg}">${r.s.map((s, i) => { const jp = fillText(r, s[0], n => r.bank[r.ans[n - 1][0]]); return `
@@ -341,7 +342,7 @@ export function viewReadResult(uid, a, usnap, ctx) {
   <section class="card result-head">
     <div class="ring" style="--p:${p}"><div><b>${p}%</b><span>${a.correct}/${a.total}</span></div></div>
     <div class="rh-text"><h1>${ctx.resultTitle(p)}</h1>
-      ${a.timeout ? `<p class="timeup">⏰ ${t("r_timeup")}</p>` : ""}
+      ${a.timeout ? `<p class="timeup">${t("r_timeup")}</p>` : ""}
       <p class="muted">${usnap ? `<b>${esc(usnap.data()?.username)}</b> · ` : ""}${ctx.fmtDt(a.createdAt)} · ${t("nav_read")} · ${a.mode === "exam" ? t("r_exam") : esc(readLabel(a))} · ${t("r_time_used", ctx.fmtDur(a.duration), a.tl || "—")}</p>
       <div class="actions">
         ${mine ? `<a class="btn primary" href="${again}">${t("again")}</a><a class="btn" href="#/read">${t("r_other")}</a>` : ""}

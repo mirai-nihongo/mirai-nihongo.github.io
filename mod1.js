@@ -1,10 +1,10 @@
 // MOD 1 — vaqtinchalik grammatika ishi (16 savol × 0.5 ball). Olib tashlash uchun: MOD1_ON = false.
-import { addPractice } from "./daily.js?v=56";
+import { addPractice } from "./daily.js?v=57";
 import { doc, getDoc, setDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=56";
-import { attachKana, normJP, toHira } from "./kana.js?v=56";
-import { attemptPoints } from "./scoring.js?v=56";
-import { kindUpd, kindLocal } from "./stats.js?v=56";
+import { t, addT } from "./i18n.js?v=57";
+import { attachKana, normJP, toHira } from "./kana.js?v=57";
+import { attemptPoints } from "./scoring.js?v=57";
+import { kindUpd, kindLocal } from "./stats.js?v=57";
 
 export const MOD1_ON = false;
 let C;
@@ -82,7 +82,7 @@ export async function viewMod1() {
   try { const s = await getDoc(doc(C.db, "users", uid, "meta", "mod1")); if (s.exists()) best = s.data().best; } catch (e) {}
   let n = 0, bi = 0;
   C.page(`
-  <section class="card m1-head"><h1>📝 ${t("m1_title")}</h1><p class="muted">${t("m1_desc")}</p>
+  <section class="card m1-head"><h1>${t("m1_title")}</h1><p class="muted">${t("m1_desc")}</p>
     ${best != null ? `<p class="small"><b>${t("m1_best", best)}</b></p>` : ""}</section>
   <form id="m1" autocomplete="off">
   ${SECS.map((sec, si) => `<section class="card m1-sec"><h2>${si + 1}. ${t(sec.s)}</h2>

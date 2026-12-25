@@ -1,5 +1,5 @@
 // Romaji → kana konvertor va ekrandagi hiragana/katakana klaviatura.
-import { t } from "./i18n.js?v=56";
+import { t } from "./i18n.js?v=57";
 
 // ---------- Romaji jadvali ----------
 const T = {};
@@ -147,7 +147,7 @@ export function attachKana(input, holder, { onEnter } = {}) {
           <button type="button" class="kb-k" data-f="small" title="${t("kb_small")}">小</button>
           <button type="button" class="kb-k" data-c="ー">ー</button>
           <button type="button" class="kb-k kb-wide" data-c=" ">␣</button>
-          <button type="button" class="kb-k kb-del" data-f="del">⌫</button>
+          <button type="button" class="kb-k kb-del" data-f="del" aria-label="⌫">⌫</button>
         </div>
         <div class="kb-quick">${["ゃ", "ゅ", "ょ", "っ"].map(c => `<button type="button" class="kb-k" data-c="${ch(c)}">${ch(c)}</button>`).join("")}
           <span class="kb-hint">${t("kb_hint")}: <b>kya</b> → ${ch("きゃ")}, <b>kitte</b> → ${ch("きって")}, <b>nn</b> → ${ch("ん")}${kata ? "" : ", " + t("kb_upper")}</span></div>

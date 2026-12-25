@@ -1,17 +1,18 @@
 // Lug'at va Gaplar bo'limlari: sahifalar, test turlari, natija saqlash.
-import * as fx from "./fx.js?v=56";
+import { ic, icT } from "./icons.js?v=57";
+import * as fx from "./fx.js?v=57";
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=56";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=56";
-import { attachKana, normJP, toHira } from "./kana.js?v=56";
-import { t } from "./i18n.js?v=56";
-import { attemptPoints } from "./scoring.js?v=56";
-import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=56";
-import { kindUpd, kindLocal } from "./stats.js?v=56";
-import { srsUpd } from "./srs.js?v=56";
-import { addPractice } from "./daily.js?v=56";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=57";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=57";
+import { attachKana, normJP, toHira } from "./kana.js?v=57";
+import { t } from "./i18n.js?v=57";
+import { attemptPoints } from "./scoring.js?v=57";
+import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=57";
+import { kindUpd, kindLocal } from "./stats.js?v=57";
+import { srsUpd } from "./srs.js?v=57";
+import { addPractice } from "./daily.js?v=57";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }
@@ -65,7 +66,7 @@ export function grammarHTML(ids) {
   if (!gs.length) return "";
   return `<div class="gr-notes">${gs.map(g => `<div class="gr-note"><b>${esc(g.p)}</b><span>${esc(g.uz)}</span></div>`).join("")}</div>`;
 }
-const sayBtn = text => `<button type="button" class="btn sm ghost" data-speak="${esc(text)}">🔊</button>`;
+const sayBtn = text => `<button type="button" class="btn sm ghost" data-speak="${esc(text)}" aria-label="${t("listen")}">${ic("sound")}</button>`;
 
 // ================= Bo'limlar ro'yxati (lug'at, gaplar + drills.js dagi grammatika, tinglash) =================
 export const PKIND = {
@@ -146,7 +147,7 @@ export function runQuiz(kind, cfg, questions, title) {
       <div class="explain" id="q-explain" hidden></div>
       <div class="qfoot">
         <label class="toggle"><input type="checkbox" id="auto" checked> ${t("auto_next")}</label>
-        <div><button class="btn ghost" id="finish">${t("finish")}</button><button class="btn primary" id="next" disabled>${t("next")} →</button></div>
+        <div><button class="btn ghost" id="finish">${t("finish")}</button><button class="btn primary" id="next" disabled>${t("next")}</button></div>
       </div>
     </div>
   </div>
@@ -212,7 +213,7 @@ export function runQuiz(kind, cfg, questions, title) {
     el.explain.className = "explain " + (ok ? "is-ok" : "is-bad");
     el.explain.innerHTML = `<div class="verdict">${ok ? t("correct") : t("wrong_answer_is")}</div>${note ? `<div class="kc-wrong">${note}</div>` : ""}${q.explain}`;
     el.explain.hidden = false; el.next.disabled = false;
-    el.next.textContent = idx + 1 < questions.length ? t("next") + " →" : t("see_result") + " →";
+    el.next.textContent = idx + 1 < questions.length ? t("next") : t("see_result");
     $("#quiz").classList.add("answered");
     const rb = el.body.querySelector(".right, .order-target, .ans-input"); if (ok) fx.maru(el.body.querySelector(".opt.right"));
     if (ok && el.auto.checked && !note) autoTimer = setTimeout(next, 1300); else { el.next.focus({ preventScroll: true }); fx.reveal(rb, el.explain); }
@@ -300,22 +301,22 @@ export async function viewVocabHome(params) {
   const demo = VDEMO();
   const isList = params.get("v") === "list";
   C.page(`
-  <section class="hero"><div><h1>${t("nav_vocab")} · 語彙</h1></div>
+  <section class="hero"><div><h1>${t("nav_vocab")} <span class="h-jp" lang="ja">語彙</span></h1></div>
     <div class="kpis"><div class="kpi"><b>${sum.mastered}<small>/${VOCAB.length}</small></b><span>${t("mastered")}</span></div>
     <div class="kpi"><b>${sum.acc}<small>%</small></b><span>${t("accuracy")}</span></div></div></section>
   ${!isList && sum.review.length ? `<a class="review-banner" href="#/vquiz?review=1&mode=mix&opts=8&n=100">
     <div class="rb-kanji rb-words">${sum.review.slice(0, 8).map(v => `<span>${esc(v.kana)}</span>`).join("")}${sum.review.length > 8 ? `<em>+${sum.review.length - 8}</em>` : ""}</div>
-    <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("words_mistakes_n", sum.review.length)}</span></div><span class="btn primary">${t("start")} →</span></a>` : ""}
+    <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("words_mistakes_n", sum.review.length)}</span></div><span class="btn primary">${t("start")}</span></a>` : ""}
   ${isList ? "" : `<form class="card setup" id="vsetup">
     ${lessonPicker(LESSONS, savedL)}
     <h2>2. ${t("q_type")}</h2>
     <div class="modes">${VMODE_KEYS.map(k => `<label class="mode"><input type="radio" name="mode" value="${k}" ${k === (saved.mode || "mix") ? "checked" : ""}>
-      <span class="mode-box"><span class="mode-demo"><b>${esc(demo[k])}</b></span><strong>${t("vm_" + k)}</strong><small>${t("vmd_" + k)}</small></span></label>`).join("")}</div>
+      <span class="mode-box"><span class="mode-demo"><b>${icT(esc(demo[k]))}</b></span><strong>${t("vm_" + k)}</strong><small>${t("vmd_" + k)}</small></span></label>`).join("")}</div>
     <div class="two">
       <div><h2>3. ${t("n_options")}</h2>${seg("opts", [[4, 4], [6, 6], [8, 8], [10, 10], [12, 12]], saved.opts || 8)}</div>
       <div><h2>4. ${t("n_questions")}</h2>${seg("n", [[10, 10], [20, 20], [30, 30], [50, 50], [300, t("all")]], saved.n || 20)}</div>
     </div>
-    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start_test")} →</button></div>
+    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start_test")}</button></div>
   </form>`}
   ${!isList ? "" : `<section class="card">
     <div class="sec-head"><h2>${t("word_list")}</h2></div>
@@ -398,7 +399,7 @@ export function vocabMaker({ mode, nOpt, lessons }) {
     if (qt === "m2w") {
       const opts = shuffle([v, ...distractors(v, c => c.kana, nOpt - 1, "m2w")]);
       return { ...base, label: t("vq_m2w"), kind: "choice", answer: v.id, optClass: "word-opts",
-        prompt: `<div class="p-pic">${v.p || "❔"}</div><div class="p-mean">${esc(v.uz)}</div>`, options: opts.map(c => ({ key: c.id, text: c.kana, html: wordHTML(c) })) };
+        prompt: `<div class="p-pic">${v.p || "？"}</div><div class="p-mean">${esc(v.uz)}</div>`, options: opts.map(c => ({ key: c.id, text: c.kana, html: wordHTML(c) })) };
     }
     if (qt === "k2r") {
       const fakes = fakeVocabReadings(v, nOpt >= 8 ? 2 : 1);
@@ -408,7 +409,7 @@ export function vocabMaker({ mode, nOpt, lessons }) {
         options: shuffle([...opts.map(c => ({ key: c.id, text: c.kana })), ...fakes.map((f, i) => ({ key: "fake" + i, text: f }))]) };
     }
     return { ...base, label: isKata(v.kana) ? t("vq_type_kata") : t("vq_type"), kind: "type", kata: isKata(v.kana),
-      accepted: [v.kana, ...v.alt], prompt: `<div class="p-pic">${v.p || "❔"}</div><div class="p-mean">${esc(v.uz)}</div>` };
+      accepted: [v.kana, ...v.alt], prompt: `<div class="p-pic">${v.p || "？"}</div><div class="p-mean">${esc(v.uz)}</div>` };
   };
 }
 
@@ -425,11 +426,11 @@ export async function viewSentHome(params) {
   const tab = Math.max(1, Math.min(SENT_LESSONS[SENT_LESSONS.length - 1], parseInt(params.get("tab")) || 1));
   const isList = params.get("v") === "list";
   C.page(`
-  <section class="hero"><div><h1>${t("nav_sent")} · 文</h1></div>
+  <section class="hero"><div><h1>${t("nav_sent")} <span class="h-jp" lang="ja">文</span></h1></div>
     <div class="kpis"><div class="kpi"><b>${sum.mastered}<small>/${SENTENCES.length}</small></b><span>${t("mastered")}</span></div>
     <div class="kpi"><b>${sum.acc}<small>%</small></b><span>${t("accuracy")}</span></div></div></section>
   ${!isList && sum.review.length ? `<a class="review-banner" href="#/squiz?review=1&t=u2j,j2u,order,fill&opts=6&n=100">
-    <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("sent_mistakes_n", sum.review.length)}</span></div><span class="btn primary">${t("start")} →</span></a>` : ""}
+    <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("sent_mistakes_n", sum.review.length)}</span></div><span class="btn primary">${t("start")}</span></a>` : ""}
   ${isList ? "" : `<form class="card setup" id="ssetup">
     ${lessonPicker(SENT_LESSONS, savedL)}
     <h2>2. ${t("task_types")} <small class="muted">${t("multi_ok")}</small></h2>
@@ -439,7 +440,7 @@ export async function viewSentHome(params) {
       <div><h2>3. ${t("n_options")}</h2>${seg("opts", [[4, 4], [5, 5], [6, 6], [8, 8]], saved.opts || 6)}</div>
       <div><h2>4. ${t("n_questions")}</h2>${seg("n", [[10, 10], [20, 20], [30, 30], [200, t("all")]], saved.n || 20)}</div>
     </div>
-    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start")} →</button></div>
+    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start")}</button></div>
   </form>`}
   ${!isList ? "" : `<section class="card">
     <div class="sec-head"><h2>${t("grammar_and_sent")}</h2></div>
@@ -575,7 +576,7 @@ const QT_KEYS = { mod: "qt_type", w2m: "vm_w2m", m2w: "vm_m2w", k2r: "vm_k2r", t
 export const qtLabel = qt => QT_EXTRA[qt] ? t(QT_EXTRA[qt]) : QT_KEYS[qt] ? t(QT_KEYS[qt]) : qt;
 export const kindLabel = k => PKIND[k] ? PKIND[k].label() : "Kanji";
 
-// 🔊 tugmasi
+// tugmasi
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-speak]"); if (!b || !("speechSynthesis" in window)) return;
   const u = new SpeechSynthesisUtterance(b.dataset.speak.replace(/[「」]/g, ""));

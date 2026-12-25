@@ -1,14 +1,15 @@
 // Bugungi takrorlash (復習): kanji, so'z va harflardan muddati kelganlari aralash test bo'lib chiqadi. Mehmon sinovi ham shu yerda.
-import { KANJI } from "./kanji-data.js?v=56";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=56";
-import { CMAP } from "./kana-data.js?v=56";
-import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=56";
-import { kanaQ } from "./kanapage.js?v=56";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=56";
-import { dueList, nextDue } from "./srs.js?v=56";
-import { addPractice } from "./daily.js?v=56";
-import { t, addT } from "./i18n.js?v=56";
-import { esc, shuffle } from "./ui.js?v=56";
+import { art, tint } from "./art.js?v=57";
+import { KANJI } from "./kanji-data.js?v=57";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=57";
+import { CMAP } from "./kana-data.js?v=57";
+import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=57";
+import { kanaQ } from "./kanapage.js?v=57";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=57";
+import { dueList, nextDue } from "./srs.js?v=57";
+import { addPractice } from "./daily.js?v=57";
+import { t, addT } from "./i18n.js?v=57";
+import { esc, shuffle } from "./ui.js?v=57";
 
 let C;
 export function initReview(ctx) { C = ctx; }
@@ -53,9 +54,9 @@ export async function viewReview() {
   let last = null; try { last = JSON.parse(sessionStorage.getItem("rvLast") || "null"); sessionStorage.removeItem("rvLast"); } catch (e) {}
   if (last || !list.length) return C.page(`${last ? `<section class="card result-head"><div class="ring" style="--p:${last.p}"><div><b>${last.p}%</b><span>${last.ok}/${last.n}</span></div></div>
       <div class="rh-text"><h1>${t("rv_done")}</h1><p class="muted">${list.length ? t("rv_left", list.length) : t("rv_none")}${tomorrow ? " · " + t("rv_tom", tomorrow) : ""}</p>
-      <div class="actions">${list.length ? `<a class="btn primary" href="#/review?go=1">${t("rv_more")}</a>` : `<a class="btn primary" href="#/learn">${t("d_new")} →</a>`}<a class="btn ghost" href="#/">${t("to_home")}</a></div></div></section>
+      <div class="actions">${list.length ? `<a class="btn primary" href="#/review?go=1">${t("rv_more")}</a>` : `<a class="btn primary" href="#/learn">${t("d_new")}</a>`}<a class="btn ghost" href="#/">${t("to_home")}</a></div></div></section>
       ${last.bad.length ? `<h2 class="sec">${t("rv_wrong")}</h2><div class="kanji-chips">${last.bad.map(x => `<span class="kchip"><b>${esc(x[0])}</b><small>${esc(x[1])}</small></span>`).join("")}</div>` : ""}`
-    : `<section class="card narrow center"><div class="big-kanji">済</div><h1>${t("rv_none")}</h1><p class="muted">${t("rv_none_d")}</p>${tomorrow ? `<p><b>${t("rv_tom", tomorrow)}</b></p>` : ""}<a class="btn primary" href="#/learn">${t("d_new")} →</a></section>`}`, "review");
+    : `<section class="card narrow center"><div class="big-kanji">済</div><h1>${t("rv_none")}</h1><p class="muted">${t("rv_none_d")}</p>${tomorrow ? `<p><b>${t("rv_tom", tomorrow)}</b></p>` : ""}<a class="btn primary" href="#/learn">${t("d_new")}</a></section>`}`, "review");
   // Bo'limlar navbat bilan: bir seansda hammasi kanji bo'lib qolmasin
   const by = { kanji: [], vocab: [], kana: [] }; list.forEach(x => by[x.kd].push(x));
   const pick = []; while (pick.length < MAX && Object.values(by).some(a => a.length)) for (const k of Object.keys(by)) if (by[k].length && pick.length < MAX) pick.push(by[k].shift());
@@ -83,8 +84,8 @@ export function viewTry(params) {
   C.page(`${has ? `<section class="card result-head"><div class="ring" style="--p:${Math.round(100 * ok / n)}"><div><b>${Math.round(100 * ok / n)}%</b><span>${+ok}/${+n}</span></div></div>
       <div class="rh-text"><h1>${t("try_res", +ok, +n)}</h1><p class="muted">${t("try_cta")}</p><div class="actions"><a class="btn primary" href="#/register">${t("register")}</a><a class="btn ghost" href="#/login">${t("try_have")}</a></div></div></section>`
     : `<section class="hero"><div><h1>${t("try_t")}</h1><p class="muted">${t("try_sub")}</p></div></section>`}
-  <div class="hub-grid c4">${[["#/trytest", "試", "try_q", "try_qd"], ["#/kana", "あ", "try_k", "try_kd"], ["#/learn/1", "学", "try_l", "try_ld"], ["#/write?s=h", "書", "try_w", "try_wd"]]
-    .map(([h, k, a, b]) => `<a class="card hub-card" href="${h}"><span class="hc-k">${k}</span><span class="hc-t">${t(a)}</span><span class="hc-d muted">${t(b)}</span></a>`).join("")}</div>
+  <div class="hub-grid c4">${[["#/trytest", "試", "try_q", "try_qd", "kanji"], ["#/kana", "あ", "try_k", "try_kd", "kana"], ["#/learn/1", "学", "try_l", "try_ld", "l1"], ["#/write?s=h", "書", "try_w", "try_wd", "write"]]
+    .map(([h, k, a, b, i]) => `<a class="card hub-card acard keep-d" href="${h}"${tint(i)}><span class="hc-t">${t(a)}</span><span class="hc-k" lang="ja">${k}</span><span class="hc-d">${t(b)}</span>${art(i)}</a>`).join("")}</div>
   ${has ? "" : `<p class="center"><a class="btn primary" href="#/register">${t("register")}</a> <a class="btn ghost" href="#/login">${t("try_have")}</a></p>`}`, "try");
 }
 export function viewTryTest() {

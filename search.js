@@ -1,13 +1,14 @@
 // Umumiy qidiruv: kanji, so'z, qoida va gaplar. Yaponcha, romaji yoki tarjima bilan izlasa bo'ladi.
-import { KANJI } from "./kanji-data.js?v=56";
-import { VOCAB } from "./vocab-data.js?v=56";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=56";
-import { CONTENT_EN } from "./content-en.js?v=56";
-import { CONTENT_RU } from "./content-ru.js?v=56";
-import { romajiToKana, toHira } from "./kana.js?v=56";
-import { jpText } from "./practice.js?v=56";
-import { t, addT } from "./i18n.js?v=56";
-import { esc } from "./ui.js?v=56";
+import { ic } from "./icons.js?v=57";
+import { KANJI } from "./kanji-data.js?v=57";
+import { VOCAB } from "./vocab-data.js?v=57";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=57";
+import { CONTENT_EN } from "./content-en.js?v=57";
+import { CONTENT_RU } from "./content-ru.js?v=57";
+import { romajiToKana, toHira } from "./kana.js?v=57";
+import { jpText } from "./practice.js?v=57";
+import { t, addT } from "./i18n.js?v=57";
+import { esc } from "./ui.js?v=57";
 
 let C;
 export function initSearch2(ctx) { C = ctx; }
@@ -45,7 +46,7 @@ function find(q) {
   for (const c in I) out[c] = I[c].map(e => [score(e), e.it]).filter(x => x[0]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   return out;
 }
-const say = x => `<button type="button" class="btn sm ghost" data-speak="${esc(x)}">🔊</button>`;
+const say = x => `<button type="button" class="btn sm ghost" data-speak="${esc(x)}" aria-label="${t("listen")}">${ic("sound")}</button>`;
 const LIM = { kanji: 12, words: 15, rules: 6, sents: 8 };
 function html(q) {
   const r = find(q); if (!r) return `<p class="muted">${t("s_tip")}</p>`;

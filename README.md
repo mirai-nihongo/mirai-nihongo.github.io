@@ -45,3 +45,11 @@ Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulr
 
 ## v56: sevimli bo'limlar
 - `fav.js`: bo'lim sarlavhasidagi yulduzcha (`starTitle`), `users/{uid}/meta/fav` → `{ list: [...] }`, oxirgi belgilangani birinchi. Bosh sahifada "Sevimli bo'limlar" qatori eng tepada chiqadi.
+
+## v57: darslik uslubidagi dizayn
+- Qoidalar: `ui-ux-pro-max` skillining UX qoidalari (kontrast 4.5:1, tugma balandligi, bitta asosiy tugma, emoji o'rniga chizma belgi). Uslub MIRAI uchun alohida tanlangan.
+- Ranglar `style.css` boshidagi `:root` da (kunduz/tun). `--act` faqat asosiy tugma foni, `--red` matndagi qizil, `--solid` tanlangan holat.
+- Shrift: Zen Maru Gothic (hamma yozuv, 3 til) va Klee One (o'rganiladigan kana/kanji, maktab darsligidagi shakl).
+- `icons.js`: Lucide belgilari, `ic("sound")`. Sayt tugma va sarlavhalarida emoji ishlatilmaydi (o'quv kartochkalaridagi rasm-emoji bundan mustasno).
+- `img/scene-*.webp`: bosh sahifa va kirish manzarasi (kunduz/tun; `-s` telefon uchun).
+- Telefonda pastki menyu `#tabbar`; til va mavzu tugmalari foydalanuvchi menyusida (`#um-set`).

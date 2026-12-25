@@ -1,5 +1,6 @@
 // Ilova: service worker + #/app sahifasi (Android: APK yoki bir bosishda o'rnatish, iPhone: bosh ekranga qo'shish yo'l-yo'rig'i).
-import { t, addT } from "./i18n.js?v=56";
+import { ic } from "./icons.js?v=57";
+import { t, addT } from "./i18n.js?v=57";
 addT({
   uz: { pwa_btn: "Ilovani o'rnatish", ap_h: "MIRAI telefoningizda", ap_d: "Bosh ekrandagi belgini bosasiz, sayt darrov to'liq ekranda ochiladi.",
     ap_a_h: "Android ilovasi", ap_a_dl: "Ilovani yuklab olish", ap_a_1: "Tugmani bosing. Brauzer fayl haqida ogohlantirsa, «Baribir yuklash» ni tanlang.", ap_a_2: "Yuklangan MIRAI.apk ni oching.", ap_a_3: "Telefon ruxsat so'rasa, shu brauzer uchun o'rnatishga ruxsat bering va «O'rnatish» ni bosing.", ap_a_up: "Yangilab turish shart emas: sayt yangilansa, ilova ham yangilanadi.",
@@ -52,8 +53,8 @@ const I = {
   share: `<i class="ap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 15V3.5M8 7l4-4 4 4M8 10H6v11h12V10h-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></i>`,
   plus: `<i class="ap-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></i>`,
 };
-const ic = k => t(k).replace(/\{(\w+)\}/g, (_, n) => I[n] || "");
-const steps = a => `<ol class="ap-steps">${a.map(k => `<li><span>${ic(k)}</span></li>`).join("")}</ol>`;
+const stp = k => t(k).replace(/\{(\w+)\}/g, (_, n) => I[n] || "");
+const steps = a => `<ol class="ap-steps">${a.map(k => `<li><span>${stp(k)}</span></li>`).join("")}</ol>`;
 
 function androidHTML(own) {
   return `<section class="card ap-card"><h2>${t("ap_a_h")}</h2>
@@ -65,7 +66,7 @@ function iosHTML(own) {
   const new26 = !own || SAF >= 26 || !SAF, first = own && CRIOS ? ["ap_cr"] : own && IPAD ? ["ap_ipad"] : new26 ? ["ap_i26_1", "ap_i26_2"] : ["ap_i_1"];
   return `<section class="card ap-card"><h2>${t("ap_i_h")}</h2><p class="muted">${t("ap_i_t")}</p>
     ${steps([...first, "ap_i_2", "ap_i_3"])}
-    ${first[0] === "ap_i26_1" ? `<p class="hint">${ic("ap_old")}</p>` : ""}
+    ${first[0] === "ap_i26_1" ? `<p class="hint">${stp("ap_old")}</p>` : ""}
     <p class="hint"><b>${t("ap_i_no")}</b> ${t("ap_i_no_d")}</p><p class="hint">${t("ap_i_login")}</p></section>`;
 }
 function outHTML() {
@@ -101,6 +102,6 @@ export function viewApp() {
 }
 // Bosh sahifadagi ixcham taklif: faqat telefonda, o'rnatilmagan bo'lsa; yopilsa qaytib chiqmaydi.
 export const appStrip = () => !(IOS || ANDROID) || installed() || inTg() || localStorage.getItem("appHide") ? "" :
-  `<div class="ap-strip" id="ap-strip"><a href="#/app"><img src="img/icon-192.png" alt="" width="40" height="40"><span><b>${t("ap_s_t")}</b><small>${t("ap_s_d")}</small></span><span class="btn sm primary">${t("ap_s_b")}</span></a><button type="button" id="ap-x" aria-label="${t("ap_x")}">✕</button></div>`;
+  `<div class="ap-strip" id="ap-strip"><a href="#/app"><img src="img/icon-192.png" alt="" width="40" height="40"><span><b>${t("ap_s_t")}</b><small>${t("ap_s_d")}</small></span><span class="btn sm primary">${t("ap_s_b")}</span></a><button type="button" id="ap-x" aria-label="${t("ap_x")}">${ic("x")}</button></div>`;
 export const wireStrip = () => { const x = document.querySelector("#ap-x"); if (x) x.onclick = () => { localStorage.setItem("appHide", "1"); document.querySelector("#ap-strip").remove(); }; };
 if ("serviceWorker" in navigator && (location.protocol === "https:" || localStorage.getItem("swTest"))) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));

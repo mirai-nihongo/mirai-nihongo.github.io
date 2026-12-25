@@ -1,11 +1,12 @@
 // Profil (bio, login, parol), onlayn holat, parolni admin kodi bilan tiklash, o'yinga taklif oynasi
+import { ic } from "./icons.js?v=57";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch,
   serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=56";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=56";
+import { t, addT } from "./i18n.js?v=57";
+import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=57";
 
 let C;
 export function initSocial(ctx) { C = ctx; }
@@ -78,11 +79,11 @@ function showInvite(inv) {
   const m = document.createElement("div");
   m.className = "modal inv-modal"; m.id = "invm";
   m.innerHTML = `<div class="modal-box inv-box">
-    <div class="inv-ico">🎮</div>
+    
     <h2>${esc(t("inv_title"))}</h2>
     <p>${t("inv_text", `<b>${esc(inv.fromName)}</b>`)}</p>
     <p class="muted small">${esc(t("live_k_" + (inv.kind || "mix")))} · ${t("live_n_q", inv.n || 10)} · ${t("live_sec_q", inv.sec || 20)}</p>
-    <div class="modal-acts"><button class="btn primary" id="inv-ok">✓ ${t("inv_accept")}</button><button class="btn ghost" id="inv-no">✕ ${t("inv_decline")}</button></div>
+    <div class="modal-acts"><button class="btn primary" id="inv-ok">✓ ${t("inv_accept")}</button><button class="btn ghost" id="inv-no">${t("inv_decline")}</button></div>
   </div>`;
   document.body.append(m);
   const ref = doc(C.db, "invites", inv.id);
@@ -149,8 +150,8 @@ export function maybePhotoTip() {
   updateDoc(doc(C.db, "users", C.S.user.uid), { photoTip: true }).catch(() => {});
   const m = document.createElement("div");
   m.className = "modal"; m.id = "ptm";
-  m.innerHTML = `<div class="modal-box inv-box"><div class="inv-ico">📷</div><h2>${t("pt_title")}</h2><p>${t("pt_text")}</p>
-    <div class="modal-acts"><button class="btn primary" id="pt-go">📷 ${t("pt_go")}</button><button class="btn ghost" id="pt-no">${t("pt_later")}</button></div></div>`;
+  m.innerHTML = `<div class="modal-box inv-box"><h2>${t("pt_title")}</h2><p>${t("pt_text")}</p>
+    <div class="modal-acts"><button class="btn primary" id="pt-go">${t("pt_go")}</button><button class="btn ghost" id="pt-no">${t("pt_later")}</button></div></div>`;
   document.body.append(m);
   $("#pt-no", m).onclick = () => m.remove();
   $("#pt-go", m).onclick = () => { m.remove(); C.go("#/profile"); };
@@ -174,15 +175,15 @@ export async function viewUser(uid) {
       <p class="muted small">${t("registered")}: ${fmtDt(u.createdAt)}</p>
     </div>
     <div class="ph-acts">
-      ${self ? `<a class="btn" href="#/profile">✏️ ${t("prof_edit")}</a>` : ""}
-      ${!self ? `<button class="btn primary" id="ph-inv">🎮 ${t("prof_invite")}</button>` : ""}
+      ${self ? `<a class="btn" href="#/profile">${t("prof_edit")}</a>` : ""}
+      ${!self ? `<button class="btn primary" id="ph-inv">${t("prof_invite")}</button>` : ""}
       ${!self ? (() => { const st = friendState(uid);
-        return st === "friend" ? `<span class="tag ok">⭐ ${t("fr_is_friend")}</span>`
-          : st === "in" ? `<button class="btn" id="ph-fr" data-a="acc">✅ ${t("fr_accept")}</button>`
+        return st === "friend" ? `<span class="tag ok">${t("fr_is_friend")}</span>`
+          : st === "in" ? `<button class="btn" id="ph-fr" data-a="acc">${t("fr_accept")}</button>`
           : st === "out" ? `<button class="btn ghost" id="ph-fr" data-a="rm">${t("fr_sent")} · ${t("fr_cancel")}</button>`
-          : `<button class="btn" id="ph-fr" data-a="add">➕ ${t("fr_add")}</button>`; })() : ""}
-      ${!self && (friendState(uid) === "friend" || me.isAdmin) ? `<button class="btn" id="ph-ch">✉️ ${t("fr_write")}</button>` : ""}
-      ${!self && me.isAdmin ? `<a class="btn ghost sm" href="#/admin/user/${uid}">⚙️ ${t("details")}</a>` : ""}
+          : `<button class="btn" id="ph-fr" data-a="add">${t("fr_add")}</button>`; })() : ""}
+      ${!self && (friendState(uid) === "friend" || me.isAdmin) ? `<button class="btn" id="ph-ch">${t("fr_write")}</button>` : ""}
+      ${!self && me.isAdmin ? `<a class="btn ghost sm" href="#/admin/user/${uid}">${t("details")}</a>` : ""}
     </div>
   </section>
   <div class="kpis row">
@@ -217,25 +218,25 @@ export async function viewMyProfile() {
   <section class="card prof-head sm">
     ${avaHTML({ uid, ...me }, "lg")}
     <div class="ph-main"><h2>${C.nameHTML({ uid, ...me })}</h2><p class="ph-status on">${dotHTML(me)} ${esc(statusText(me))}</p></div>
-    <div class="ph-acts"><a class="btn ghost" href="#/u/${uid}">👁 ${t("prof_public")}</a></div>
+    <div class="ph-acts"><a class="btn ghost" href="#/u/${uid}">${t("prof_public")}</a></div>
   </section>
-  <section class="card" id="phc"><h2>📷 ${t("photo")}</h2>
+  <section class="card" id="phc"><h2>${t("photo")}</h2>
     <div class="ph-up">${avaHTML({ uid, ...me }, "xl")}
       <div><p class="muted small">${t("photo_hint")}</p>
-        <label class="btn primary">${t(me.photoV ? "photo_change" : "photo_add")}<input type="file" accept="image/*" id="phf" hidden></label>
+        <label class="btn">${t(me.photoV ? "photo_change" : "photo_add")}<input type="file" accept="image/*" id="phf" hidden></label>
         ${me.photoV ? `<button class="btn ghost" id="phdel">${t("photo_del")}</button>` : ""}<p id="phmsg" class="small"></p></div></div>
   </section>
-  <form class="card" id="biof"><h2>📝 ${t("bio")}</h2>
+  <form class="card" id="biof"><h2>${t("bio")}</h2>
     <p class="muted small">${t("bio_hint")}</p>
     <textarea name="bio" maxlength="200" rows="3" placeholder="${esc(t("bio_ph"))}">${esc(me.bio || "")}</textarea>
-    <div class="row-end"><small class="muted" id="biocnt">${(me.bio || "").length}/200</small><button class="btn primary">${t("save")}</button></div>
+    <div class="row-end"><small class="muted" id="biocnt">${(me.bio || "").length}/200</small><button class="btn">${t("save")}</button></div>
   </form>
-  <form class="card" id="unf"><h2>🪪 ${t("uname_change")}</h2>
+  <form class="card" id="unf"><h2>${t("uname_change")}</h2>
     <p class="muted small">${t("uname_hint")}</p><div id="unerr"></div>
     <label>${t("uname_new")}<input name="un" value="${esc(me.username)}" autocomplete="off" ${canRename ? "" : "disabled"} maxlength="20"></label>
-    ${canRename ? `<button class="btn primary">${t("save")}</button>` : `<p class="muted">⏳ ${t("uname_wait", fmtDt(next))}</p>`}
+    ${canRename ? `<button class="btn">${t("save")}</button>` : `<p class="muted">${t("uname_wait", fmtDt(next))}</p>`}
   </form>
-  <section class="card"><h2>🔒 ${t("password")}</h2>
+  <section class="card"><h2>${t("password")}</h2>
     <p class="muted small">${t("pw_prof_hint")}</p>
     <a class="btn" href="#/password">${t("change_pw")}</a>
   </section>`, "profile");
@@ -295,7 +296,7 @@ export async function viewMyProfile() {
 }
 
 // ---------------- Adminga murojaat ----------------
-const CATS = [["bug", "🐞"], ["idea", "💡"], ["q", "❓"], ["other", "💬"]];
+const CATS = [["bug", ""], ["idea", ""], ["q", ""], ["other", ""]];
 export async function viewContact() {
   const uid = C.S.user.uid;
   C.loading();
@@ -310,10 +311,10 @@ export async function viewContact() {
     <div class="row-end"><small class="muted" id="ctcnt">0/1000</small><button class="btn primary">${t("ct_send")}</button></div>
   </form>
   ${mine.length ? `<section class="card"><h2>${t("ct_mine")}</h2>${mine.map(m => `<div class="msg-row">
-      <div class="msg-h"><b>${(CATS.find(c => c[0] === m.cat) || ["", "💬"])[1]} ${t("ct_" + (m.cat || "other"))}</b><span class="muted small">${fmtDt(m.at)}</span>
+      <div class="msg-h"><b>${(CATS.find(c => c[0] === m.cat) || ["", ""])[1]} ${t("ct_" + (m.cat || "other"))}</b><span class="muted small">${fmtDt(m.at)}</span>
         <span class="tag ${m.reply ? "ok" : m.st === "done" ? "" : "warn"}">${t(m.reply ? "ct_answered" : m.st === "done" ? "ct_done" : "ct_waiting")}</span></div>
       <p class="msg-t">${esc(m.text)}</p>
-      ${m.reply ? `<div class="msg-reply"><b>👤 kenjayev:</b> ${esc(m.reply)}<span class="muted small"> · ${fmtDt(m.replyAt)}</span></div>` : ""}</div>`).join("")}</section>` : ""}`, "contact");
+      ${m.reply ? `<div class="msg-reply"><b>kenjayev:</b> ${esc(m.reply)}<span class="muted small"> · ${fmtDt(m.replyAt)}</span></div>` : ""}</div>`).join("")}</section>` : ""}`, "contact");
   let cat = "bug";
   $("#ctcat").onclick = e => { const b = e.target.closest("[data-v]"); if (!b) return; cat = b.dataset.v; $("#ctcat").querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); };
   const f = $("#ctf");
@@ -335,7 +336,7 @@ export async function checkReplies() {
     const n = s.docs.filter(d => d.data().reply && !d.data().seen).length;
     if (n && location.hash.replace(/^#\/?$/, "") === "") {
       const app = document.getElementById("app"), b = document.createElement("a");
-      b.className = "reply-note"; b.href = "#/contact"; b.innerHTML = `✉️ ${t("ct_new_reply", n)} →`;
+      b.className = "reply-note"; b.href = "#/contact"; b.innerHTML = `${t("ct_new_reply", n)}`;
       app.prepend(b);
     }
   } catch (e) {}
@@ -347,15 +348,15 @@ export async function loadMessages() {
 export function messagesHTML(list) {
   if (!list.length) return "";
   const nn = list.filter(m => m.st === "new").length;
-  return `<section class="card msg-card"><h2>✉️ ${t("ct_admin")} ${nn ? `<span class="tag bad">${nn} ${t("ct_new")}</span>` : ""}</h2>
+  return `<section class="card msg-card"><h2>${t("ct_admin")} ${nn ? `<span class="tag bad">${nn} ${t("ct_new")}</span>` : ""}</h2>
     ${list.map(m => `<div class="msg-row ${m.st === "new" ? "new" : ""}" data-mid="${m.id}">
-      <div class="msg-h"><a href="#/u/${m.uid}"><b>${esc(m.name)}</b></a><span>${(CATS.find(c => c[0] === m.cat) || ["", "💬"])[1]} ${t("ct_" + (m.cat || "other"))}</span><span class="muted small">${fmtDt(m.at)}</span></div>
+      <div class="msg-h"><a href="#/u/${m.uid}"><b>${esc(m.name)}</b></a><span>${(CATS.find(c => c[0] === m.cat) || ["", ""])[1]} ${t("ct_" + (m.cat || "other"))}</span><span class="muted small">${fmtDt(m.at)}</span></div>
       <p class="msg-t">${esc(m.text)}</p>
       ${m.reply ? `<div class="msg-reply"><b>↩︎</b> ${esc(m.reply)}</div>` : ""}
       <div class="msg-acts"><input class="msg-in" placeholder="${esc(t("ct_reply_ph"))}" maxlength="1000">
         <button class="btn sm primary" data-ma="reply">${t("ct_reply")}</button>
         ${m.st === "new" ? `<button class="btn sm ghost" data-ma="done">✓ ${t("ct_mark")}</button>` : ""}
-        <button class="btn sm ghost" data-ma="del">🗑</button></div></div>`).join("")}</section>`;
+        <button class="btn sm ghost" data-ma="del" aria-label="${esc(t("delete"))}">${ic("trash")}</button></div></div>`).join("")}</section>`;
 }
 export function wireMessages(root) {
   root.querySelectorAll("[data-ma]").forEach(b => b.onclick = async () => {
@@ -374,7 +375,7 @@ const CODE_ABC = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const newCode = () => { const a = new Uint32Array(8); crypto.getRandomValues(a); return [...a].map(x => CODE_ABC[x % CODE_ABC.length]).join(""); };
 const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 export const ADMIN_TG = "kfurqatt";   // admin Telegrami (kod so'rovchilar va murojaatlar uchun)
-const tgBox = () => `<a class="tg-box" href="https://t.me/${ADMIN_TG}" target="_blank" rel="noopener"><span class="tg-ico">✈️</span><span><b>${t("tg_admin")}</b><br>@${ADMIN_TG}</span><span class="tg-go">${t("tg_write")} →</span></a>`;
+const tgBox = () => `<a class="tg-box" href="https://t.me/${ADMIN_TG}" target="_blank" rel="noopener"><span class="tg-ico">${ic("send")}</span><span><b>${t("tg_admin")}</b><br>@${ADMIN_TG}</span><span class="tg-go">${t("tg_write")}</span></a>`;
 const META = ["kstats", "vstats", "sstats", "rstats", "gstats", "lstats", "kanastats", "wstats", "daily", "fav", "talk"];
 
 export function viewForgot() {
@@ -384,7 +385,7 @@ export function viewForgot() {
     <h1>${t("fp_title")}</h1>
     <p class="muted">${t("fp_intro")}</p>
     <ol class="fp-steps"><li>${t("fp_s1")}</li><li>${t("fp_s2")}</li><li>${t("fp_s3")}</li></ol>
-    <a class="tg-box tg-bot" href="https://t.me/learn_mirai_bot?start=parol" target="_blank" rel="noopener"><span class="tg-ico">🤖</span><span><b>${t("fp_bot")}</b><br>${t("fp_bot_d")}</span><span class="tg-go">@learn_mirai_bot →</span></a>
+    <a class="tg-box tg-bot" href="https://t.me/learn_mirai_bot?start=parol" target="_blank" rel="noopener"><span class="tg-ico">${ic("bot")}</span><span><b>${t("fp_bot")}</b><br>${t("fp_bot_d")}</span><span class="tg-go">@learn_mirai_bot</span></a>
     ${tgBox()}
     <div class="seg fp-tabs" id="fptabs"><button type="button" data-t="req" class="on">1. ${t("fp_tab_req")}</button><button type="button" data-t="code">2. ${t("fp_tab_code")}</button></div>
     <form id="fpreq">
@@ -501,11 +502,11 @@ export async function adminResetCode(lc, uid, username) {
   const m = document.createElement("div");
   m.className = "modal"; m.id = "rcm";
   m.innerHTML = `<div class="modal-box">
-    <h2>🔑 ${t("rc_title", esc(username))}</h2>
+    <h2>${t("rc_title", esc(username))}</h2>
     <div class="rc-code">${pretty}</div>
     <p class="muted small">${t("rc_hint")}</p>
     <textarea readonly rows="4" class="rc-text">${esc(text)}</textarea>
-    <div class="modal-acts"><button class="btn primary" id="rc-copy">📋 ${t("rc_copy")}</button><button class="btn ghost" id="rc-close">${t("close")}</button></div>
+    <div class="modal-acts"><button class="btn primary" id="rc-copy">${t("rc_copy")}</button><button class="btn ghost" id="rc-close">${t("close")}</button></div>
   </div>`;
   document.body.append(m);
   $("#rc-close", m).onclick = () => m.remove();
@@ -527,7 +528,7 @@ addT({
     nav_live: "Jonli o'yin", nav_profile: "Profilim", prof_my: "Profilim", prof_edit: "Profilni tahrirlash", prof_public: "Boshqalarga ko'rinishi",
     prof_invite: "O'yinga chaqirish", prof_live_w: "g'alaba / o'yin", prof_by_sec: "Bo'limlar bo'yicha", prof_tests_n: "{0} ta test",
     prof_games_n: "{0} ta o'yin", bio: "Bio (o'zingiz haqingizda)", bio_hint: "Profilingizni ochgan har bir kishi ko'radi. 200 belgigacha.",
-    bio_ph: "Masalan: JLPT N5 ga tayyorlanyapman 🌸", bio_empty: "Bio yozilmagan.", bio_empty_me: "Bio yozilmagan — profilni tahrirlab qo'shing.",
+    bio_ph: "Masalan: JLPT N5 ga tayyorlanyapman", bio_empty: "Bio yozilmagan.", bio_empty_me: "Bio yozilmagan — profilni tahrirlab qo'shing.",
     bio_saved: "Bio saqlandi.", uname_change: "Loginni o'zgartirish", uname_hint: "Loginni kuniga 1 marta o'zgartirish mumkin. Natijalaringiz saqlanib qoladi; keyin yangi login bilan kirasiz.",
     uname_new: "Yangi login", uname_wait: "Keyingi o'zgartirish: {0}", uname_same: "Bu hozirgi loginingiz.",
     uname_confirm: "Loginingiz \"{0}\" ga o'zgarsinmi? Keyingi 24 soat ichida yana o'zgartira olmaysiz.", uname_done: "Login o'zgardi: {0}. Endi shu login bilan kirasiz.",
@@ -545,7 +546,7 @@ addT({
     rc_copy: "Xabarni nusxalash", rc_copied: "Nusxalandi", close: "Yopish", admin_reset_pw: "Parolni tiklash kodi",
     reset_reqs: "Parolni tiklash so'rovlari", rr_give: "Kod berish", rr_dismiss: "O'chirish",
     inv_title: "O'yinga taklif!", inv_text: "{0} sizni jonli o'yinga chaqiryapti.", inv_accept: "Qo'shilish", inv_decline: "Rad etish",
-    inv_expired: "Bu o'yin allaqachon boshlangan yoki yopilgan.", hub_live_d: "Do'stlar bilan bir xil savollarga bellashing — tezroq topgan ko'proq ball oladi",
+    inv_expired: "Bu o'yin allaqachon boshlangan yoki yopilgan.", hub_live_d: "Do'stlar bilan bir xil savollarga bellashing",
     hub_online_n: "{0} kishi onlayn",
     photo: "Profil rasmi", photo_hint: "Rasm kvadrat qilib qirqiladi va kichraytiriladi. Hamma ko'radi.", photo_add: "Rasm qo'yish", photo_change: "Rasmni almashtirish",
     photo_del: "O'chirish", photo_saving: "Saqlanmoqda…", photo_saved: "Profil rasmi saqlandi!", photo_fail: "Rasmni saqlab bo'lmadi — boshqa rasm tanlang.", photo_deleted: "Rasm o'chirildi.",
@@ -554,14 +555,14 @@ addT({
     ct_bug: "Xato / muammo", ct_idea: "Taklif", ct_q: "Savol", ct_other: "Boshqa", ct_ph: "Xabaringizni yozing… (qaysi sahifada, nima bo'ldi)", ct_send: "Yuborish",
     ct_sent: "Xabaringiz adminga yuborildi. Rahmat!", ct_mine: "Mening murojaatlarim", ct_waiting: "kutilmoqda", ct_answered: "javob berildi", ct_done: "ko'rildi",
     ct_new_reply: "Admin murojaatingizga javob berdi ({0})", ct_admin: "Foydalanuvchi murojaatlari", ct_new: "yangi", ct_reply_ph: "Javob yozing…", ct_reply: "Javob berish",
-    ct_mark: "Ko'rildi", ct_del_q: "Murojaat o'chirilsinmi?", ct_replied: "Javob yuborildi.", ct_admin_n: "✉️ {0} ta yangi murojaat",
+    ct_mark: "Ko'rildi", ct_del_q: "Murojaat o'chirilsinmi?", ct_replied: "Javob yuborildi.", ct_admin_n: "{0} ta yangi murojaat",
   },
   en: {
     online: "Online", ago_now: "just now", ago_m: "{0} min ago", ago_h: "{0} h ago", ago_d: "{0} days ago",
     nav_live: "Live battle", nav_profile: "My profile", prof_my: "My profile", prof_edit: "Edit profile", prof_public: "Public view",
     prof_invite: "Invite to a game", prof_live_w: "wins / games", prof_by_sec: "By section", prof_tests_n: "{0} tests",
     prof_games_n: "{0} games", bio: "Bio (about you)", bio_hint: "Everyone who opens your profile sees it. Up to 200 characters.",
-    bio_ph: "E.g.: preparing for JLPT N5 🌸", bio_empty: "No bio yet.", bio_empty_me: "No bio yet — add one in your profile settings.",
+    bio_ph: "E.g.: preparing for JLPT N5", bio_empty: "No bio yet.", bio_empty_me: "No bio yet — add one in your profile settings.",
     bio_saved: "Bio saved.", uname_change: "Change login", uname_hint: "You can change your login once a day. Your results stay; afterwards sign in with the new login.",
     uname_new: "New login", uname_wait: "Next change: {0}", uname_same: "That's your current login.",
     uname_confirm: "Change your login to \"{0}\"? You won't be able to change it again for 24 hours.", uname_done: "Login changed: {0}. Sign in with it from now on.",
@@ -579,7 +580,7 @@ addT({
     rc_copy: "Copy message", rc_copied: "Copied", close: "Close", admin_reset_pw: "Password reset code",
     reset_reqs: "Password reset requests", rr_give: "Give code", rr_dismiss: "Dismiss",
     inv_title: "Game invite!", inv_text: "{0} invites you to a live game.", inv_accept: "Join", inv_decline: "Decline",
-    inv_expired: "This game has already started or was closed.", hub_live_d: "Answer the same questions as your friends — faster correct answers score more",
+    inv_expired: "This game has already started or was closed.", hub_live_d: "Race your friends on the same questions",
     hub_online_n: "{0} online",
     photo: "Profile photo", photo_hint: "The photo is cropped square and resized. Everyone can see it.", photo_add: "Add photo", photo_change: "Change photo",
     photo_del: "Remove", photo_saving: "Saving…", photo_saved: "Profile photo saved!", photo_fail: "Couldn't save the photo — try another one.", photo_deleted: "Photo removed.",
@@ -588,14 +589,14 @@ addT({
     ct_bug: "Bug / problem", ct_idea: "Idea", ct_q: "Question", ct_other: "Other", ct_ph: "Write your message… (which page, what happened)", ct_send: "Send",
     ct_sent: "Your message was sent to the admin. Thank you!", ct_mine: "My messages", ct_waiting: "waiting", ct_answered: "answered", ct_done: "seen",
     ct_new_reply: "The admin replied to your message ({0})", ct_admin: "User messages", ct_new: "new", ct_reply_ph: "Write a reply…", ct_reply: "Reply",
-    ct_mark: "Seen", ct_del_q: "Delete this message?", ct_replied: "Reply sent.", ct_admin_n: "✉️ {0} new messages",
+    ct_mark: "Seen", ct_del_q: "Delete this message?", ct_replied: "Reply sent.", ct_admin_n: "{0} new messages",
   },
   ru: {
     online: "В сети", ago_now: "только что", ago_m: "{0} мин назад", ago_h: "{0} ч назад", ago_d: "{0} дн. назад",
     nav_live: "Живая игра", nav_profile: "Мой профиль", prof_my: "Мой профиль", prof_edit: "Редактировать профиль", prof_public: "Как видят другие",
     prof_invite: "Позвать в игру", prof_live_w: "победы / игры", prof_by_sec: "По разделам", prof_tests_n: "тестов: {0}",
     prof_games_n: "игр: {0}", bio: "Био (о себе)", bio_hint: "Видно всем, кто откроет ваш профиль. До 200 символов.",
-    bio_ph: "Например: готовлюсь к JLPT N5 🌸", bio_empty: "Био не заполнено.", bio_empty_me: "Био не заполнено — добавьте его в настройках профиля.",
+    bio_ph: "Например: готовлюсь к JLPT N5", bio_empty: "Био не заполнено.", bio_empty_me: "Био не заполнено — добавьте его в настройках профиля.",
     bio_saved: "Био сохранено.", uname_change: "Сменить логин", uname_hint: "Логин можно менять раз в сутки. Результаты сохраняются; входите потом с новым логином.",
     uname_new: "Новый логин", uname_wait: "Следующая смена: {0}", uname_same: "Это ваш текущий логин.",
     uname_confirm: "Сменить логин на «{0}»? Следующие 24 часа сменить его снова будет нельзя.", uname_done: "Логин изменён: {0}. Теперь входите с ним.",
@@ -613,7 +614,7 @@ addT({
     rc_copy: "Скопировать сообщение", rc_copied: "Скопировано", close: "Закрыть", admin_reset_pw: "Код восстановления пароля",
     reset_reqs: "Запросы на восстановление пароля", rr_give: "Дать код", rr_dismiss: "Удалить",
     inv_title: "Приглашение в игру!", inv_text: "{0} зовёт вас в живую игру.", inv_accept: "Присоединиться", inv_decline: "Отказаться",
-    inv_expired: "Эта игра уже началась или закрыта.", hub_live_d: "Отвечайте на одни и те же вопросы с друзьями — кто быстрее и верно, тот получает больше",
+    inv_expired: "Эта игра уже началась или закрыта.", hub_live_d: "Соревнуйтесь с друзьями на одних вопросах",
     hub_online_n: "в сети: {0}",
     photo: "Фото профиля", photo_hint: "Фото обрезается до квадрата и уменьшается. Его видят все.", photo_add: "Добавить фото", photo_change: "Сменить фото",
     photo_del: "Удалить", photo_saving: "Сохраняем…", photo_saved: "Фото профиля сохранено!", photo_fail: "Не удалось сохранить фото — выберите другое.", photo_deleted: "Фото удалено.",
@@ -622,6 +623,6 @@ addT({
     ct_bug: "Ошибка / проблема", ct_idea: "Идея", ct_q: "Вопрос", ct_other: "Другое", ct_ph: "Напишите сообщение… (на какой странице, что случилось)", ct_send: "Отправить",
     ct_sent: "Сообщение отправлено админу. Спасибо!", ct_mine: "Мои обращения", ct_waiting: "ожидает", ct_answered: "есть ответ", ct_done: "просмотрено",
     ct_new_reply: "Админ ответил на ваше обращение ({0})", ct_admin: "Обращения пользователей", ct_new: "новых", ct_reply_ph: "Напишите ответ…", ct_reply: "Ответить",
-    ct_mark: "Просмотрено", ct_del_q: "Удалить обращение?", ct_replied: "Ответ отправлен.", ct_admin_n: "✉️ новых обращений: {0}",
+    ct_mark: "Просмотрено", ct_del_q: "Удалить обращение?", ct_replied: "Ответ отправлен.", ct_admin_n: "новых обращений: {0}",
   },
 });

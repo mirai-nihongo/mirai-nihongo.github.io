@@ -1,6 +1,7 @@
 // Telegram bot bilan bog'lanish: Mini App ichida avtomatik ulash, saytdan esa "Telegramga ulash" tugmasi
+import { ic } from "./icons.js?v=57";
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=56";
+import { t, addT } from "./i18n.js?v=57";
 
 export const BOT_USER = "learn_mirai_bot";   // @ belgisisiz
 export const BOT_URL = "https://mirai-bot.okabrat707.workers.dev";
@@ -14,13 +15,13 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": 
 
 addT({
   uz: { tg_title: "Telegram bildirishnomalari", tg_desc: "Yangi xabarlar, do'stlik so'rovlari va kunlik eslatma (19:00) Telegram'ga keladi.",
-    tg_link: "📲 Telegramga ulash", tg_linked: "✅ Ulangan", tg_off: "🔕 O'chirilgan", tg_turn_on: "Yoqish", tg_turn_off: "O'chirish", tg_unlink: "Uzish",
+    tg_link: "Telegramga ulash", tg_linked: "Ulangan", tg_off: "O'chirilgan", tg_turn_on: "Yoqish", tg_turn_off: "O'chirish", tg_unlink: "Uzish",
     tg_wait: "Botda «Start» ni bosing — ulanish darhol tasdiqlanadi.", tg_open_bot: "Botni ochish" },
   en: { tg_title: "Telegram notifications", tg_desc: "New messages, friend requests and a daily reminder (19:00) are sent to Telegram.",
-    tg_link: "📲 Connect Telegram", tg_linked: "✅ Connected", tg_off: "🔕 Off", tg_turn_on: "Turn on", tg_turn_off: "Turn off", tg_unlink: "Disconnect",
+    tg_link: "Connect Telegram", tg_linked: "Connected", tg_off: "Off", tg_turn_on: "Turn on", tg_turn_off: "Turn off", tg_unlink: "Disconnect",
     tg_wait: "Press «Start» in the bot — the connection is confirmed instantly.", tg_open_bot: "Open bot" },
   ru: { tg_title: "Уведомления в Telegram", tg_desc: "Новые сообщения, запросы в друзья и ежедневное напоминание (19:00) приходят в Telegram.",
-    tg_link: "📲 Подключить Telegram", tg_linked: "✅ Подключено", tg_off: "🔕 Выключено", tg_turn_on: "Включить", tg_turn_off: "Выключить", tg_unlink: "Отключить",
+    tg_link: "Подключить Telegram", tg_linked: "Подключено", tg_off: "Выключено", tg_turn_on: "Включить", tg_turn_off: "Выключить", tg_unlink: "Отключить",
     tg_wait: "Нажмите «Start» в боте — подключение подтвердится сразу.", tg_open_bot: "Открыть бота" },
 });
 
@@ -45,7 +46,7 @@ export async function tgAutoLink() {
 // Profil sahifasidagi karta
 export function tgCardHTML() {
   return `<section class="card tg-card" id="tg-card"><div class="tg-row">
-    <span class="tg-ico">✈️</span><div><h2>${t("tg_title")}</h2><p class="muted small">${t("tg_desc")}</p></div></div>
+    <span class="tg-ico">${ic("send")}</span><div><h2>${t("tg_title")}</h2><p class="muted small">${t("tg_desc")}</p></div></div>
     <div class="tg-act" id="tg-act"><span class="muted small">…</span></div></section>`;
 }
 export async function tgCardWire() {
@@ -70,7 +71,7 @@ export async function tgCardWire() {
     try {
       await setDoc(doc(C.db, "tglink", code), { uid, at: Date.now() });
       if (win) win.location = url; else location.href = url;
-      box.innerHTML = `<p class="small">⏳ ${t("tg_wait")}</p><a class="btn sm" href="${url}" target="_blank" rel="noopener">${t("tg_open_bot")}</a>`;
+      box.innerHTML = `<p class="small">${t("tg_wait")}</p><a class="btn sm" href="${url}" target="_blank" rel="noopener">${t("tg_open_bot")}</a>`;
     } catch (e) { if (win) win.close(); alert(t("error") + ": " + e.message); }
   };
 }

@@ -1,13 +1,14 @@
 // Do'stlar: qidirish, so'rov yuborish/qabul qilish, shaxsiy chat (DM). Admin istalgan foydalanuvchi bilan chat ochadi.
 // Chatlarda "admin" belgisi faqat asosiy admin — kenjayev — yonida ko'rinadi.
+import { ic } from "./icons.js?v=57";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, orderBy, limit, limitToLast,
   addDoc, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=56";
-import { art } from "./art.js?v=56";
-import { botPing } from "./tgbot.js?v=56";
-import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=56";
+import { t, addT } from "./i18n.js?v=57";
+import { art } from "./art.js?v=57";
+import { botPing } from "./tgbot.js?v=57";
+import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=57";
 
 let C;
 export function initFriends(ctx) { C = ctx; }
@@ -32,7 +33,7 @@ addT({
     fr_friends: "Do'stlarim", fr_in: "Kelgan so'rovlar", fr_out: "Yuborilgan so'rovlar", fr_empty: "Hali do'stlaringiz yo'q — yuqoridan qidirib qo'shing!",
     fr_is_friend: "Do'stingiz", fr_remove: "Do'stlikdan chiqarish", fr_remove_q: "{0} ni do'stlar ro'yxatidan chiqarasizmi?",
     fr_write: "Yozish", fr_chats: "Suhbatlar", fr_no_chats: "Hali suhbatlar yo'q", ch_ph: "Xabar yozing…", ch_send: "Yuborish",
-    ch_empty: "Suhbatni boshlang — birinchi xabarni yozing 👋", ch_need_friend: "Yozish uchun avval do'st bo'lishingiz kerak.",
+    ch_empty: "Suhbatni boshlang — birinchi xabarni yozing", ch_need_friend: "Yozish uchun avval do'st bo'lishingiz kerak.",
     ch_you: "Siz: ", fr_req_new: "{0} sizga do'stlik so'rovini yubordi", ch_admin_note: "Bu suhbatni admin ochdi",
     fr_all_users: "Barcha foydalanuvchilar", fr_more: "Yana", us_hint: "Login boshini yozing — masalan: ali", fs_sub: "Do'stlarni toping, so'rov yuboring va suhbatlashing" },
   en: { nav_friends: "Friends", fr_search: "Find a user", fr_search_ph: "Type a username…", fr_none_found: "Nobody found",
@@ -40,7 +41,7 @@ addT({
     fr_friends: "My friends", fr_in: "Incoming requests", fr_out: "Sent requests", fr_empty: "No friends yet — search above and add some!",
     fr_is_friend: "Friend", fr_remove: "Remove friend", fr_remove_q: "Remove {0} from your friends?",
     fr_write: "Message", fr_chats: "Chats", fr_no_chats: "No chats yet", ch_ph: "Write a message…", ch_send: "Send",
-    ch_empty: "Start the conversation — say hi 👋", ch_need_friend: "You need to be friends to send messages.",
+    ch_empty: "Start the conversation — say hi", ch_need_friend: "You need to be friends to send messages.",
     ch_you: "You: ", fr_req_new: "{0} sent you a friend request", ch_admin_note: "This chat was opened by the admin",
     fr_all_users: "All users", fr_more: "More", us_hint: "Type the start of a username — e.g. ali", fs_sub: "Find friends, send requests and chat" },
   ru: { nav_friends: "Друзья", fr_search: "Найти пользователя", fr_search_ph: "Введите логин…", fr_none_found: "Никого не найдено",
@@ -48,7 +49,7 @@ addT({
     fr_friends: "Мои друзья", fr_in: "Входящие запросы", fr_out: "Отправленные запросы", fr_empty: "Друзей пока нет — найдите и добавьте выше!",
     fr_is_friend: "Друг", fr_remove: "Удалить из друзей", fr_remove_q: "Удалить {0} из друзей?",
     fr_write: "Написать", fr_chats: "Чаты", fr_no_chats: "Чатов пока нет", ch_ph: "Напишите сообщение…", ch_send: "Отправить",
-    ch_empty: "Начните разговор — напишите первым 👋", ch_need_friend: "Чтобы писать, нужно быть друзьями.",
+    ch_empty: "Начните разговор — напишите первым", ch_need_friend: "Чтобы писать, нужно быть друзьями.",
     ch_you: "Вы: ", fr_req_new: "{0} отправил(а) вам запрос в друзья", ch_admin_note: "Этот чат открыл администратор",
     fr_all_users: "Все пользователи", fr_more: "Ещё", us_hint: "Введите начало логина — например: ali", fs_sub: "Находите друзей, отправляйте запросы и общайтесь" },
 });
@@ -79,8 +80,9 @@ export function badge() {
   const me = C.S.user && C.S.user.uid;
   const n = !me ? 0 : F.fr.filter(f => f.st === "p" && f.to === me).length + F.chats.filter(unreadChat).length;
   b.hidden = !C.S.profile;
-  b.innerHTML = `💬<span class="lbl">${esc(t("nav_friends"))}</span>${n ? `<i class="nb">${n > 9 ? "9+" : n}</i>` : ""}`;
+  b.innerHTML = `${ic("chat")}<span class="lbl">${esc(t("nav_friends"))}</span>${n ? `<i class="nb">${n > 9 ? "9+" : n}</i>` : ""}`;
   b.title = t("nav_friends");
+  const tb = document.querySelector('#tabbar [data-k="friends"]'); if (tb) { if (n) tb.dataset.n = n > 9 ? "9+" : n; else delete tb.dataset.n; }
 }
 export function friendState(uid) {
   const me = C.S.user.uid, f = F.fr.find(x => x.id === pairId(me, uid));
@@ -120,13 +122,13 @@ export async function viewFriends() {
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
       <input id="fr-q" type="search" autocomplete="off" placeholder="${esc(t("fr_search_ph"))}" maxlength="20" aria-label="${esc(t("fr_search"))}">
     </div>
-    <div id="fr-res" class="fr-list"><p class="muted small fs-hint">💡 ${t("us_hint")}</p></div>
+    <div id="fr-res" class="fr-list"><p class="muted small fs-hint">${t("us_hint")}</p></div>
   </section>
   <div class="fr-grid">
-    <section class="card"><h2>💬 ${t("fr_chats")}</h2><div id="ch-list" class="fr-list"></div></section>
+    <section class="card"><h2>${t("fr_chats")}</h2><div id="ch-list" class="fr-list"></div></section>
     <section class="card"><div id="fr-lists"></div></section>
   </div>
-  ${me.isAdmin ? `<section class="card"><h2>🛡 ${t("fr_all_users")}</h2><div id="fr-all" class="fr-list"></div></section>` : ""}`, "friends");
+  ${me.isAdmin ? `<section class="card"><h2>${t("fr_all_users")}</h2><div id="fr-all" class="fr-list"></div></section>` : ""}`, "friends");
   renderFriendsLists(); renderChatList();
   let tm = null;
   $("#fr-q").addEventListener("input", e => { clearTimeout(tm); tm = setTimeout(() => search(e.target.value), 250); });
@@ -139,11 +141,11 @@ function rowHTML(u, acts) {
 }
 function actsFor(uid) {
   const st = friendState(uid), meAdmin = C.S.profile.isAdmin;
-  const write = `<button class="btn sm primary" data-act="chat">✉️ ${t("fr_write")}</button>`;
+  const write = `<button class="btn sm primary" data-act="chat">${t("fr_write")}</button>`;
   if (st === "friend") return write;
   if (st === "in") return `<button class="btn sm primary" data-act="acc">${t("fr_accept")}</button><button class="btn sm ghost" data-act="rm">${t("fr_decline")}</button>`;
   if (st === "out") return `<span class="muted small">${t("fr_sent")}</span><button class="btn sm ghost" data-act="rm">${t("fr_cancel")}</button>${meAdmin ? write : ""}`;
-  return `<button class="btn sm" data-act="add">➕ ${t("fr_add")}</button>${meAdmin ? write : ""}`;
+  return `<button class="btn sm" data-act="add">${t("fr_add")}</button>${meAdmin ? write : ""}`;
 }
 function wire(root) {
   root.querySelectorAll("[data-act]").forEach(b => b.onclick = async e => {
@@ -160,7 +162,7 @@ function wire(root) {
     } catch (err) { b.disabled = false; toast(t("error") + ": " + err.message); }
   });
 }
-// Sarlavhadagi 🔍 qidiruv: istalgan sahifadan foydalanuvchini topish
+// Sarlavhadagi qidiruv: istalgan sahifadan foydalanuvchini topish
 export function initSearch() {
   const btn = document.getElementById("us-btn"), pop = document.getElementById("us-pop");
   if (!btn || btn.dataset.ok) return; btn.dataset.ok = 1;
@@ -187,11 +189,11 @@ export function searchBtn() {
 async function search(q, sel = "#fr-res") {
   const box = $(sel); if (!box) return;
   q = q.trim().toLowerCase();
-  if (q.length < 1) { box.innerHTML = `<p class="muted small fs-hint">💡 ${esc(t("us_hint"))}</p>`; return; }
+  if (q.length < 1) { box.innerHTML = `<p class="muted small fs-hint">${esc(t("us_hint"))}</p>`; return; }
   const s = await getDocs(query(collection(C.db, "users"), where("username_lc", ">=", q), where("username_lc", "<", q + ""), limit(12)));
   const list = s.docs.map(d => ({ uid: d.id, ...d.data() })).filter(u => u.uid !== C.S.user.uid && !u.moved && !u.disabled);
   list.forEach(u => uCache[u.uid] = u);
-  box.innerHTML = list.length ? list.map(u => rowHTML(u, actsFor(u.uid))).join("") : `<p class="muted small fs-hint">🔎 ${t("fr_none_found")}</p>`;
+  box.innerHTML = list.length ? list.map(u => rowHTML(u, actsFor(u.uid))).join("") : `<p class="muted small fs-hint">${t("fr_none_found")}</p>`;
   wire(box); C.hydrate && C.hydrate(box);
 }
 async function adminAll() {
@@ -212,9 +214,9 @@ async function renderFriendsLists() {
     arr.map(f => { const u = users[other(f.m, me)]; return rowHTML(u, actsFor(u.uid)); }).join("") : "";
   const inc = F.fr.filter(f => f.st === "p" && f.to === me), out = F.fr.filter(f => f.st === "p" && f.from === me),
     fr = F.fr.filter(f => f.st === "a").sort((a, b) => (isOnline(users[other(b.m, me)]) - isOnline(users[other(a.m, me)])));
-  box.innerHTML = grp("📨 " + t("fr_in"), inc) + `<h2>⭐ ${t("fr_friends")} <small class="muted">${fr.length}</small></h2>` +
-    (fr.length ? fr.map(f => { const u = users[other(f.m, me)]; return rowHTML(u, actsFor(u.uid) + `<button class="btn sm ghost" data-act="rmq" title="${esc(t("fr_remove"))}">✕</button>`); }).join("") : `<p class="muted small">${t("fr_empty")}</p>`) +
-    grp("📤 " + t("fr_out"), out);
+  box.innerHTML = grp("" + t("fr_in"), inc) + `<h2>${t("fr_friends")} <small class="muted">${fr.length}</small></h2>` +
+    (fr.length ? fr.map(f => { const u = users[other(f.m, me)]; return rowHTML(u, actsFor(u.uid) + `<button class="btn sm ghost" data-act="rmq" title="${esc(t("fr_remove"))}">${ic("x")}</button>`); }).join("") : `<p class="muted small">${t("fr_empty")}</p>`) +
+    grp("" + t("fr_out"), out);
   wire(box);
   box.querySelectorAll("[data-act=rmq]").forEach(b => b.onclick = async () => {
     const uid = b.closest("[data-uid]").dataset.uid;
@@ -253,7 +255,7 @@ export async function viewChat(id) {
       <a href="#/friends" class="btn ghost sm">←</a>
       <a class="fr-who" href="#/u/${ouid}">${avaHTML(u, "sm")}<span><b>${C.nameHTML(u)}${adminTag(u)}</b><small class="muted">${dotHTML(u)} ${esc(statusText(u))}</small></span></a>
     </div>
-    ${ch.adm && ch.by !== me ? `<p class="muted small center">🛡 ${t("ch_admin_note")}</p>` : ""}
+    ${ch.adm && ch.by !== me ? `<p class="muted small center">${t("ch_admin_note")}</p>` : ""}
     <div class="chat-body" id="ch-body"><p class="muted small center">…</p></div>
     <form class="chat-in" id="ch-form" autocomplete="off">
       <input id="ch-text" maxlength="1000" placeholder="${esc(t("ch_ph"))}" required>

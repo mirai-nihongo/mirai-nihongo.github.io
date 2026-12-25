@@ -1,11 +1,12 @@
 // Yozish (書く): chiziqlar tartibini ko'rsatish va barmoq/sichqoncha bilan chizdirib tekshirish.
+import { ic } from "./icons.js?v=57";
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=56";
-import { TABLE, CMAP, sndOf } from "./kana-data.js?v=56";
-import { t, addT } from "./i18n.js?v=56";
-import { addPractice } from "./daily.js?v=56";
-import { sheet, esc, shuffle, playFile } from "./ui.js?v=56";
-import { slide } from "./fx.js?v=56";
+import { KANJI } from "./kanji-data.js?v=57";
+import { TABLE, CMAP, sndOf } from "./kana-data.js?v=57";
+import { t, addT } from "./i18n.js?v=57";
+import { addPractice } from "./daily.js?v=57";
+import { sheet, esc, shuffle, playFile } from "./ui.js?v=57";
+import { slide } from "./fx.js?v=57";
 
 let C;
 export function initWrite(ctx) { C = ctx; }
@@ -22,7 +23,7 @@ addT({
 });
 
 let STR = null;
-const strokes = async () => STR || (STR = (await import("./strokes.js?v=56")).STROKES);
+const strokes = async () => STR || (STR = (await import("./strokes.js?v=57")).STROKES);
 const NS = "http://www.w3.org/2000/svg", N = 24;
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -134,7 +135,7 @@ export function openWriter(list, at = 0) {
   list = [].concat(list);
   const m = sheet(`<div class="wbox"><div class="wh"><b class="jp" id="w-ch"></b><span id="w-ab"></span></div>
     <div id="w-pad" class="w-pad"></div><p class="w-msg" id="w-msg" aria-live="polite"></p>
-    <div class="w-acts"><button type="button" class="btn primary" id="w-demo">▶ ${t("w_show")}</button><button type="button" class="btn ghost" id="w-re">↺ ${t("w_again")}</button></div>
+    <div class="w-acts"><button type="button" class="btn primary" id="w-demo">${t("w_show")}</button><button type="button" class="btn ghost" id="w-re">↺ ${t("w_again")}</button></div>
     <label class="toggle"><input type="checkbox" id="w-g" checked> ${t("w_guide")}</label>
     ${list.length > 1 ? `<div class="modal-nav"><button class="btn ghost" id="w-p">←</button><span class="muted" id="w-pos"></span><button class="btn ghost" id="w-n">→</button></div>` : ""}</div>`,
     { cls: "wmodal", onClose: () => { P && P.stop(); flush(); document.dispatchEvent(new Event("w-saved")); } });
@@ -159,9 +160,9 @@ export async function viewWrite(params) {
   if (params.get("go")) return session(s, list);
   C.loading(); const w = await loadW(); await strokes();
   const n = Math.min(10, list.length), did = list.filter(c => (w[c] || {}).ok).length;
-  C.page(`<section class="hero"><div><h1>${t("w_title")} · 書く</h1><p class="muted">${t("w_sub")}</p></div></section>
+  C.page(`<section class="hero"><div><h1>${t("w_title")} <span class="h-jp" lang="ja">書く</span></h1><p class="muted">${t("w_sub")}</p></div></section>
   <div class="unit-tabs">${[["h", t("w_hira")], ["k", t("w_kata")], ...Array.from({ length: 10 }, (_, i) => [String(i + 1), `${t("unit")} ${i + 1}`])].map(([v, l]) => `<a class="${v === s ? "on" : ""}" href="#/write?s=${v}">${l}</a>`).join("")}</div>
-  <div class="w-top"><span class="muted">${t("w_prog", did, list.length)}</span><a class="btn primary" href="#/write?s=${s}&go=1">🖌 ${t("w_start", n)}</a></div>
+  <div class="w-top"><span class="muted">${t("w_prog", did, list.length)}</span><a class="btn primary" href="#/write?s=${s}&go=1">${t("w_start", n)}</a></div>
   <div class="w-grid" id="wgrid">${list.map((c, i) => `<button type="button" class="${(w[c] || {}).ok ? "ms" : ""}" data-i="${i}"><b class="jp">${c}</b><small>${esc(about(c).m)}</small></button>`).join("")}</div>
   <p class="muted small w-src">${t("w_src")}: <a href="https://kanjivg.tagaini.net" target="_blank" rel="noopener">KanjiVG</a>, © Ulrich Apel, <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></p>`, s === "h" || s === "k" ? "kana-write" : "write");
   document.getElementById("wgrid").onclick = e => { const b = e.target.closest("button"); if (b) openWriter(list, +b.dataset.i); };
@@ -175,9 +176,9 @@ async function session(s, list) {
   const qs = shuffle(list).sort((a, b) => ((w[a] || {}).ok || 0) - ((w[b] || {}).ok || 0)).slice(0, 10);
   let i = 0, clean = 0, P = null;
   C.page(`<div class="card qcard w-ses"><div class="qtype">${t("w_mem")} · <span id="w-c"></span></div>
-    <div class="wh"><span id="w-ab"></span><button type="button" class="btn sm ghost" id="w-say" hidden>🔊</button></div>
+    <div class="wh"><span id="w-ab"></span><button type="button" class="btn sm ghost" id="w-say" hidden aria-label="${t("listen")}">${ic("sound")}</button></div>
     <div id="w-pad" class="w-pad"></div><p class="w-msg" id="w-msg" aria-live="polite"></p>
-    <div class="w-acts"><button class="btn ghost" id="w-skip">${t("w_skip")}</button><button class="btn primary" id="w-next" disabled>${t("w_next")} →</button></div></div>`, s === "h" || s === "k" ? "kana-write" : "write");
+    <div class="w-acts"><button class="btn ghost" id="w-skip">${t("w_skip")}</button><button class="btn primary" id="w-next" disabled>${t("w_next")}</button></div></div>`, s === "h" || s === "k" ? "kana-write" : "write");
   const q = x => document.querySelector(x);
   C.setCleanup(() => { P && P.stop(); flush(); });
   async function show() {

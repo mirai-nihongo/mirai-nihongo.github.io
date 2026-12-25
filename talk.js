@@ -1,13 +1,14 @@
 // Ovozli suhbat (#/talk): yaponcha gaplashib o'rganish. Suhbatdosh — Gemini Live; token va ko'rsatmani bot/worker.js (/talk) beradi.
 // Sayt hech qanday kalit saqlamaydi. Kalit Worker'ga qo'yilmagan bo'lsa bo'lim ko'rinmaydi.
+import { art } from "./art.js?v=57";
 import { doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=56";
-import { GRAMMAR } from "./sentence-data.js?v=56";
-import { lessonTitle } from "./learn.js?v=56";
-import { BOT_URL } from "./tgbot.js?v=56";
-import { addPractice } from "./daily.js?v=56";
-import { esc } from "./ui.js?v=56";
-import { t, addT, LANG } from "./i18n.js?v=56";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=57";
+import { GRAMMAR } from "./sentence-data.js?v=57";
+import { lessonTitle } from "./learn.js?v=57";
+import { BOT_URL } from "./tgbot.js?v=57";
+import { addPractice } from "./daily.js?v=57";
+import { esc } from "./ui.js?v=57";
+import { t, addT, LANG } from "./i18n.js?v=57";
 addT({
   uz: { nav_talk: "Ovozli suhbat", tk_d: "Yaponcha gaplashib o'rganing", tk_h: "Yaponcha gaplashamiz", tk_sub: "Mavzuni tanlang va gapiring. Tushunmasangiz, o'zbekcha so'rang: tushuntirib beradi.",
     tk_topic: "Nima haqida gaplashamiz?", tk_mix: "Aralash", tk_mix_d: "1–12 mavzular", tk_who: "Suhbatdosh", tk_f: "ayol", tk_m: "erkak", tk_speed: "Tezlik", tk_slow: "Sekin", tk_norm: "Odatiy", tk_go: "Suhbatni boshlash", tk_len: "Bitta suhbat {0} daqiqagacha. Quloqchin bilan yaxshiroq eshitiladi.",
@@ -174,7 +175,7 @@ export async function viewTalk(params) {
 }
 function pick(on, tot, err) {
   C.page(`<div class="tk">
-    <header class="tk-top"><div class="tk-sun sm" aria-hidden="true"><b class="jp">話</b></div><div><h1>${t("tk_h")}</h1><p class="muted">${t("tk_sub")}</p>${tot && tot.calls ? `<p class="hint">${t("tk_total", Math.max(1, Math.round((tot.sec || 0) / 60)), tot.calls)}</p>` : ""}</div></header>
+    <header class="tk-top"><div><h1>${t("tk_h")}</h1><p class="muted">${t("tk_sub")}</p>${tot && tot.calls ? `<p class="hint">${t("tk_total", Math.max(1, Math.round((tot.sec || 0) / 60)), tot.calls)}</p>` : ""}</div>${art("talk", "hero-art", true)}</header>
     ${err ? `<p class="tk-err" role="alert">${esc(t("tk_e_" + err))}</p>` : ""}
     ${!on ? `<section class="card center"><p>${t("tk_e_off")}</p></section>` : `
     <section class="card"><h2>${t("tk_topic")}</h2>
@@ -244,7 +245,7 @@ function finish(c, sec, why, tot) {
   const total = { sec: ((tot && tot.sec) || 0) + sec, calls: ((tot && tot.calls) || 0) + (sec >= 5 ? 1 : 0) }, used = c.words.filter(v => c.used.has(v.id)), lines = c.log.filter(x => x.text.trim());
   C.page(`<div class="tk">
     <section class="card tk-fin"><h1>${t("tk_done")}</h1>${why ? `<p class="tk-err" role="alert">${esc(t("tk_e_" + why))}</p>` : ""}
-      <div class="tk-kpi"><div><b>${mmss(sec)}</b><span>${t("tk_time")}</span></div><div><b>${c.turns}</b><span>${t("tk_turns")}</span></div><div><b>${used.length}</b><span>${t("tk_wused")}</span></div></div>${C.S.profile && C.S.profile.isAdmin && c.voice ? `<p class="hint">🎙 ${esc(c.voice)}</p>` : ""}
+      <div class="tk-kpi"><div><b>${mmss(sec)}</b><span>${t("tk_time")}</span></div><div><b>${c.turns}</b><span>${t("tk_turns")}</span></div><div><b>${used.length}</b><span>${t("tk_wused")}</span></div></div>${C.S.profile && C.S.profile.isAdmin && c.voice ? `<p class="hint">${esc(c.voice)}</p>` : ""}
       ${used.length ? `<h2>${t("tk_usedw")}</h2><div class="tk-ws">${used.map(v => `<span class="on"><b>${esc(v.kana)}</b> ${esc(v.uz)}</span>`).join("")}</div>` : ""}
       <div class="tk-act"><button type="button" class="btn primary" id="tk-again">${t("tk_again")}</button><button type="button" class="btn" id="tk-other">${t("tk_other")}</button>${S.n ? `<a class="btn ghost" href="#/learn/${S.n}">${t("tk_lesson")}</a>` : ""}</div></section>
     ${lines.length ? `<details class="card tk-script"><summary><b>${t("tk_script")}</b></summary><div class="tk-log open">${lines.map(x => `<p class="tk-b ${x.who}">${esc(x.text.trim())}</p>`).join("")}</div></details>` : ""}

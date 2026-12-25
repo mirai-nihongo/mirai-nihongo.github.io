@@ -1,18 +1,19 @@
 // 対戦 Jonli o'yin (Kahoot uslubida): bir xona — hammaga bir xil savollar va variantlar,
 // to'g'ri javob uchun 1000 ballgacha (vaqt o'tishi bilan kamayadi, oxirida 500).
+import { ic } from "./icons.js?v=57";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
   orderBy, limitToLast,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=56";
-import { VOCAB } from "./vocab-data.js?v=56";
-import { SENTENCES } from "./sentence-data.js?v=56";
-import { GQ, GQMAP } from "./grammar-data.js?v=56";
-import { VMAP, SMAP, jpText } from "./practice.js?v=56";
-import { promptHTML, optText } from "./drills.js?v=56";
-import { t, addT } from "./i18n.js?v=56";
-import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=56";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=56";
+import { KANJI } from "./kanji-data.js?v=57";
+import { VOCAB } from "./vocab-data.js?v=57";
+import { SENTENCES } from "./sentence-data.js?v=57";
+import { GQ, GQMAP } from "./grammar-data.js?v=57";
+import { VMAP, SMAP, jpText } from "./practice.js?v=57";
+import { promptHTML, optText } from "./drills.js?v=57";
+import { t, addT } from "./i18n.js?v=57";
+import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=57";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=57";
 
 let C;
 export function initLive(ctx) { C = ctx; }
@@ -24,7 +25,7 @@ const pick = a => a[Math.floor(Math.random() * a.length)];
 const readings = k => k.kun.length ? k.on.join("・") + " ／ " + k.kun.join("・") : k.on.join("・");
 const KMAP = {}; KANJI.forEach(k => KMAP[k.id] = k);
 const LS_ALL = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-const KINDS = [["mix", "🎲"], ["kanji", "漢字"], ["vocab", "語彙"], ["sent", "文"], ["gram", "文法"]];
+const KINDS = [["mix", ic("mix")], ["kanji", "漢字"], ["vocab", "語彙"], ["sent", "文"], ["gram", "文法"]];
 const NS = [5, 10, 15, 20, 30], SECS = [5, 10, 15, 20, 30, 60];
 const SHAPES = ["▲", "◆", "●", "■"];
 const REVEAL_MS = 5500;
@@ -118,11 +119,11 @@ const cfgLine = c => `${esc(t("live_k_" + c.kind))} · ${t("lessons_n", (c.ls ||
 export async function viewLive() {
   C.page(`
   <section class="hero live-hero">
-    <div><h1>対戦 · ${t("nav_live")}</h1><p class="muted">${t("live_sub")}</p></div>
-    <button class="btn primary big" id="mkroom">🎮 ${t("live_new")}</button>
+    <div><h1>${t("nav_live")} <span class="h-jp" lang="ja">対戦</span></h1><p class="muted">${t("live_sub")}</p></div>
+    <button class="btn primary big" id="mkroom">${t("live_new")}</button>
   </section>
   <form class="card code-join" id="codef">
-    <div><h2>🔑 ${t("live_join_code")}</h2><p class="muted small">${t("live_join_code_d")}</p></div>
+    <div><h2>${t("live_join_code")}</h2><p class="muted small">${t("live_join_code_d")}</p></div>
     <div class="code-row"><input name="code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off" class="code-inp">
       <button class="btn primary">${t("live_join")}</button></div>
     <div id="codemsg"></div>
@@ -202,10 +203,10 @@ export async function viewRoom(rid) {
     if (chatEl) return;
     chatEl = document.createElement("div");
     chatEl.className = "room-chat" + (chatOpen ? " open" : "");
-    chatEl.innerHTML = `<button class="rc-fab" title="${esc(t("chat"))}">💬<i class="rc-badge" hidden></i></button>
-      <div class="rc-panel"><div class="rc-head"><b>💬 ${t("chat")}</b><button class="rc-x" title="${esc(t("close"))}">✕</button></div>
+    chatEl.innerHTML = `<button class="rc-fab" title="${esc(t("chat"))}" aria-label="${esc(t("chat"))}">${ic("chat")}<i class="rc-badge" hidden></i></button>
+      <div class="rc-panel"><div class="rc-head"><b>${t("chat")}</b><button class="rc-x" title="${esc(t("close"))}">${ic("x")}</button></div>
       <div class="rc-list"><p class="muted small center">${t("chat_empty")}</p></div>
-      <form class="rc-form"><input maxlength="300" placeholder="${esc(t("chat_ph"))}" autocomplete="off"><button class="btn primary sm">➤</button></form></div>`;
+      <form class="rc-form"><input maxlength="300" placeholder="${esc(t("chat_ph"))}" autocomplete="off"><button class="btn primary sm" aria-label="OK">${ic("send")}</button></form></div>`;
     document.body.append(chatEl);
     const list = $(".rc-list", chatEl), badge = $(".rc-badge", chatEl), inp = $("input", chatEl);
     // keng ekranda chat yonda "qotib" turadi, sahifa mazmuni chapga suriladi (ustiga chiqmaydi)
@@ -308,17 +309,17 @@ export async function viewRoom(rid) {
     const host = isHost();
     C.page(`
     <section class="hero live-hero sm">
-      <div><h1>対戦 · ${t("live_lobby")}</h1><p class="muted">${t("live_room_of", `<b>${esc(R.hostName)}</b>`)}</p></div>
-      <div class="live-acts">${host ? `<button class="btn primary big" id="startb">▶ ${t("live_start")}</button>` : ""}
+      <div><h1>${t("live_lobby")} <span class="h-jp" lang="ja">対戦</span></h1><p class="muted">${t("live_room_of", `<b>${esc(R.hostName)}</b>`)}</p></div>
+      <div class="live-acts">${host ? `<button class="btn primary big" id="startb">${t("live_start")}</button>` : ""}
         <button class="btn ghost" id="leaveb">${t(host ? "live_close" : "live_leave")}</button></div>
     </section>
     ${R.code ? `<div class="room-code"><span>${t("live_code")}</span><b id="rcode">${R.code.slice(0, 3)} ${R.code.slice(3)}</b>
-      <button class="btn sm ghost" id="rcopy">📋 ${t("rc_copy_code")}</button><small class="muted">${t("live_code_d")}</small></div>` : ""}
+      <button class="btn sm ghost" id="rcopy">${t("rc_copy_code")}</button><small class="muted">${t("live_code_d")}</small></div>` : ""}
     <div class="live-grid">
       <section class="card" id="lb-cfg"></section>
-      <section class="card"><h2>👥 ${t("live_players")} <small class="muted" id="lb-pn"></small></h2><div id="lb-players"></div>
+      <section class="card"><h2>${t("live_players")} <small class="muted" id="lb-pn"></small></h2><div id="lb-players"></div>
         ${host ? `<p class="muted small" id="lb-hint"></p>` : `<p class="live-wait"><span class="dots"><i></i><i></i><i></i></span> ${t("live_wait_host")}</p>`}</section>
-      ${host ? `<section class="card"><h2>🟢 ${t("live_online")}</h2><p class="muted small">${t("live_online_d")}</p><div id="lb-online"><p class="muted">${t("loading")}</p></div></section>` : ""}
+      ${host ? `<section class="card"><h2>${t("live_online")}</h2><p class="muted small">${t("live_online_d")}</p><div id="lb-online"><p class="muted">${t("loading")}</p></div></section>` : ""}
     </div>`, "live");
     $("#leaveb").onclick = () => C.go(host ? "#/live" : "#/");
     const rc = $("#rcopy");
@@ -337,7 +338,7 @@ export async function viewRoom(rid) {
     if (host) {
       if (!cfgEl.dataset.built) {
         cfgEl.dataset.built = 1;
-        cfgEl.innerHTML = `<h2>⚙️ ${t("live_settings")}</h2>
+        cfgEl.innerHTML = `<h2>${t("live_settings")}</h2>
           <h3>${t("live_kind")}</h3><div class="chips" id="c-kind">${KINDS.map(([k, j]) => `<button type="button" data-v="${k}"><b class="jp">${j}</b> ${esc(t("live_k_" + k))}</button>`).join("")}</div>
           <h3>${t("units")}</h3><div class="chips" id="c-ls">${LS_ALL.map(l => `<button type="button" data-v="${l}">${l}</button>`).join("")}<button type="button" data-v="all" class="ghost">${t("all")}</button></div>
           <h3>${t("n_questions")}</h3><div class="chips" id="c-n">${NS.map(n => `<button type="button" data-v="${n}">${n}</button>`).join("")}</div>
@@ -359,14 +360,14 @@ export async function viewRoom(rid) {
       cfgEl.querySelectorAll("#c-n [data-v]").forEach(b => b.classList.toggle("on", +b.dataset.v === c.n));
       cfgEl.querySelectorAll("#c-sec [data-v]").forEach(b => b.classList.toggle("on", +b.dataset.v === c.sec));
     } else {
-      cfgEl.innerHTML = `<h2>⚙️ ${t("live_settings")}</h2><p class="cfg-line">${cfgLine(c)}</p><p class="muted small">${t("live_pts_hint")}</p>`;
+      cfgEl.innerHTML = `<h2>${t("live_settings")}</h2><p class="cfg-line">${cfgLine(c)}</p><p class="muted small">${t("live_pts_hint")}</p>`;
     }
     // o'yinchilar
     const ps = pids();
     $("#lb-pn").textContent = `(${ps.length})`;
     const pend = host ? Object.values(INV).filter(i => !ps.includes(i.to) && i.st !== "a") : [];
-    $("#lb-players").innerHTML = ps.map(p => `<div class="pl-row">${avaHTML({ uid: p, username: R.players[p].n, photoV: R.players[p].pv })}<b class="pl-n">${esc(R.players[p].n)}</b>${p === R.host ? ` <span title="host">👑</span>` : ""}${p === uid ? ` <small class="muted">(${t("you")})</small>` : ""}${host && p !== uid ? `<button class="btn sm ghost kick-b" data-k="${p}" title="${esc(t("live_kick"))}">✕</button>` : ""}</div>`).join("")
-      + pend.map(i => `<div class="pl-row dim">${avaHTML({ username: i.toName })}<b>${esc(i.toName)}</b> <small class="muted">${i.st === "d" ? "✗ " + t("live_declined") : i.st === "x" ? "— " + t("live_expired") : "⏳ " + t("live_pending")}</small></div>`).join("");
+    $("#lb-players").innerHTML = ps.map(p => `<div class="pl-row">${avaHTML({ uid: p, username: R.players[p].n, photoV: R.players[p].pv })}<b class="pl-n">${esc(R.players[p].n)}</b>${p === R.host ? ` <span title="host">${ic("crown")}</span>` : ""}${p === uid ? ` <small class="muted">(${t("you")})</small>` : ""}${host && p !== uid ? `<button class="btn sm ghost kick-b" data-k="${p}" title="${esc(t("live_kick"))}">${ic("x")}</button>` : ""}</div>`).join("")
+      + pend.map(i => `<div class="pl-row dim">${avaHTML({ username: i.toName })}<b>${esc(i.toName)}</b> <small class="muted">${i.st === "d" ? "✗ " + t("live_declined") : i.st === "x" ? "— " + t("live_expired") : "" + t("live_pending")}</small></div>`).join("");
     $("#lb-players").querySelectorAll(".kick-b").forEach(b => b.onclick = () => updateDoc(rref, { [`players.${b.dataset.k}`]: deleteField() }).catch(e => alert(e.message)));
     if (host) {
       const sb = $("#startb"); if (sb) sb.disabled = ps.length < 2;
@@ -386,7 +387,7 @@ export async function viewRoom(rid) {
     const ps = pids(), list = ONL.filter(u => !ps.includes(u.uid));
     el.innerHTML = list.length ? list.map(u => {
       const i = INV[u.uid], st = i && i.st;
-      const btn = st === "p" ? `<span class="muted small">⏳ ${t("live_pending")}</span>`
+      const btn = st === "p" ? `<span class="muted small">${t("live_pending")}</span>`
         : `<button class="btn sm primary inv-b" data-u="${u.uid}" title="${esc(t("live_invite"))}">＋ ${st === "d" ? t("live_again") : t("live_invite")}</button>`;
       return `<div class="pl-row">${dotHTML(u)}${avaHTML(u)}<span class="pl-n"><b>${esc(u.username)}</b>${u.bio ? `<small class="muted">${esc(u.bio.slice(0, 60))}</small>` : ""}</span>${btn}</div>`;
     }).join("") : `<p class="muted">${t("live_no_online")}</p>`;
@@ -415,7 +416,7 @@ export async function viewRoom(rid) {
     <section class="card lq-card"><div class="lq-lbl muted">${esc(v.lbl)}</div>${v.p}</section>
     <div class="lq-opts">${v.o.map((o, i) => `<button class="lq-o c${i}" data-i="${i}"><span class="lq-sh">${SHAPES[i]}</span><span class="lq-t">${o}</span></button>`).join("")}</div>
     <p class="lq-state muted" id="lqstate"></p>
-    ${host ? `<div class="host-bar"><button class="btn ghost sm" id="skipb">${t("live_skip")} ⏭</button></div>` : ""}`, "live");
+    ${host ? `<div class="host-bar"><button class="btn ghost sm" id="skipb">${t("live_skip")}</button></div>` : ""}`, "live");
     app().querySelectorAll(".lq-o").forEach(b => b.onclick = () => answer(+b.dataset.i));
     const sk = $("#skipb"); if (sk) sk.onclick = () => endQ(qi);
     if (myAns[qi]) markChosen(myAns[qi].c);
@@ -425,7 +426,7 @@ export async function viewRoom(rid) {
       b.style.transform = `scaleX(${left / (sec * 1000)})`;
       $("#lqsec").textContent = Math.ceil(left / 1000);
       $("#lqpts").textContent = myAns[qi] ? (myAns[qi].p ? "+" + myAns[qi].p : "0") : points(true, el, sec);
-      if (left <= 0 && !myAns[qi]) { lockOpts(); $("#lqstate").textContent = "⏰ " + t("live_timeup"); }
+      if (left <= 0 && !myAns[qi]) { lockOpts(); $("#lqstate").textContent = "" + t("live_timeup"); }
     };
     tick(); T.tick = setInterval(tick, 100);
     if (host) T.hostQ = setTimeout(() => endQ(qi), sec * 1000 + 800);
@@ -479,7 +480,7 @@ export async function viewRoom(rid) {
     const list = final ? rk : rk.slice(0, 5);
     const meI = rk.findIndex(x => x.uid === uid);
     const row = (x, i) => { const d = x.a[qi] ? x.a[qi].p : null;
-      return `<div class="sb-row ${x.uid === uid ? "me" : ""}"><span class="sb-r">${["🥇", "🥈", "🥉"][i] || i + 1}</span><b class="sb-n">${esc(x.n)}</b>
+      return `<div class="sb-row ${x.uid === uid ? "me" : ""}"><span class="sb-r">${i < 3 ? `<span class="medal m${i + 1}">${i + 1}</span>` : i + 1}</span><b class="sb-n">${esc(x.n)}</b>
         ${!final && d != null ? `<span class="sb-d ${d ? "up" : ""}">${d ? "+" + d : "0"}</span>` : ""}<span class="sb-s">${x.s.toLocaleString()}</span></div>`; };
     return list.map(row).join("") + (!final && meI >= 5 ? `<div class="sb-gap">⋯</div>` + row(rk[meI], meI) : "");
   }
@@ -489,11 +490,11 @@ export async function viewRoom(rid) {
     const ok = mine && mine.c === q.a;
     C.page(`
     <div class="lq-top"><span class="lq-n">${t("live_q_of", qi + 1, R.qs.length)}</span></div>
-    <div class="rev-banner ${ok ? "ok" : "bad"}">${mine ? (ok ? `✓ ${t("live_right")} <b>+${mine.p}</b>` : `✗ ${t("live_wrong")}`) : `⏰ ${t("live_noans")}`}</div>
+    <div class="rev-banner ${ok ? "ok" : "bad"}">${mine ? (ok ? `✓ ${t("live_right")} <b>+${mine.p}</b>` : `✗ ${t("live_wrong")}`) : `${t("live_noans")}`}</div>
     <section class="card lq-card sm"><div class="lq-lbl muted">${esc(v.lbl)}</div>${v.p}</section>
     <div class="lq-opts rev">${v.o.map((o, i) => `<div class="lq-o c${i} ${i === q.a ? "right" : "dim"} ${mine && mine.c === i ? "chosen" : ""}"><span class="lq-sh">${SHAPES[i]}</span><span class="lq-t">${o}</span>${i === q.a ? `<span class="lq-mark">✓</span>` : ""}</div>`).join("")}</div>
-    <section class="card"><h2>🏆 ${t("live_board")}</h2><div class="scoreb" id="scoreb">${boardHTML(false)}</div></section>
-    ${host ? `<div class="host-bar"><span class="muted small" id="nxt"></span><button class="btn primary" id="nextb">${t(qi + 1 >= R.qs.length ? "live_results" : "next")} →</button></div>` : `<p class="muted center small">${t("live_next_soon")}</p>`}`, "live");
+    <section class="card"><h2>${t("live_board")}</h2><div class="scoreb" id="scoreb">${boardHTML(false)}</div></section>
+    ${host ? `<div class="host-bar"><span class="muted small" id="nxt"></span><button class="btn primary" id="nextb">${t(qi + 1 >= R.qs.length ? "live_results" : "next")}</button></div>` : `<p class="muted center small">${t("live_next_soon")}</p>`}`, "live");
     if (host) {
       $("#nextb").onclick = nextQ;
       const until = Date.now() + REVEAL_MS;
@@ -511,12 +512,12 @@ export async function viewRoom(rid) {
     const pod = [rk[1], rk[0], rk[2]];
     C.page(`
     <section class="podium-wrap">
-      <h1 class="center">🏁 ${t("live_over")}</h1>
+      <h1 class="center">${t("live_over")}</h1>
       <div class="podium">${pod.map((x, j) => x ? `<div class="pod p${[2, 1, 3][j]}">${avaHTML({ uid: x.uid, username: x.n, photoV: x.pv }, "lg")}<b>${esc(x.n)}</b><span>${x.s.toLocaleString()}</span><div class="pod-bar">${[2, 1, 3][j]}</div></div>` : `<div class="pod empty"></div>`).join("")}</div>
       ${meI >= 0 ? `<p class="center big-p">${t("live_your_place", meI + 1, rk.length, (rk[meI].s || 0).toLocaleString())}</p>` : ""}
     </section>
-    <section class="card"><h2>🏆 ${t("live_final")}</h2><div class="scoreb" id="scoreb">${boardHTML(true)}</div></section>
-    <div class="host-bar center">${host ? `<button class="btn primary" id="againb">🔁 ${t("live_again_game")}</button>` : `<span class="muted small">${t("live_host_again")}</span>`}
+    <section class="card"><h2>${t("live_final")}</h2><div class="scoreb" id="scoreb">${boardHTML(true)}</div></section>
+    <div class="host-bar center">${host ? `<button class="btn primary" id="againb">${t("live_again_game")}</button>` : `<span class="muted small">${t("live_host_again")}</span>`}
       <a class="btn ghost" href="#/">${t("to_home")}</a></div>`, "live");
     const ag = $("#againb"); if (ag) ag.onclick = () => updateDoc(rref, { st: "lobby", qs: [], qi: -1 }).catch(e => alert(e.message));
     T.save = setTimeout(saveStats, 1500);
@@ -542,7 +543,7 @@ export async function viewRoom(rid) {
 // ---------------- Tarjimalar ----------------
 addT({
   uz: {
-    live_sub: "Do'stlaringizni chaqiring: hammaga bir xil savol va bir xil variantlar. To'g'ri va tez topgan ko'proq ball oladi — har savolga 1000 ballgacha.",
+    live_sub: "Do'stlaringiz bilan bir xil savollarga javob bering. Tez va to'g'ri topgan ko'proq ball oladi.",
     live_new: "Yangi xona ochish", live_h1: "Xona oching", live_h1d: "Test turi, mavzular, savollar soni va har savolga vaqtni o'zingiz tanlaysiz.",
     live_h2: "Do'stlarni chaqiring", live_h2d: "Onlayn foydalanuvchilar ro'yxatidan ＋ tugmasi bilan taklif yuboring — ular qo'shiladi yoki rad etadi.",
     live_h3: "Bellashing!", live_h3d: "Darhol to'g'ri topilsa — 1000 ball, vaqt o'tgan sari kamayadi (oxirida 500). Xato — 0.",
@@ -567,7 +568,7 @@ addT({
     chat: "Xona chati", chat_ph: "Xabar yozing…", chat_empty: "Hali xabar yo'q — birinchi bo'lib yozing!", close: "Yopish",
   },
   en: {
-    live_sub: "Invite friends: everyone gets the same questions and the same options. Correct and fast answers score more — up to 1000 points per question.",
+    live_sub: "Answer the same questions as your friends. Fast, correct answers score more.",
     live_new: "Open a new room", live_h1: "Open a room", live_h1d: "You choose the test type, lessons, number of questions and time per question.",
     live_h2: "Invite friends", live_h2d: "Send invites with ＋ from the list of online users — they join or decline.",
     live_h3: "Compete!", live_h3d: "Instant correct answer — 1000 points, falling as time passes (500 at the end). Wrong — 0.",
@@ -592,7 +593,7 @@ addT({
     chat: "Room chat", chat_ph: "Write a message…", chat_empty: "No messages yet — be the first!", close: "Close",
   },
   ru: {
-    live_sub: "Позовите друзей: всем одинаковые вопросы и одинаковые варианты. Кто отвечает верно и быстрее — получает больше, до 1000 очков за вопрос.",
+    live_sub: "Отвечайте на те же вопросы, что и друзья. Кто верно и быстрее, тот получает больше очков.",
     live_new: "Открыть комнату", live_h1: "Откройте комнату", live_h1d: "Вы выбираете тип теста, уроки, число вопросов и время на вопрос.",
     live_h2: "Позовите друзей", live_h2d: "Отправьте приглашение кнопкой ＋ из списка пользователей в сети — они примут или откажутся.",
     live_h3: "Соревнуйтесь!", live_h3d: "Мгновенный верный ответ — 1000 очков, со временем меньше (в конце 500). Ошибка — 0.",

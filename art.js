@@ -1,6 +1,6 @@
 // Bo'lim va mavzu rasmlari (img/art/*.webp, shaffof fonli). Har birining o'z rangi (--c) bor: kartochka bir qarashda ajraladi.
-export const TINT = { kana: "#b98a4a", talk: "#2f8f86", kanji: "#d73a31", vocab: "#7a4a9a", sent: "#3f8a4c", read: "#2c6fb0", listen: "#d99a1c", gram: "#b0622a", live: "#33437f", history: "#c99a2e", admin: "#e07b3a", learn: "#d73a31", review: "#2c6fb0", friends: "#3f8a4c", contact: "#2c6fb0",
-  l1: "#4a5a7c", l2: "#b0622a", l3: "#d73a31", l4: "#e07b3a", l5: "#2c6fb0", l6: "#a5502c", l7: "#7a4a9a", l8: "#d9708c", l9: "#c98a2a", l10: "#6d8a4f", l11: "#e0642a", l12: "#5b8a3a" };
+export const TINT = { kana: "#F5D06C", talk: "#8CCFBF", kanji: "#F7AFA2", vocab: "#C8B8E6", sent: "#AED69B", read: "#9CCBEE", listen: "#FBC17C", gram: "#E6C3A0", live: "#A8B7E2", history: "#D3DC7C", admin: "#C9D5DD", write: "#C6D99B", learn: "#F9CDC8",
+  l1: "#A8C6E0", l2: "#E6C3A0", l3: "#F7AFA2", l4: "#FBC17C", l5: "#9CCBEE", l6: "#F0B79B", l7: "#C8B8E6", l8: "#F6C1D1", l9: "#F5D06C", l10: "#C6D99B", l11: "#FBB98F", l12: "#AED69B" };
 export const art = (k, cls = "", eager) => `<img class="art ${cls}" src="img/art/${k}.webp" alt="" ${eager ? "" : `loading="lazy" `}decoding="async" draggable="false">`;
 export const tint = k => TINT[k] ? ` style="--c:${TINT[k]}"` : "";
 // Ichki sahifa sarlavhasi yonidagi rasm: manzil -> rasm

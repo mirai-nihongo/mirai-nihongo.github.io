@@ -1,10 +1,11 @@
 // Grammatika (文法) va Tinglash (聴解) bo'limlari. Test dvigateli — practice.js dagi runQuiz.
+import { ic, icT } from "./icons.js?v=57";
 import { doc, getDoc, setDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { runQuiz, lessonPicker, wirePicker, parseLs, seg, loadStats, summarize, grammarHTML, registerKind, registerQt } from "./practice.js?v=56";
-import { GQ, GQMAP, GQ_LESSONS, GQ_TYPES } from "./grammar-data.js?v=56";
-import { LISTEN, LMAP, L_LESSONS } from "./listen-data.js?v=56";
-import { GRAMMAR } from "./sentence-data.js?v=56";
-import { t, LANG } from "./i18n.js?v=56";
+import { runQuiz, lessonPicker, wirePicker, parseLs, seg, loadStats, summarize, grammarHTML, registerKind, registerQt } from "./practice.js?v=57";
+import { GQ, GQMAP, GQ_LESSONS, GQ_TYPES } from "./grammar-data.js?v=57";
+import { LISTEN, LMAP, L_LESSONS } from "./listen-data.js?v=57";
+import { GRAMMAR } from "./sentence-data.js?v=57";
+import { t, LANG } from "./i18n.js?v=57";
 
 let C;
 export function initDrills(ctx) { C = ctx; }
@@ -47,24 +48,24 @@ export async function viewGramHome(params) {
   const isList = params.get("v") === "list";
   const tab = Math.max(1, Math.min(10, parseInt(params.get("tab")) || 1));
   C.page(`
-  <section class="hero"><div><h1>${t("nav_gram")} · 文法</h1><p class="muted">${t("gram_sub")}</p></div>
+  <section class="hero"><div><h1>${t("nav_gram")} <span class="h-jp" lang="ja">文法</span></h1><p class="muted">${t("gram_sub")}</p></div>
     <div class="kpis"><div class="kpi"><b>${sum.mastered}<small>/${GQ.length}</small></b><span>${t("mastered")}</span></div>
     <div class="kpi"><b>${sum.acc}<small>%</small></b><span>${t("accuracy")}</span></div></div></section>
   ${!isList && sum.review.length ? `<a class="review-banner" href="#/gquiz?review=1&n=100">
-    <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("g_mistakes_n", sum.review.length)}</span></div><span class="btn primary">${t("start")} →</span></a>` : ""}
+    <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("g_mistakes_n", sum.review.length)}</span></div><span class="btn primary">${t("start")}</span></a>` : ""}
   ${isList ? `<section class="card">
     <div class="sec-head"><h2>${t("sub_rules")}</h2></div>
     <div class="unit-tabs">${GQ_LESSONS.map(l => `<a class="${l === tab ? "on" : ""}" href="#/gram?v=list&tab=${l}">${t("lesson_n", l)}</a>`).join("")}</div>
     <div class="gr-list">${(GRAMMAR[tab] || []).map(g => `<div class="gr-card"><div class="gr-p">${esc(g.p)}</div><p>${esc(g.uz)}</p>
       ${g.ex.map(x => `<div class="gr-ex">${esc(x)}</div>`).join("")}</div>`).join("")}</div>
-    <div class="setup-go"><span class="muted">${t("g_in_lesson", GQ.filter(q => q.l === tab).length)}</span><a class="btn primary" href="#/gquiz?l=${tab}&t=${GQ_TYPES.join(",")}&n=200">${t("g_test_lesson")} →</a></div>
+    <div class="setup-go"><span class="muted">${t("g_in_lesson", GQ.filter(q => q.l === tab).length)}</span><a class="btn primary" href="#/gquiz?l=${tab}&t=${GQ_TYPES.join(",")}&n=200">${t("g_test_lesson")}</a></div>
   </section>` : `<form class="card setup" id="gsetup">
     ${lessonPicker(GQ_LESSONS, savedL)}
     <h2>2. ${t("task_types")} <small class="muted">${t("multi_ok")}</small></h2>
     <div class="modes">${GQ_TYPES.map(k => `<label class="mode"><input type="checkbox" name="t" value="${k}" ${savedT.includes(k) ? "checked" : ""}>
-      <span class="mode-box"><span class="mode-demo"><b>${esc(t("gqd_" + k))}</b></span><strong>${t("gq_" + k)}</strong><small>${t("gqx_" + k)}</small></span></label>`).join("")}</div>
+      <span class="mode-box"><span class="mode-demo"><b>${icT(esc(t("gqd_" + k)))}</b></span><strong>${t("gq_" + k)}</strong><small>${t("gqx_" + k)}</small></span></label>`).join("")}</div>
     <h2>3. ${t("n_questions")}</h2>${seg("n", [[10, 10], [20, 20], [30, 30], [200, t("all")]], saved.n || 20)}
-    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start")} →</button></div>
+    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start")}</button></div>
   </form>`}`, isList ? "gram-list" : "gram");
   const form = $("#gsetup"); if (!form) return;
   wirePicker(form);
@@ -138,7 +139,7 @@ function picHTML(spec) {
   if (kind === "e") { const [em, cap] = v.split("|"); return `<span class="pic-e">${em}</span>${cap ? `<span class="pic-cap">${esc(cap)}</span>` : ""}`; }
   if (kind === "clock") return clockSVG(v);
   if (kind === "price") return `<span class="pic-price">¥${Number(v).toLocaleString("en-US")}</span>`;
-  if (kind === "floor") { const f = +v; return `<span class="pic-bld">${[5, 4, 3, 2, 1].map(i => `<i class="${i === f ? "on" : ""}">${i === f ? "🧑‍💼" : ""}<b>${i}F</b></i>`).join("")}</span>`; }
+  if (kind === "floor") { const f = +v; return `<span class="pic-bld">${[5, 4, 3, 2, 1].map(i => `<i class="${i === f ? "on" : ""}">${i === f ? ic("user") : ""}<b>${i}F</b></i>`).join("")}</span>`; }
   if (kind === "day") return `<span class="pic-cal"><b>12</b><span>${esc(v)}</span></span>`;
   if (kind === "pos") { const [ref, rel, obj] = v.split("|"); return `<span class="pic-pos pos-${POS[rel] || "top"}"><span class="pp-ref">${ref}</span><span class="pp-obj">${obj}</span></span>`; }
   return esc(v);
@@ -184,13 +185,13 @@ document.addEventListener("click", e => {
   const s = e.target.closest(".lslow"); if (s) { const box = s.closest(".lplayer"); box.dataset.slow = box.dataset.slow === "1" ? "0" : "1"; s.classList.toggle("on", box.dataset.slow === "1"); }
 });
 const playerHTML = (it, { explain = false } = {}) => `<div class="lplayer" data-id="${it.id}" data-left="${explain ? Infinity : PLAYS[it.lv]}">
-  <button type="button" class="lplay" aria-label="${esc(t("l_play"))}"><span class="lp-i">▶</span></button>
+  <button type="button" class="lplay" aria-label="${esc(t("l_play"))}"><span class="lp-i">${ic("play")}</span></button>
   <div class="lmeta"><span class="lstars">${STARS(it.lv)}</span>${explain ? "" : `<span class="lplays">${playsText(PLAYS[it.lv])}</span>`}
     <span class="lsrc muted">${humanIdx && humanIdx[it.id] ? t("l_human") : t("l_bot")}</span></div>
-  ${it.lv === 1 || explain ? `<button type="button" class="lslow" title="${esc(t("l_slow"))}">🐢</button>` : ""}
+  ${it.lv === 1 || explain ? `<button type="button" class="lslow" title="${esc(t("l_slow"))}">${ic("slow")}</button>` : ""}
 </div>`;
 const transcriptHTML = it => `<div class="ltrans"><div class="lt-h">${t("l_transcript")}</div>${it.lines.map(([s, x]) =>
-  `<div class="lt-line"><b>${s === "m" ? "👨" : s === "f" ? "👩" : "🗣"}</b><span class="jp-s">${esc(x)}</span></div>`).join("")}<div class="lt-tr muted">${esc(it.tr[li()])}</div></div>`;
+  `<div class="lt-line"><b>${s === "m" ? "男" : s === "f" ? "女" : "人"}</b><span class="jp-s">${esc(x)}</span></div>`).join("")}<div class="lt-tr muted">${esc(it.tr[li()])}</div></div>`;
 
 registerQt({ ltf: "lt_tf" });
 export async function viewListenHome(params) {
@@ -203,11 +204,11 @@ export async function viewListenHome(params) {
   const isRec = params.get("v") === "rec" && C.S.profile.isAdmin;
   const nHuman = Object.keys(humanIdx || {}).length;
   C.page(`
-  <section class="hero"><div><h1>${t("nav_listen")} · 聴解</h1><p class="muted">${t("listen_sub")}</p></div>
+  <section class="hero"><div><h1>${t("nav_listen")} <span class="h-jp" lang="ja">聴解</span></h1><p class="muted">${t("listen_sub")}</p></div>
     <div class="kpis"><div class="kpi"><b>${sum.mastered}<small>/${LISTEN.length}</small></b><span>${t("mastered")}</span></div>
     <div class="kpi"><b>${sum.acc}<small>%</small></b><span>${t("accuracy")}</span></div></div></section>
   ${!isRec && sum.review.length ? `<a class="review-banner" href="#/lquiz?review=1&n=100">
-    <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("l_mistakes_n", sum.review.length)}</span></div><span class="btn primary">${t("start")} →</span></a>` : ""}
+    <div class="rb-text"><b>${t("work_mistakes")}</b><span>${t("l_mistakes_n", sum.review.length)}</span></div><span class="btn primary">${t("start")}</span></a>` : ""}
   ${isRec ? recHTML() : `<form class="card setup" id="lsetup">
     ${lessonPicker(L_LESSONS, savedL)}
     <h2>2. ${t("l_levels")}</h2>
@@ -215,10 +216,10 @@ export async function viewListenHome(params) {
       <span class="mode-box"><span class="mode-demo"><b class="lstars">${STARS(v)}</b></span><strong>${t("l_lv" + v)}</strong><small>${t("l_lvd" + v)}</small></span></label>`).join("")}</div>
     <h2>3. ${t("task_types")} <small class="muted">${t("multi_ok")}</small></h2>
     <div class="modes">${L_TYPES.map(k => `<label class="mode"><input type="checkbox" name="t" value="${k}" ${savedT.includes(k) ? "checked" : ""}>
-      <span class="mode-box"><span class="mode-demo"><b>${t("ltd_" + k)}</b></span><strong>${t("lt_" + k)}</strong><small>${t("ltx_" + k)}</small></span></label>`).join("")}</div>
+      <span class="mode-box"><span class="mode-demo"><b>${icT(t("ltd_" + k))}</b></span><strong>${t("lt_" + k)}</strong><small>${t("ltx_" + k)}</small></span></label>`).join("")}</div>
     <h2>4. ${t("n_questions")}</h2>${seg("n", [[5, 5], [10, 10], [20, 20], [200, t("all")]], saved.n || 10)}
-    <p class="hint">🎧 ${t("l_hint")} ${nHuman ? `<b>${t("l_human_n", nHuman)}</b>` : ""}</p>
-    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start")} →</button></div>
+    <p class="hint">${t("l_hint")} ${nHuman ? `<b>${t("l_human_n", nHuman)}</b>` : ""}</p>
+    <div class="setup-go"><span id="sel-info" class="muted"></span><button class="btn primary big" id="go">${t("start")}</button></div>
   </form>`}`, isRec ? "listen-rec" : "listen");
   if (isRec) return wireRec();
   const form = $("#lsetup"); wirePicker(form);
@@ -285,16 +286,16 @@ export async function viewListenQuiz(params) {
 function recHTML() {
   const by = {}; LISTEN.forEach(x => (by[x.l] = by[x.l] || []).push(x));
   return `<section class="card">
-    <div class="sec-head"><h2>🎙 ${t("rec_title")}</h2></div>
+    <div class="sec-head"><h2>${t("rec_title")}</h2></div>
     <p class="muted">${t("rec_hint")}</p>
     ${Object.keys(by).map(l => `<h3 class="sec">${t("lesson_n", l)}</h3>
       ${by[l].map(it => `<div class="rec-row" data-id="${it.id}">
         <div class="rr-main"><div class="rr-top"><b>${it.id}</b> <span class="lstars">${STARS(it.lv)}</span> <span class="tag">${t("lt_" + it.t)}</span>
-          ${humanIdx[it.id] ? `<span class="tag ok">🎙 ${t("rec_has")}</span>` : ""}</div>
-          <div class="rr-text jp-s">${it.lines.map(([s, x]) => `<span>${s === "m" ? "👨" : s === "f" ? "👩" : "🗣"} ${esc(x)}</span>`).join("")}</div></div>
+          ${humanIdx[it.id] ? `<span class="tag ok">${t("rec_has")}</span>` : ""}</div>
+          <div class="rr-text jp-s">${it.lines.map(([s, x]) => `<span>${s === "m" ? "男" : s === "f" ? "女" : "人"} ${esc(x)}</span>`).join("")}</div></div>
         <div class="rr-act">${playerHTML(it, { explain: true })}
-          <button type="button" class="btn sm" data-rec="${it.id}">⏺ ${t("rec_start")}</button>
-          ${humanIdx[it.id] ? `<button type="button" class="btn sm ghost" data-rdel="${it.id}">🗑</button>` : ""}</div>
+          <button type="button" class="btn sm" data-rec="${it.id}">${t("rec_start")}</button>
+          ${humanIdx[it.id] ? `<button type="button" class="btn sm ghost" data-rdel="${it.id}" aria-label="${esc(t("delete"))}">${ic("trash")}</button>` : ""}</div>
       </div>`).join("")}`).join("")}
   </section>`;
 }
@@ -313,18 +314,18 @@ function wireRec() {
         mr.ondataavailable = ev => chunks.push(ev.data);
         mr.onstop = async () => {
           stream.getTracks().forEach(tr => tr.stop());
-          rb.textContent = "⏳"; rb.classList.remove("rec-on");
+          rb.textContent = "…"; rb.classList.remove("rec-on");
           const blob = new Blob(chunks, { type: mr.mimeType || "audio/webm" });
           const data = await blobToData(blob);
-          if (data.length > 900000) { alert(t("rec_long")); rb.textContent = "⏺ " + t("rec_start"); return; }
+          if (data.length > 900000) { alert(t("rec_long")); rb.textContent = "" + t("rec_start"); return; }
           try {
             await setDoc(doc(C.db, "audio", recId), { d: data, mime: blob.type, by: C.S.profile.username, at: Date.now() });
             await setDoc(doc(C.db, "audio", "_index"), { ids: { [recId]: Date.now() } }, { merge: true });
             humanIdx = null; delete humanCache[recId];
             C.flash(t("rec_saved")); C.go(location.hash);
-          } catch (err) { alert(t("error") + ": " + err.message); rb.textContent = "⏺ " + t("rec_start"); }
+          } catch (err) { alert(t("error") + ": " + err.message); rb.textContent = "" + t("rec_start"); }
         };
-        mr.start(); rb.textContent = "⏹ " + t("rec_stop"); rb.classList.add("rec-on");
+        mr.start(); rb.textContent = "" + t("rec_stop"); rb.classList.add("rec-on");
       } catch (err) { alert(t("rec_mic") + "\n" + err.message); }
       return;
     }
