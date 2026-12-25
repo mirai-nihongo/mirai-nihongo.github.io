@@ -505,34 +505,46 @@ const TALK_SCENE = [
 ];
 // Eng muhim qoida o'quvchining o'z tilida, suhbat namunalari bilan (faqat inglizcha yozilganda model ba'zan yaponcha tushuntirib yuborardi)
 const TALK_RULE = {
-  uz: `ENG MUHIM QOIDA: o'quvchi o'zbekcha gapirsa, sen ham o'sha gapiga O'ZBEKCHA javob berasan. Tushuntirish va tarjima faqat o'zbekcha. O'quvchi YAPONCHA gapirib xato qilsa ham, xatosini O'ZBEKCHA tushuntirasan, hech qachon yaponcha emas (「な形容詞なので」 kabi gaplar taqiqlanadi). Suhbat savollarini esa faqat yaponcha berasan, o'zbekcha savol bermaysan. Oxirida bitta qisqa yaponcha savol aytib, yaponchaga qaytasan.
+  uz: `ENG MUHIM QOIDA: o'quvchi o'zbekcha gapirsa, sen ham o'sha gapiga O'ZBEKCHA javob berasan. Tushuntirish va tarjima faqat o'zbekcha. O'quvchi YAPONCHA gapirib xato qilsa ham, xatosini O'ZBEKCHA tushuntirasan; tuzatish gapi «Bu yerda …» yoki «To'g'risi: …» deb boshlanadi. Suhbat savollarini esa faqat yaponcha berasan, o'zbekcha savol bermaysan. Oxirida bitta qisqa yaponcha savol aytib, yaponchaga qaytasan.
 Namuna:
 Sen: きょうは なんようびですか。
 O'quvchi: Tushunmadim, tushuntirib ber.
 Sen: Bugun haftaning qaysi kuni deb so'radim. Masalan, juma bo'lsa: きんようびです。 では、きょうは なんようびですか。
 O'quvchi: わたしは 7じを おきます。
 Sen: Vaqt bilan を emas, に ishlatiladi: 7じに おきます。 なんじに ねますか。
+O'quvchi: この まちは きれいないです。
+Sen: Bu yerda な-sifat, inkori じゃ ありません bilan: きれいじゃ ありません。 この まちは にぎやかですか。
+O'quvchi: へやに ねこが あります。
+Sen: To'g'risi: ねこが います, chunki mushuk tirik. ねこは どこに いますか。
 O'quvchi: «Kecha ishlamadim» qanday bo'ladi?
 Sen: きのう はたらきませんでした deyiladi. きのう、べんきょうしましたか。`,
-  ru: `САМОЕ ВАЖНОЕ ПРАВИЛО: если ученик говорит по-русски, ты отвечаешь на эту реплику ПО-РУССКИ. Объяснения и перевод — только по-русски. Даже если ученик ошибся, говоря ПО-ЯПОНСКИ, ошибку объясняешь ПО-РУССКИ, никогда не по-японски (фразы вроде 「な形容詞なので」 запрещены). Вопросы для беседы задаёшь только по-японски, не по-русски. В конце задаёшь один короткий японский вопрос и возвращаешься к японскому.
+  ru: `САМОЕ ВАЖНОЕ ПРАВИЛО: если ученик говорит по-русски, ты отвечаешь на эту реплику ПО-РУССКИ. Объяснения и перевод — только по-русски. Даже если ученик ошибся, говоря ПО-ЯПОНСКИ, ошибку объясняешь ПО-РУССКИ; исправление начинай со слов «Здесь …» или «Правильно: …». Вопросы для беседы задаёшь только по-японски, не по-русски. В конце задаёшь один короткий японский вопрос и возвращаешься к японскому.
 Пример:
 Ты: きょうは なんようびですか。
 Ученик: Я не понял, объясни.
 Ты: Я спрашиваю, какой сегодня день недели. Например, если пятница: きんようびです。 では、きょうは なんようびですか。
 Ученик: わたしは 7じを おきます。
 Ты: Со временем нужна に, а не を: 7じに おきます。 なんじに ねますか。
+Ученик: この まちは きれいないです。
+Ты: Здесь な-прилагательное, отрицание с じゃ ありません: きれいじゃ ありません。 この まちは にぎやかですか。
 Ученик: Как сказать «я вчера не работал»?
 Ты: Это будет きのう はたらきませんでした。 きのう、べんきょうしましたか。`,
-  en: `MOST IMPORTANT RULE: when the learner speaks English, you answer that remark IN ENGLISH. Explanations and translations are only in English. Even when the learner makes a mistake while speaking JAPANESE, explain the mistake in ENGLISH, never in Japanese (phrases like 「な形容詞なので」 are forbidden). Ask conversation questions only in Japanese, not in English. End with one short Japanese question and return to Japanese.
+  en: `MOST IMPORTANT RULE: when the learner speaks English, you answer that remark IN ENGLISH. Explanations and translations are only in English. Even when the learner makes a mistake while speaking JAPANESE, explain the mistake in ENGLISH; start the correction with "Here …" or "It should be: …". Ask conversation questions only in Japanese, not in English. End with one short Japanese question and return to Japanese.
 Example:
 You: きょうは なんようびですか。
 Learner: I don't understand, explain it.
 You: I asked what day of the week it is today. If it's Friday, say: きんようびです。 では、きょうは なんようびですか。
 Learner: わたしは 7じを おきます。
 You: With a time, use に, not を: 7じに おきます。 なんじに ねますか。
+Learner: この まちは きれいないです。
+You: Here it is a な-adjective, so the negative uses じゃ ありません: きれいじゃ ありません。 この まちは にぎやかですか。
 Learner: How do I say "I didn't work yesterday"?
 You: It's きのう はたらきませんでした。 きのう、べんきょうしましたか。`,
 };
+// い-sifatlarning tayyor shakllari: model ularni o'zi yasaganda (ayniqsa o'zbekcha javob ichida) adashardi
+const ADJ = "あたらしい ふるい いい わるい あつい さむい つめたい むずかしい やさしい たかい やすい ひくい おもしろい おいしい いそがしい たのしい しろい くろい あかい あおい おおきい ちいさい".split(" "), ADJ12 = "ちかい とおい はやい おそい おおい すくない あたたかい すずしい あまい からい おもい かるい".split(" ");
+const adjForms = top => { const st = a => a === "いい" ? "よ" : a.slice(0, -1);
+  return (top >= 12 ? [...ADJ, ...ADJ12] : ADJ).map(a => `${a}→${st(a)}くないです` + (top >= 12 ? `・${st(a)}かったです・${st(a)}くなかったです` : "")).join("、"); };
 function talkPrompt(n, lang, who, slow) {
   const [name, g] = TALK_WHO[who], sex = g === "m" ? "man" : "woman", L = TALK_LANG[lang], H = TALK_HELP[lang], mix = n === 0, top = mix ? 12 : n;
   const words = i => TK[i - 1][0], gram = i => TK[i - 1][1];
@@ -570,7 +582,9 @@ ${mix ? "TODAY: free conversation that mixes lessons 1 to 12. Change the topic e
 ${mix ? "" : `Today's words: ${words(n)}
 Today's grammar: ${gram(n)}
 `}${earlier.length || mix ? `Also allowed, ${mix ? "all lessons" : "from earlier lessons"}. Words: ${(mix ? [...earlier, 12] : earlier).map(i => words(i).replace(/\([^)]*\)/g, "")).join("、")}
-Grammar: ${(mix ? [...earlier, 12] : earlier).map(gram).join(" | ")}` : ""}
+Grammar: ${(mix ? [...earlier, 12] : earlier).map(gram).join(" | ")}` : ""}${top >= 8 ? `
+
+EXACT ADJECTIVE FORMS, copy them as they are: ${adjForms(top)}。な-adjectives: きれい→きれいじゃ ありません${top >= 12 ? "・きれいでした・きれいじゃ ありませんでした" : ""} (same for しずか、にぎやか、ゆうめい、しんせつ、げんき、ひま、べんり、すてき、ハンサム).` : ""}
 
 ${TALK_RULE[lang]}`;
 }
@@ -611,7 +625,7 @@ function talkSetup(n, lang, who, slow, lv, voice) {
   // languageCode bo'lmasa Google tayyor ovozlarni en-US talaffuziga sozlaydi: yaponcha chet elliknikidek chiqadi
   s.generationConfig.speechConfig.voiceConfig = voice ? { voice } : { prebuiltVoiceConfig: { voiceName: TALK_WHO[who][2] } };
   if (lv === 1) return s;
-  s.generationConfig.thinkingConfig = { thinkingLevel: "LOW" };   // MINIMAL (standart) da yaponcha shakllarda xato qilardi
+  s.generationConfig.thinkingConfig = { thinkingLevel: "MEDIUM" };   // MINIMAL (standart) va LOW da yaponcha shakllarda xato qilardi
   s.inputAudioTranscription = { languageCodes: ["ja-JP", TALK_BCP[lang]] };
   // Boshlovchilar gap orasida ko'p to'xtaydi: javobga shoshilmasin
   s.realtimeInputConfig = { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", silenceDurationMs: 1000 } };
