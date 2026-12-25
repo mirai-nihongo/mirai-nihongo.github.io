@@ -1901,3 +1901,4 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   .hub-card .art,.hub-grid.c5>.hub-card .art{width:80%}
 }
 @media (prefers-reduced-motion:reduce){.acard .art{transition:none}.acard:hover .art{transform:none}}
+.td-s small{font-size:13px;line-height:1.3}
