@@ -38,3 +38,7 @@ Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulr
 - Lug'at yoki grammatika o'zgarsa: `node tools/talk-data.mjs`, so'ng worker.js ni Cloudflare'ga qayta qo'ying.
 - Ovoz: `/talk` Google kutubxonasidan ja-JP (asl yapon) ovozlarini o'zi tanlaydi; `languageCode: "ja-JP"` shart, aks holda talaffuz en-US ga sozlanadi. Tanlangan ovozlar: `/talk?voices=1`. Qo'lda belgilash: worker'dagi `TALK_PIN`.
 - Tushuntirish tili = saytda tanlangan til (uz/ru/en), har biri uchun alohida ko'rsatma: `TALK_HELP`.
+
+## v54: rasmli bo'limlar
+- `art.js` + `img/art/*.webp`: har bo'lim va mavzuning shaffof fonli rasmi va rangi (`TINT`). Rasm nomi = bo'lim kaliti (`kanji`, `l1`…`l12`). Rasmni almashtirsangiz fayl nomini ham o'zgartiring (service worker rasmlarni keshlaydi).
+- Kartochka: `.acard` (rasm o'ng yarmida; sichqoncha borganda yoki bosilganda kattalashadi). Ichki sahifa sarlavhasiga rasmni `heroArt()` o'zi qo'yadi.

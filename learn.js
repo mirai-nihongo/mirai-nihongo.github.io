@@ -1,10 +1,11 @@
 // O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
-import { VOCAB, LESSONS } from "./vocab-data.js?v=53";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=53";
-import { GQ } from "./grammar-data.js?v=53";
-import { LISTEN } from "./listen-data.js?v=53";
-import { jpText } from "./practice.js?v=53";
-import { t, addT, LANG } from "./i18n.js?v=53";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=54";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=54";
+import { GQ } from "./grammar-data.js?v=54";
+import { LISTEN } from "./listen-data.js?v=54";
+import { art, tint } from "./art.js?v=54";
+import { jpText } from "./practice.js?v=54";
+import { t, addT, LANG } from "./i18n.js?v=54";
 
 let C;
 export function initLearn(ctx) { C = ctx; }
@@ -64,24 +65,22 @@ export async function viewLearn() {
   const cards = LESSONS.map(n => {
     const words = VOCAB.filter(v => v.l === n), done = words.filter(v => (vs[v.id] || {}).s >= 3).length;
     const g = (GRAMMAR[n] || [])[0];
-    return `<a class="card ln-card" href="#/learn/${n}">
-      <span class="ln-num">${n}</span>
-      <span class="ln-body"><b>${esc(lessonTitle(n))}</b>
-        <small class="ln-g jpf">${g ? esc(g.p) : ""}</small>
-        <span class="bar"><i style="width:${Math.round(done / (words.length || 1) * 100)}%"></i></span>
-        <small class="muted">${t("learn_words_n", words.length)} · ${done}/${words.length} ${t("mastered")}</small></span>
-      ${VIDEOS[n] ? `<span class="ln-vid">▶ ${t("learn_video_badge")}</span>` : ""}</a>`;
+    return `<a class="card hub-card ln-card acard" href="#/learn/${n}"${tint("l" + n)}>
+      <span class="hc-t"><b class="ln-n">${n}</b> ${esc(lessonTitle(n))}</span>
+      <span class="hc-d jpf">${g ? esc(g.p) : ""}</span>
+      <span class="hc-f"><span class="hc-p"><b>${done}/${words.length}</b> <i>${t("mastered")}</i></span><span class="bar"><i style="width:${Math.round(done / (words.length || 1) * 100)}%"></i></span></span>
+      ${art("l" + n)}</a>`;
   }).join("");
   C.page(`
   <section class="hero"><div><h1>${t("nav_learn")} · 学ぶ</h1><p class="muted">${t("learn_sub")}</p></div></section>
-  <a class="card k-first" href="#/kana"><b class="jp" aria-hidden="true">あ</b><span><b>${t("k_first")}</b><small>${t("k_first_d")}</small></span><span class="btn sm">${t("k_go")} →</span></a>
-  <h2 class="sec">📚 ${t("learn_lessons")}</h2>
-  <div class="ln-grid">${cards}</div>
-  <h2 class="sec">🗂 ${t("learn_by_sec")}</h2>
+  <a class="card k-first acard" href="#/kana"${tint("kana")}>${art("kana", "", true)}<span><b>${t("k_first")}</b><small>${t("k_first_d")}</small></span><span class="btn sm">${t("k_go")} →</span></a>
+  <h2 class="sec">${t("learn_lessons")}</h2>
+  <div class="hub-grid c4">${cards}</div>
+  <h2 class="sec">${t("learn_by_sec")}</h2>
   <div class="hub-grid c4">
-    ${[["#/study", "漢字", t("learn_kanji"), t("learn_kanji_d")], ["#/vocab?v=list", "語彙", t("learn_vocab"), t("learn_vocab_d")],
-       ["#/sent?v=list", "文", t("learn_sent"), t("learn_sent_d")], ["#/gram?v=list", "文法", t("learn_gram"), t("learn_gram_d")]]
-      .map(([h, k, ti, d]) => `<a class="card hub-card" href="${h}"><span class="hc-k">${k}</span><span class="hc-t">${esc(ti)}</span><span class="hc-d muted">${esc(d)}</span><span class="hc-go">→</span></a>`).join("")}
+    ${[["#/study", "kanji", t("learn_kanji"), t("learn_kanji_d")], ["#/vocab?v=list", "vocab", t("learn_vocab"), t("learn_vocab_d")],
+       ["#/sent?v=list", "sent", t("learn_sent"), t("learn_sent_d")], ["#/gram?v=list", "gram", t("learn_gram"), t("learn_gram_d")]]
+      .map(([h, k, ti, d]) => `<a class="card hub-card acard keep-d" href="${h}"${tint(k)}><span class="hc-t">${esc(ti)}</span><span class="hc-d">${esc(d)}</span>${art(k)}</a>`).join("")}
   </div>`, "learn");
 }
 

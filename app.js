@@ -8,38 +8,39 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=53";
-import { KANJI } from "./kanji-data.js?v=53";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=53";
-import { READINGS } from "./reading-data.js?v=53";
-import { GQ } from "./grammar-data.js?v=53";
-import { LISTEN } from "./listen-data.js?v=53";
-import { VOCAB } from "./vocab-data.js?v=53";
-import { SENTENCES } from "./sentence-data.js?v=53";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=53";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=53";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=53";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=53";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=53";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=54";
+import { KANJI } from "./kanji-data.js?v=54";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=54";
+import { READINGS } from "./reading-data.js?v=54";
+import { GQ } from "./grammar-data.js?v=54";
+import { LISTEN } from "./listen-data.js?v=54";
+import { VOCAB } from "./vocab-data.js?v=54";
+import { SENTENCES } from "./sentence-data.js?v=54";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=54";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=54";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=54";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=54";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=54";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=53";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=53";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=53";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=53";
-import * as fx from "./fx.js?v=53";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=53";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=53";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=53";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=53";
-import { initWrite, viewWrite } from "./write.js?v=53";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=53";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=53";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=53";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=53";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=53";
-import { sheet } from "./ui.js?v=53";
-import { KANA } from "./kana-data.js?v=53";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=53";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=54";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=54";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=54";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=54";
+import * as fx from "./fx.js?v=54";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=54";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=54";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=54";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=54";
+import { initWrite, viewWrite } from "./write.js?v=54";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=54";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=54";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=54";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=54";
+import { art, tint, heroArt } from "./art.js?v=54";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=54";
+import { sheet } from "./ui.js?v=54";
+import { KANA } from "./kana-data.js?v=54";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=54";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -227,7 +228,7 @@ function page(html, active) {
   const f = flashMsg ? `<div class="flash ${flashMsg.cat}">${esc(flashMsg.m)}</div>` : "";
   flashMsg = null;
   app.innerHTML = f + (S.profile ? mod1Banner(active) : "") + html;
-  addEyes(app);
+  addEyes(app); heroArt(app);
   window.scrollTo(0, 0);
   // Harakat faqat yangi sahifada: jonli o'yin xonasi kabi qayta chizilishlarda emas
   document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|kquiz|review|trytest|live\/)/.test(location.hash));
@@ -619,23 +620,23 @@ async function viewHub() {
   const myRank = B.overall.findIndex(u => u.uid === S.user.uid) + 1;
   const read = Object.keys(rs).filter(id => READINGS.some(r => r.id === id)).length;
   const secs = [
-    ["#/kana", "あ", t("nav_kana"), t("hub_kana_d"), `${countMastered(ka)}/${KANA.length} ${t("mastered")}`, countMastered(ka) / KANA.length],
-    ...(talkOn() ? [["#/talk", "話", t("nav_talk"), t("tk_d"), "", -1]] : []),
-    ["#/kanji", "漢字", t("nav_kanji"), t("hub_kanji_d"), `${countMastered(ks)}/112 ${t("mastered")}`, countMastered(ks) / 112],
-    ["#/vocab", "語彙", t("nav_vocab"), t("hub_vocab_d", VOCAB_N), `${countMastered(vs)}/${VOCAB_N} ${t("mastered")}`, countMastered(vs) / VOCAB_N],
-    ["#/sent", "文", t("nav_sent"), t("hub_sent_d", SENT_N), `${countMastered(ss)}/${SENT_N} ${t("mastered")}`, countMastered(ss) / SENT_N],
-    ["#/read", "読解", t("nav_read"), t("hub_read_d", READINGS.length), `${read}/${READINGS.length} ${t("r_done")}`, read / READINGS.length],
-    ["#/listen", "聴解", t("nav_listen"), t("hub_listen_d", LISTEN.length), `${countMastered(ls)}/${LISTEN.length} ${t("mastered")}`, countMastered(ls) / LISTEN.length],
-    ["#/gram", "文法", t("nav_gram"), t("hub_gram_d", GQ.length), `${countMastered(gs)}/${GQ.length} ${t("mastered")}`, countMastered(gs) / GQ.length],
-    ["#/live", "対戦", t("nav_live"), t("hub_live_d"), t("hub_online_n", users.filter(u => isOnline(u) && !u.disabled).length), -1],
-    ["#/history", "成績", t("nav_history"), t("hub_hist_d"), t("hub_tests_n", me.attempts || 0), -1],
+    ["kana", "あ", t("nav_kana"), t("hub_kana_d"), `${countMastered(ka)}/${KANA.length} ${t("mastered")}`, countMastered(ka) / KANA.length],
+    ...(talkOn() ? [["talk", "話", t("nav_talk"), t("tk_d"), "", -1]] : []),
+    ["kanji", "漢字", t("nav_kanji"), t("hub_kanji_d"), `${countMastered(ks)}/112 ${t("mastered")}`, countMastered(ks) / 112],
+    ["vocab", "語彙", t("nav_vocab"), t("hub_vocab_d", VOCAB_N), `${countMastered(vs)}/${VOCAB_N} ${t("mastered")}`, countMastered(vs) / VOCAB_N],
+    ["sent", "文", t("nav_sent"), t("hub_sent_d", SENT_N), `${countMastered(ss)}/${SENT_N} ${t("mastered")}`, countMastered(ss) / SENT_N],
+    ["read", "読解", t("nav_read"), t("hub_read_d", READINGS.length), `${read}/${READINGS.length} ${t("r_done")}`, read / READINGS.length],
+    ["listen", "聴解", t("nav_listen"), t("hub_listen_d", LISTEN.length), `${countMastered(ls)}/${LISTEN.length} ${t("mastered")}`, countMastered(ls) / LISTEN.length],
+    ["gram", "文法", t("nav_gram"), t("hub_gram_d", GQ.length), `${countMastered(gs)}/${GQ.length} ${t("mastered")}`, countMastered(gs) / GQ.length],
+    ["live", "対戦", t("nav_live"), t("hub_live_d"), t("hub_online_n", users.filter(u => isOnline(u) && !u.disabled).length), -1],
+    ["history", "成績", t("nav_history"), t("hub_hist_d"), t("hub_tests_n", me.attempts || 0), -1],
   ];
-  if (me.isAdmin) secs.push(["#/admin", "管理", t("nav_admin"), t("hub_admin_d", users.length), "", -1]);
+  if (me.isAdmin) secs.push(["admin", "管理", t("nav_admin"), t("hub_admin_d", users.length), "", -1]);
   const tabs = [["overall", "総合", t("lb_overall")], ["kanji", "漢字", t("nav_kanji")], ["vocab", "語彙", t("nav_vocab")], ["sent", "文", t("nav_sent")],
     ["read", "読解", t("nav_read")], ["listen", "聴解", t("nav_listen")], ["gram", "文法", t("nav_gram")]];
   let curTab = "overall";
   page(`
-  <section class="hero">
+  <section class="hero hub-hero">
     <div><h1>おかえり、${nameHTML(me)}!</h1><p class="muted">${t("hub_sub")}</p>
       ${me.top3 ? `<button type="button" class="link-btn" id="pfx-edit">🏷 ${me.prefix ? t("pfx_menu") : t("pfx_set")}</button>` : ""}</div>
     <div class="kpis">
@@ -646,28 +647,29 @@ async function viewHub() {
   </section>
   ${todayHTML(daily, due)}
   ${searchBox()}
+  <a class="card learn-hero acard" href="#/learn"${tint("learn")}>
+    <span class="lh-b"><b>${t("nav_learn")} <i class="jp">学ぶ</i></b><small>${t("hub_learn_d")}</small>
+      <span class="btn primary">${t("hub_learn_go")} →</span></span>
+    ${art("learn", "", true)}
+  </a>
+  <div class="hub-grid c5" id="secs">${secs.map(([k, j, title, d, prog, f]) => `
+    <a class="card hub-card acard" href="#/${k}"${tint(k)}>
+      <span class="hc-t">${esc(title)}</span>
+      <span class="hc-k">${j}</span>
+      <span class="hc-d">${esc(d)}</span>
+      <span class="hc-f"><span class="hc-p ${prog ? "" : "m-only"}">${prog ? esc(prog).replace(/^([\d/]+) (.+)$/, "<b>$1</b> <i>$2</i>") : esc(d)}</span>${f >= 0 ? `<span class="bar"><i style="width:${Math.round(f * 100)}%"></i></span>` : ""}</span>
+      ${art(k)}
+    </a>`).join("")}</div>
+  <div class="hub-more">
   ${trH}
   ${appStrip()}
-  ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip"><span class="fb-ico">💬</span><span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")} →</span></button>` : ""}
+  ${!me.fbDone ? `<button type="button" class="fb-strip" id="fb-strip">${art("contact", "strip-art")}<span><b>${t("fb_strip_t")}</b><small>${t("fb_strip_d")}</small></span><span class="btn sm primary">${t("fb_open")} →</span></button>` : ""}
   ${!trH && WINTER && localStorage.getItem("nyHide") !== String(new Date().getFullYear() + (NEWYEAR ? 0 : 1)) ? `<div class="ny-strip" id="ny-strip"><span class="ny-ico" aria-hidden="true">🎍</span>
     <span><b>${NEWYEAR ? "あけましておめでとう！" : "よいお年を！"}</b><small>${t(NEWYEAR ? "ny_after" : "ny_before")}</small></span>
     <button type="button" class="ny-x" id="ny-x" aria-label="✕">✕</button></div>` : ""}
-  <a class="card learn-hero" href="#/learn">
-    <span class="lh-k">学</span>
-    <span class="lh-b"><b>${t("nav_learn")}</b><small>${t("hub_learn_d")}</small>
-      <span class="lh-ls">${LESSON_NS.map(n => `<i>${n}${VIDEOS[n] ? "▶" : ""}</i>`).join("")}</span></span>
-    <span class="btn primary">${t("hub_learn_go")} →</span>
-  </a>
-  <div class="hub-grid c4">${secs.map(([h, k, title, d, prog, f]) => `
-    <a class="card hub-card" href="${h}">
-      <span class="hc-k">${k}</span>
-      <span class="hc-t">${esc(title)}</span>
-      <span class="hc-d muted">${esc(d)}</span>
-      ${f >= 0 ? `<span class="bar"><i style="width:${Math.round(f * 100)}%"></i></span><span class="hc-p muted">${esc(prog)}</span>` : prog ? `<span class="hc-p muted">${esc(prog)}</span>` : ""}
-      <span class="hc-go">→</span>
-    </a>`).join("")}</div>
+  </div>
   <section class="card lb-card">
-    <div class="sec-head"><h2>🏆 ${t("lb_title")} <span class="jp-h">・ランキング</span></h2></div>
+    <div class="sec-head"><h2>${t("lb_title")} <span class="jp-h">・ランキング</span></h2></div>
     <div class="lb-tabs2" id="lbtabs">${tabs.map(([k, j, l], i) => `<button type="button" data-k="${k}" class="${i ? "" : "on"}"><b>${j}</b><span>${esc(l)}</span></button>`).join("")}</div>
     <div id="lb">${boardHTML("overall", B.overall)}</div>
   </section>`, "hub");

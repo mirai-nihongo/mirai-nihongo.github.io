@@ -1,7 +1,8 @@
 // Kunlik maqsad va ketma-ket kunlar (🔥). users/{uid}/meta/daily: { goal, day, n, streak, best, last, met:[kun raqamlari] }
 import { doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT, LANG } from "./i18n.js?v=53";
-import { dayNo } from "./srs.js?v=53";
+import { t, addT, LANG } from "./i18n.js?v=54";
+import { art } from "./art.js?v=54";
+import { dayNo } from "./srs.js?v=54";
 
 let C;
 export function initDaily(ctx) { C = ctx; }
@@ -64,7 +65,7 @@ export function todayHTML(d, due) {
   const today = dayNo(), monday = today - ((new Date().getDay() + 6) % 7), met = new Set(d.met || []), done = d.n >= d.goal;
   const p = Math.min(1, d.n / d.goal);
   return `<section class="card today ${done ? "done" : ""}" id="today">
-    <div class="td-s"><span class="td-f ${d.streak ? "on" : ""}" aria-hidden="true">🔥</span>
+    <div class="td-s"><span class="td-f ${d.streak ? "on" : ""}" aria-hidden="true">${art("flame", "", true)}</span>
       <span>${d.streak ? `<b>${d.streak}</b> ${t("d_streak")}` : `<small>${t("d_streak0")}</small>`}
       ${d.best > 1 ? `<small class="muted">${t("d_best", d.best)}</small>` : ""}</span></div>
     <div class="td-w">${(WD[LANG()] || WD.uz).map((w, i) => { const x = monday + i; return `<span class="${met.has(x) ? "met" : ""} ${x === today ? "now" : ""}"><i>${met.has(x) ? "✓" : ""}</i>${w}</span>`; }).join("")}</div>

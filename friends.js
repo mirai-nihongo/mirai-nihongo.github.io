@@ -4,9 +4,10 @@ import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, orderBy, limit, limitToLast,
   addDoc, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT } from "./i18n.js?v=53";
-import { botPing } from "./tgbot.js?v=53";
-import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=53";
+import { t, addT } from "./i18n.js?v=54";
+import { art } from "./art.js?v=54";
+import { botPing } from "./tgbot.js?v=54";
+import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=54";
 
 let C;
 export function initFriends(ctx) { C = ctx; }
@@ -113,7 +114,7 @@ export async function viewFriends() {
   const me = C.S.profile;
   C.page(`
   <section class="card fr-search">
-    <div class="fs-head"><span class="fs-ico jp">友</span>
+    <div class="fs-head">${art("friends", "fs-art", true)}
       <div><h1>${t("nav_friends")}</h1><p class="muted">${t("fs_sub")}</p></div></div>
     <div class="sbar">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>

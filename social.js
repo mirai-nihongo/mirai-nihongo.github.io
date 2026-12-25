@@ -4,8 +4,8 @@ import {
   serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=53";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=53";
+import { t, addT } from "./i18n.js?v=54";
+import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=54";
 
 let C;
 export function initSocial(ctx) { C = ctx; }
@@ -302,7 +302,7 @@ export async function viewContact() {
   let mine = [];
   try { mine = (await getDocs(query(collection(C.db, "messages"), where("uid", "==", uid)))).docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => b.at - a.at); } catch (e) { console.warn(e); }
   C.page(`
-  <h1>✉️ ${t("ct_title")}</h1>
+  <h1>${t("ct_title")}</h1>
   <form class="card" id="ctf"><p class="muted">${t("ct_intro")}</p>
     ${tgBox()}
     <div class="chips" id="ctcat">${CATS.map(([k, e], i) => `<button type="button" data-v="${k}" class="${i ? "" : "on"}">${e} ${t("ct_" + k)}</button>`).join("")}</div>
@@ -546,7 +546,7 @@ addT({
     reset_reqs: "Parolni tiklash so'rovlari", rr_give: "Kod berish", rr_dismiss: "O'chirish",
     inv_title: "O'yinga taklif!", inv_text: "{0} sizni jonli o'yinga chaqiryapti.", inv_accept: "Qo'shilish", inv_decline: "Rad etish",
     inv_expired: "Bu o'yin allaqachon boshlangan yoki yopilgan.", hub_live_d: "Do'stlar bilan bir xil savollarga bellashing — tezroq topgan ko'proq ball oladi",
-    hub_online_n: "🟢 {0} kishi onlayn",
+    hub_online_n: "{0} kishi onlayn",
     photo: "Profil rasmi", photo_hint: "Rasm kvadrat qilib qirqiladi va kichraytiriladi. Hamma ko'radi.", photo_add: "Rasm qo'yish", photo_change: "Rasmni almashtirish",
     photo_del: "O'chirish", photo_saving: "Saqlanmoqda…", photo_saved: "Profil rasmi saqlandi!", photo_fail: "Rasmni saqlab bo'lmadi — boshqa rasm tanlang.", photo_deleted: "Rasm o'chirildi.",
     pt_title: "Yangilik: profil rasmi!", pt_text: "Endi profilingizga o'z rasmingizni qo'yishingiz mumkin — u reytingda, profilingizda va jonli o'yinda ko'rinadi.", pt_go: "Rasm qo'yish", pt_later: "Keyinroq",
@@ -580,7 +580,7 @@ addT({
     reset_reqs: "Password reset requests", rr_give: "Give code", rr_dismiss: "Dismiss",
     inv_title: "Game invite!", inv_text: "{0} invites you to a live game.", inv_accept: "Join", inv_decline: "Decline",
     inv_expired: "This game has already started or was closed.", hub_live_d: "Answer the same questions as your friends — faster correct answers score more",
-    hub_online_n: "🟢 {0} online",
+    hub_online_n: "{0} online",
     photo: "Profile photo", photo_hint: "The photo is cropped square and resized. Everyone can see it.", photo_add: "Add photo", photo_change: "Change photo",
     photo_del: "Remove", photo_saving: "Saving…", photo_saved: "Profile photo saved!", photo_fail: "Couldn't save the photo — try another one.", photo_deleted: "Photo removed.",
     pt_title: "New: profile photos!", pt_text: "You can now add your own photo to your profile — it shows in the leaderboard, on your profile and in live games.", pt_go: "Add a photo", pt_later: "Later",
@@ -614,7 +614,7 @@ addT({
     reset_reqs: "Запросы на восстановление пароля", rr_give: "Дать код", rr_dismiss: "Удалить",
     inv_title: "Приглашение в игру!", inv_text: "{0} зовёт вас в живую игру.", inv_accept: "Присоединиться", inv_decline: "Отказаться",
     inv_expired: "Эта игра уже началась или закрыта.", hub_live_d: "Отвечайте на одни и те же вопросы с друзьями — кто быстрее и верно, тот получает больше",
-    hub_online_n: "🟢 в сети: {0}",
+    hub_online_n: "в сети: {0}",
     photo: "Фото профиля", photo_hint: "Фото обрезается до квадрата и уменьшается. Его видят все.", photo_add: "Добавить фото", photo_change: "Сменить фото",
     photo_del: "Удалить", photo_saving: "Сохраняем…", photo_saved: "Фото профиля сохранено!", photo_fail: "Не удалось сохранить фото — выберите другое.", photo_deleted: "Фото удалено.",
     pt_title: "Новое: фото профиля!", pt_text: "Теперь можно поставить своё фото в профиль — оно видно в рейтинге, в профиле и в живой игре.", pt_go: "Добавить фото", pt_later: "Позже",
