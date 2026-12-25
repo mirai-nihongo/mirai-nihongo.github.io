@@ -4,8 +4,8 @@ import {
   serverTimestamp, Timestamp, addDoc, orderBy,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=55";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=55";
+import { t, addT } from "./i18n.js?v=56";
+import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=56";
 
 let C;
 export function initSocial(ctx) { C = ctx; }
@@ -375,7 +375,7 @@ const newCode = () => { const a = new Uint32Array(8); crypto.getRandomValues(a);
 const normCode = s => String(s || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
 export const ADMIN_TG = "kfurqatt";   // admin Telegrami (kod so'rovchilar va murojaatlar uchun)
 const tgBox = () => `<a class="tg-box" href="https://t.me/${ADMIN_TG}" target="_blank" rel="noopener"><span class="tg-ico">✈️</span><span><b>${t("tg_admin")}</b><br>@${ADMIN_TG}</span><span class="tg-go">${t("tg_write")} →</span></a>`;
-const META = ["kstats", "vstats", "sstats", "rstats", "gstats", "lstats", "kanastats", "wstats", "daily"];
+const META = ["kstats", "vstats", "sstats", "rstats", "gstats", "lstats", "kanastats", "wstats", "daily", "fav", "talk"];
 
 export function viewForgot() {
   C.page(`

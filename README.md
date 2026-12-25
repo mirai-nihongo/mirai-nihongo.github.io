@@ -42,3 +42,6 @@ Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulr
 ## v54: rasmli bo'limlar
 - `art.js` + `img/art/*.webp`: har bo'lim va mavzuning shaffof fonli rasmi va rangi (`TINT`). Rasm nomi = bo'lim kaliti (`kanji`, `l1`…`l12`). Rasmni almashtirsangiz fayl nomini ham o'zgartiring (service worker rasmlarni keshlaydi).
 - Kartochka: `.acard` (rasm o'ng yarmida; sichqoncha borganda yoki bosilganda kattalashadi). Ichki sahifa sarlavhasiga rasmni `heroArt()` o'zi qo'yadi.
+
+## v56: sevimli bo'limlar
+- `fav.js`: bo'lim sarlavhasidagi yulduzcha (`starTitle`), `users/{uid}/meta/fav` → `{ list: [...] }`, oxirgi belgilangani birinchi. Bosh sahifada "Sevimli bo'limlar" qatori eng tepada chiqadi.

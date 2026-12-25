@@ -1,14 +1,14 @@
 // Bugungi takrorlash (復習): kanji, so'z va harflardan muddati kelganlari aralash test bo'lib chiqadi. Mehmon sinovi ham shu yerda.
-import { KANJI } from "./kanji-data.js?v=55";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=55";
-import { CMAP } from "./kana-data.js?v=55";
-import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=55";
-import { kanaQ } from "./kanapage.js?v=55";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=55";
-import { dueList, nextDue } from "./srs.js?v=55";
-import { addPractice } from "./daily.js?v=55";
-import { t, addT } from "./i18n.js?v=55";
-import { esc, shuffle } from "./ui.js?v=55";
+import { KANJI } from "./kanji-data.js?v=56";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=56";
+import { CMAP } from "./kana-data.js?v=56";
+import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=56";
+import { kanaQ } from "./kanapage.js?v=56";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=56";
+import { dueList, nextDue } from "./srs.js?v=56";
+import { addPractice } from "./daily.js?v=56";
+import { t, addT } from "./i18n.js?v=56";
+import { esc, shuffle } from "./ui.js?v=56";
 
 let C;
 export function initReview(ctx) { C = ctx; }

@@ -1,5 +1,5 @@
 // Ilova: service worker + #/app sahifasi (Android: APK yoki bir bosishda o'rnatish, iPhone: bosh ekranga qo'shish yo'l-yo'rig'i).
-import { t, addT } from "./i18n.js?v=55";
+import { t, addT } from "./i18n.js?v=56";
 addT({
   uz: { pwa_btn: "Ilovani o'rnatish", ap_h: "MIRAI telefoningizda", ap_d: "Bosh ekrandagi belgini bosasiz, sayt darrov to'liq ekranda ochiladi.",
     ap_a_h: "Android ilovasi", ap_a_dl: "Ilovani yuklab olish", ap_a_1: "Tugmani bosing. Brauzer fayl haqida ogohlantirsa, «Baribir yuklash» ni tanlang.", ap_a_2: "Yuklangan MIRAI.apk ni oching.", ap_a_3: "Telefon ruxsat so'rasa, shu brauzer uchun o'rnatishga ruxsat bering va «O'rnatish» ni bosing.", ap_a_up: "Yangilab turish shart emas: sayt yangilansa, ilova ham yangilanadi.",

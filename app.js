@@ -8,39 +8,40 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=55";
-import { KANJI } from "./kanji-data.js?v=55";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=55";
-import { READINGS } from "./reading-data.js?v=55";
-import { GQ } from "./grammar-data.js?v=55";
-import { LISTEN } from "./listen-data.js?v=55";
-import { VOCAB } from "./vocab-data.js?v=55";
-import { SENTENCES } from "./sentence-data.js?v=55";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=55";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=55";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=55";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=55";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=55";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=56";
+import { KANJI } from "./kanji-data.js?v=56";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=56";
+import { READINGS } from "./reading-data.js?v=56";
+import { GQ } from "./grammar-data.js?v=56";
+import { LISTEN } from "./listen-data.js?v=56";
+import { VOCAB } from "./vocab-data.js?v=56";
+import { SENTENCES } from "./sentence-data.js?v=56";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=56";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=56";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=56";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=56";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=56";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=55";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=55";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=55";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=55";
-import * as fx from "./fx.js?v=55";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=55";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=55";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=55";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=55";
-import { initWrite, viewWrite } from "./write.js?v=55";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=55";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=55";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=55";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=55";
-import { art, tint, heroArt } from "./art.js?v=55";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=55";
-import { sheet } from "./ui.js?v=55";
-import { KANA } from "./kana-data.js?v=55";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=55";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=56";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=56";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=56";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=56";
+import * as fx from "./fx.js?v=56";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=56";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=56";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=56";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=56";
+import { initWrite, viewWrite } from "./write.js?v=56";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=56";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=56";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=56";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=56";
+import { art, tint, heroArt } from "./art.js?v=56";
+import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=56";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=56";
+import { sheet } from "./ui.js?v=56";
+import { KANA } from "./kana-data.js?v=56";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=56";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -228,7 +229,7 @@ function page(html, active) {
   const f = flashMsg ? `<div class="flash ${flashMsg.cat}">${esc(flashMsg.m)}</div>` : "";
   flashMsg = null;
   app.innerHTML = f + (S.profile ? mod1Banner(active) : "") + html;
-  addEyes(app); heroArt(app);
+  addEyes(app); heroArt(app); starTitle(app);
   window.scrollTo(0, 0);
   // Harakat faqat yangi sahifada: jonli o'yin xonasi kabi qayta chizilishlarda emas
   document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|kquiz|review|trytest|live\/)/.test(location.hash));
@@ -613,7 +614,7 @@ function pendingReward() {
 async function viewHub() {
   loading();
   const me = S.profile;
-  const [usnap, ks, vs, ss, rs, gs, ls, ka, daily, trH] = await Promise.all([getDocs(collection(db, "users")), loadKstats(), loadMeta("vstats"), loadMeta("sstats"), loadMeta("rstats"), loadMeta("gstats"), loadMeta("lstats"), loadMeta("kanastats"), loadDaily(), treeBanner()]);
+  const [usnap, ks, vs, ss, rs, gs, ls, ka, daily, trH, fav] = await Promise.all([getDocs(collection(db, "users")), loadKstats(), loadMeta("vstats"), loadMeta("sstats"), loadMeta("rstats"), loadMeta("gstats"), loadMeta("lstats"), loadMeta("kanastats"), loadDaily(), treeBanner(), loadFav()]);
   const due = (await loadDue({ kanji: ks, vocab: vs, kana: ka })).list.length;
   const users = usnap.docs.map(d => ({ uid: d.id, ...d.data() }));
   let B = boards(users); setLeaders(B);
@@ -635,6 +636,21 @@ async function viewHub() {
   const tabs = [["overall", "総合", t("lb_overall")], ["kanji", "漢字", t("nav_kanji")], ["vocab", "語彙", t("nav_vocab")], ["sent", "文", t("nav_sent")],
     ["read", "読解", t("nav_read")], ["listen", "聴解", t("nav_listen")], ["gram", "文法", t("nav_gram")]];
   let curTab = "overall";
+  // Yulduzcha qo'yilgan bo'limlar (oxirgi belgilangani birinchi) eng tepada chiqadi
+  const favs = fav.slice(), favSecs = favs.map(k => secs.find(x => x[0] === k)).filter(Boolean);
+  const learnCard = `<a class="card learn-hero acard" href="#/learn"${tint("learn")}>
+    <span class="lh-b"><b>${t("nav_learn")} <i class="jp">学ぶ</i></b><small>${t("hub_learn_d")}</small>
+      <span class="btn primary">${t("hub_learn_go")} →</span></span>
+    ${art("learn", "", true)}
+  </a>`;
+  const secCard = ([k, j, title, d, prog, f]) => `
+    <a class="card hub-card acard" href="#/${k}"${tint(k)}>
+      <span class="hc-t">${esc(title)}</span>
+      <span class="hc-k">${j}</span>
+      <span class="hc-d">${esc(d)}</span>
+      <span class="hc-f"><span class="hc-p ${prog ? "" : "m-only"}">${prog ? esc(prog).replace(/^(\d+\/\d+) (.+)$/, "<b>$1</b> <i>$2</i>") : esc(d)}</span>${f >= 0 ? `<span class="bar"><i style="width:${Math.round(f * 100)}%"></i></span>` : ""}</span>
+      ${art(k)}
+    </a>`;
   page(`
   <section class="hero hub-hero">
     <div><h1>おかえり、${nameHTML(me)}!</h1><p class="muted">${t("hub_sub")}</p>
@@ -647,19 +663,10 @@ async function viewHub() {
   </section>
   ${todayHTML(daily, due)}
   ${searchBox()}
-  <a class="card learn-hero acard" href="#/learn"${tint("learn")}>
-    <span class="lh-b"><b>${t("nav_learn")} <i class="jp">学ぶ</i></b><small>${t("hub_learn_d")}</small>
-      <span class="btn primary">${t("hub_learn_go")} →</span></span>
-    ${art("learn", "", true)}
-  </a>
-  <div class="hub-grid c5" id="secs">${secs.map(([k, j, title, d, prog, f]) => `
-    <a class="card hub-card acard" href="#/${k}"${tint(k)}>
-      <span class="hc-t">${esc(title)}</span>
-      <span class="hc-k">${j}</span>
-      <span class="hc-d">${esc(d)}</span>
-      <span class="hc-f"><span class="hc-p ${prog ? "" : "m-only"}">${prog ? esc(prog).replace(/^(\d+\/\d+) (.+)$/, "<b>$1</b> <i>$2</i>") : esc(d)}</span>${f >= 0 ? `<span class="bar"><i style="width:${Math.round(f * 100)}%"></i></span>` : ""}</span>
-      ${art(k)}
-    </a>`).join("")}</div>
+  ${favs.includes("learn") ? learnCard : ""}
+  ${favSecs.length ? `${favHead()}<div class="hub-grid c5 fav-grid" style="--n:${Math.min(5, favSecs.length)}">${favSecs.map(secCard).join("")}</div>` : ""}
+  ${favs.includes("learn") ? "" : learnCard}
+  <div class="hub-grid c5" id="secs">${secs.filter(x => !favs.includes(x[0])).map(secCard).join("")}</div>
   <div class="hub-more">
   ${trH}
   ${appStrip()}
@@ -1284,7 +1291,7 @@ initFriends({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup =
 initSocial({ db, auth, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, nameHTML: u => nameHTML(u), errorPage: (m, k) => errorPage(m, k), route: () => route(), onAuth: u => onAuth(u), EMAIL_DOMAIN, createRoom: u => createRoom(u) });
 const ctx2 = { db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, loadKstats: () => loadKstats(), cardHTML: (k, x) => cardHTML(k, x), saveKanji: (c, r, d) => saveAttempt(c, r, d), rankOf: u => rankOf(u), nameHTML: u => nameHTML(u),
   showKanji: id => sheet(`<div class="kcard">${cardHTML(KMAP[id], "", true)}</div>`) };
-initDaily(ctx2); initKana(ctx2); initWrite(ctx2); initReview(ctx2); initSearch2(ctx2); initTree(ctx2); initPwa(ctx2); initTalk(ctx2);
+initDaily(ctx2); initKana(ctx2); initWrite(ctx2); initReview(ctx2); initSearch2(ctx2); initTree(ctx2); initPwa(ctx2); initTalk(ctx2); initFav(ctx2);
 initLive({ db, S, page, loading, flash, go, setCleanup: fn => { quizCleanup = fn; }, errorPage: (m, k) => errorPage(m, k) });
 
 // ---------------- Router ----------------

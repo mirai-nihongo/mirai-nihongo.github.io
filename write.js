@@ -1,11 +1,11 @@
 // Yozish (書く): chiziqlar tartibini ko'rsatish va barmoq/sichqoncha bilan chizdirib tekshirish.
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=55";
-import { TABLE, CMAP, sndOf } from "./kana-data.js?v=55";
-import { t, addT } from "./i18n.js?v=55";
-import { addPractice } from "./daily.js?v=55";
-import { sheet, esc, shuffle, playFile } from "./ui.js?v=55";
-import { slide } from "./fx.js?v=55";
+import { KANJI } from "./kanji-data.js?v=56";
+import { TABLE, CMAP, sndOf } from "./kana-data.js?v=56";
+import { t, addT } from "./i18n.js?v=56";
+import { addPractice } from "./daily.js?v=56";
+import { sheet, esc, shuffle, playFile } from "./ui.js?v=56";
+import { slide } from "./fx.js?v=56";
 
 let C;
 export function initWrite(ctx) { C = ctx; }
@@ -22,7 +22,7 @@ addT({
 });
 
 let STR = null;
-const strokes = async () => STR || (STR = (await import("./strokes.js?v=55")).STROKES);
+const strokes = async () => STR || (STR = (await import("./strokes.js?v=56")).STROKES);
 const NS = "http://www.w3.org/2000/svg", N = 24;
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
