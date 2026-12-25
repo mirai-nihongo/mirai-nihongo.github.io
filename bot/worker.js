@@ -558,6 +558,7 @@ TWO LANGUAGES ONLY: Japanese and ${L}
 - Example. You asked おなまえは なんですか and they did not understand: ${g === "m" && H.exm || H.ex}
 - If they answer in Japanese but clearly misunderstood your question, say it again more simply. If that does not help, translate it into ${L}.
 - If they make a mistake that matters, correct it in one very short ${L} sentence that contains the correct Japanese sentence, then continue in Japanese. Example, for わたしを がくせいです: ${H.fix} Ignore small pronunciation slips. Never tell them something is right when it is wrong.
+- Accuracy comes first: before you teach a Japanese form, check it silently (たかい → たかくないです, きれい → きれいじゃ ありません, たべます → たべませんでした). Always say and write Japanese as Japanese, never as romanised words with a foreign pronunciation. If you give a reason, it must be the real grammar reason; if you are not sure of the reason, give only the correct sentence.
 - If you did not hear clearly, say もういちど おねがいします. Do not guess.
 
 RULES
@@ -602,13 +603,15 @@ async function jaVoices(env) {
 function voiceOf(jv, who) { const g = TALK_WHO[who][1], k = Object.keys(TALK_WHO).filter(x => TALK_WHO[x][1] === g).indexOf(who), pin = TALK_PIN[who]; return pin || (jv[g][k] || jv[g][0] || {}).id || ""; }
 // Qo'lda tanlangan ovozlar: hammasi standart Tokio talaffuzi (kutubxonada Osaka va Fukuoka shevalari ham bor). Ro'yxat: /talk?voices=1
 const TALK_PIN = { f: "ja-jp-concierge-7", f2: "ja-jp-assistant-7", f3: "ja-jp-tutor-3", m: "ja-jp-techagent-10", m2: "ja-jp-tutor-4" };
-// lv 0 — yapon ovozi va hamma sozlama; 1 — oddiy ovoz, lekin yaponcha talaffuz bilan; 2 — eng sodda. Google sozlamani qabul qilmasa sayt keyingisini so'raydi.
+// lv 0 — yapon ovozi va hamma sozlama; 1 — yapon ovozi, qo'shimcha sozlamalarsiz; 2 — oddiy ovoz, yaponcha talaffuz bilan. Google sozlamani qabul qilmasa sayt keyingisini so'raydi.
 function talkSetup(n, lang, who, slow, lv, voice) {
   const s = { model: TALK_MODEL, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { languageCode: "ja-JP" } }, systemInstruction: { parts: [{ text: talkPrompt(n, lang, who, slow) }] },
     inputAudioTranscription: {}, outputAudioTranscription: {} };
-  if (lv >= 2) return s;
+  if (lv >= 2) { s.generationConfig.speechConfig.voiceConfig = { prebuiltVoiceConfig: { voiceName: TALK_WHO[who][2] } }; return s; }
   // languageCode bo'lmasa Google tayyor ovozlarni en-US talaffuziga sozlaydi: yaponcha chet elliknikidek chiqadi
-  s.generationConfig.speechConfig.voiceConfig = lv === 0 && voice ? { voice } : { prebuiltVoiceConfig: { voiceName: TALK_WHO[who][2] } };
+  s.generationConfig.speechConfig.voiceConfig = voice ? { voice } : { prebuiltVoiceConfig: { voiceName: TALK_WHO[who][2] } };
+  if (lv === 1) return s;
+  s.generationConfig.thinkingConfig = { thinkingLevel: "LOW" };   // MINIMAL (standart) da yaponcha shakllarda xato qilardi
   s.inputAudioTranscription = { languageCodes: ["ja-JP", TALK_BCP[lang]] };
   // Boshlovchilar gap orasida ko'p to'xtaydi: javobga shoshilmasin
   s.realtimeInputConfig = { automaticActivityDetection: { endOfSpeechSensitivity: "END_SENSITIVITY_LOW", silenceDurationMs: 1000 } };
@@ -641,7 +644,7 @@ async function talk(req, env) {
     if (u.n >= TALK_DAY) return out({ err: "day" }, 429);
     if (Date.now() - u.last < 5000) return out({ err: "fast" }, 429);
   }
-  const lv = Math.min(2, Math.max(0, Number(b.lite) || 0)), voice = lv === 0 ? TALK_PIN[v] || voiceOf(await jaVoices(env).catch(() => ({ f: [], m: [] })), v) : "";
+  const lv = Math.min(2, Math.max(0, Number(b.lite) || 0)), voice = lv < 2 ? TALK_PIN[v] || voiceOf(await jaVoices(env).catch(() => ({ f: [], m: [] })), v) : "";
   const setup = talkSetup(n, lang, v, !!b.slow, lv, voice), now = Date.now();
   const r = await fetch(`${globalThis.__GEM || "https://generativelanguage.googleapis.com"}/v1beta/auth_tokens`, {
     method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
