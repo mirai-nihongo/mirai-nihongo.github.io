@@ -560,7 +560,7 @@ async function jaVoices(env) {
     const id = String(v.id || v.voiceId || v.voice_id || v.name || "").replace(/^voices\//, ""), txt = JSON.stringify(v).toLowerCase();
     return { id, g: /"gender":"male"|"gender":"masculine"/i.test(txt) ? "m" : /"gender":"female"/i.test(txt) ? "f" : "", d: String(v.description || v.persona || v.displayName || v.display_name || "").slice(0, 160), txt, ja: /"ja-jp"|"ja"/.test(txt) || /^ja-/i.test(id) };
   }).filter(v => v.id && v.ja && v.g);
-  const score = v => [[/convers|chat|casual|friend|natural|everyday/, 4], [/warm|gentle|calm|soft|kind|approach/, 2], [/teacher|tutor|concierge|assistant|guide|support/, 2], [/young|20s|30s|adult/, 1], [/child|kid|elder|old|anime|character|cartoon|villain|robot|whisper|asmr|announc|trailer|promo|dramatic|storytell|narrat|sport/, -6]]
+  const score = v => /** @type {[RegExp, number][]} */ ([[/convers|chat|casual|friend|natural|everyday/, 4], [/warm|gentle|calm|soft|kind|approach/, 2], [/teacher|tutor|concierge|assistant|guide|support/, 2], [/young|20s|30s|adult/, 1], [/osaka|fukuoka|child|kid|elder|anime|character|cartoon|villain|robot|whisper|asmr|announc|trailer|promo|dramatic|storytell|narrat|sport/, -6]])
     .reduce((a, [re, n]) => a + (re.test(v.txt) ? n : 0), 0) + (v.id === "ja-jp-concierge-7" ? 3 : 0);
   list.sort((a, b) => score(b) - score(a) || (a.id < b.id ? -1 : 1));
   if (list.length) { JV = { f: list.filter(v => v.g === "f"), m: list.filter(v => v.g === "m") }; JV_AT = Date.now(); }
@@ -568,7 +568,8 @@ async function jaVoices(env) {
 }
 // Bitta jinsdagi suhbatdoshlarga turli ovozlar tegadi
 function voiceOf(jv, who) { const g = TALK_WHO[who][1], k = Object.keys(TALK_WHO).filter(x => TALK_WHO[x][1] === g).indexOf(who), pin = TALK_PIN[who]; return pin || (jv[g][k] || jv[g][0] || {}).id || ""; }
-const TALK_PIN = {};   // Ovozni qo'lda belgilash: { f: "ja-jp-concierge-7" }
+// Qo'lda tanlangan ovozlar: hammasi standart Tokio talaffuzi (kutubxonada Osaka va Fukuoka shevalari ham bor). Ro'yxat: /talk?voices=1
+const TALK_PIN = { f: "ja-jp-concierge-7", f2: "ja-jp-assistant-7", f3: "ja-jp-tutor-3", m: "ja-jp-techagent-10", m2: "ja-jp-tutor-4" };
 // lv 0 — yapon ovozi va hamma sozlama; 1 — oddiy ovoz, lekin yaponcha talaffuz bilan; 2 — eng sodda. Google sozlamani qabul qilmasa sayt keyingisini so'raydi.
 function talkSetup(n, lang, who, slow, lv, voice) {
   const s = { model: TALK_MODEL, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { languageCode: "ja-JP" } }, systemInstruction: { parts: [{ text: talkPrompt(n, lang, who, slow) }] },
@@ -608,7 +609,7 @@ async function talk(req, env) {
     if (u.n >= TALK_DAY) return out({ err: "day" }, 429);
     if (Date.now() - u.last < 5000) return out({ err: "fast" }, 429);
   }
-  const lv = Math.min(2, Math.max(0, Number(b.lite) || 0)), voice = lv === 0 ? voiceOf(await jaVoices(env).catch(() => ({ f: [], m: [] })), v) : "";
+  const lv = Math.min(2, Math.max(0, Number(b.lite) || 0)), voice = lv === 0 ? TALK_PIN[v] || voiceOf(await jaVoices(env).catch(() => ({ f: [], m: [] })), v) : "";
   const setup = talkSetup(n, lang, v, !!b.slow, lv, voice), now = Date.now();
   const r = await fetch(`${globalThis.__GEM || "https://generativelanguage.googleapis.com"}/v1beta/auth_tokens`, {
     method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_KEY },
