@@ -1944,3 +1944,16 @@ body::before{background:linear-gradient(rgba(222,236,247,.62),rgba(232,240,246,.
 main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);color:var(--ink)}
 :root[data-theme="dark"]{--hl:#3B3D3C;--hltx:#FFE2A0}
 :root[data-theme="dark"] .explain{background:var(--soft)}
+
+/* ===================== v61: telefonda bosh sahifa tepasi ===================== */
+/* Fuji fotosi pastda kesilib qolmaydi: sahifa foniga asta singib ketadi. «Bugun» kartasida kunlar to'liq qatorda. */
+@media (max-width:640px){
+  .hub-scene{min-height:290px;padding-bottom:58px;-webkit-mask-image:linear-gradient(#000 calc(100% - 130px),rgba(0,0,0,.75) calc(100% - 92px),rgba(0,0,0,.25) calc(100% - 58px),transparent calc(100% - 28px));mask-image:linear-gradient(#000 calc(100% - 130px),rgba(0,0,0,.75) calc(100% - 92px),rgba(0,0,0,.25) calc(100% - 58px),transparent calc(100% - 28px))}
+  .hub-scene,:root[data-theme="dark"] .hub-scene{background-color:transparent}
+  .hub-scene h1{max-width:none}.hs-st{max-width:none;gap:2px 14px}
+  .today{grid-template-columns:1fr;gap:14px}
+  .td-s>span:last-child{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 7px;flex:1;max-width:none;font-size:15px}
+  .td-s b{font-size:26px}.td-s small.muted{margin-left:auto;font-size:13px}
+  .td-w{justify-content:space-between;gap:0}.td-w span{flex:1}.td-w i{width:28px;height:28px;font-size:13px}
+}
+.hub-scene h1 .pfx{vertical-align:middle;position:relative;top:-.06em}
