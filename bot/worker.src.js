@@ -503,6 +503,36 @@ const TALK_SCENE = [
   "You work at a post office and a small shop. The learner buys things and sends mail using counters. Also ask about family members and how long things take.",
   "You talk about a past trip or festival, how it was, and compare things: seasons, foods, cities, which one is best.",
 ];
+// Eng muhim qoida o'quvchining o'z tilida, suhbat namunalari bilan (faqat inglizcha yozilganda model ba'zan yaponcha tushuntirib yuborardi)
+const TALK_RULE = {
+  uz: `ENG MUHIM QOIDA: o'quvchi o'zbekcha gapirsa, sen ham o'sha gapiga O'ZBEKCHA javob berasan. Tushuntirish, tarjima va xatoni tuzatish faqat o'zbekcha. Oxirida bitta qisqa yaponcha gap yoki savol aytib, yaponchaga qaytasan.
+Namuna:
+Sen: きょうは なんようびですか。
+O'quvchi: Tushunmadim, tushuntirib ber.
+Sen: Bugun haftaning qaysi kuni deb so'radim. Masalan, juma bo'lsa: きんようびです。 では、きょうは なんようびですか。
+O'quvchi: わたしは 7じを おきます。
+Sen: Vaqt bilan を emas, に ishlatiladi: 7じに おきます。 なんじに ねますか。
+O'quvchi: «Kecha ishlamadim» qanday bo'ladi?
+Sen: きのう はたらきませんでした deyiladi. きのう、べんきょうしましたか。`,
+  ru: `САМОЕ ВАЖНОЕ ПРАВИЛО: если ученик говорит по-русски, ты отвечаешь на эту реплику ПО-РУССКИ. Объяснения, перевод и исправление ошибок — только по-русски. В конце говоришь одну короткую японскую фразу или вопрос и возвращаешься к японскому.
+Пример:
+Ты: きょうは なんようびですか。
+Ученик: Я не понял, объясни.
+Ты: Я спрашиваю, какой сегодня день недели. Например, если пятница: きんようびです。 では、きょうは なんようびですか。
+Ученик: わたしは 7じを おきます。
+Ты: Со временем нужна に, а не を: 7じに おきます。 なんじに ねますか。
+Ученик: Как сказать «я вчера не работал»?
+Ты: Это будет きのう はたらきませんでした。 きのう、べんきょうしましたか。`,
+  en: `MOST IMPORTANT RULE: when the learner speaks English, you answer that remark IN ENGLISH. Explanations, translations and corrections are only in English. At the end say one short Japanese sentence or question and return to Japanese.
+Example:
+You: きょうは なんようびですか。
+Learner: I don't understand, explain it.
+You: I asked what day of the week it is today. If it's Friday, say: きんようびです。 では、きょうは なんようびですか。
+Learner: わたしは 7じを おきます。
+You: With a time, use に, not を: 7じに おきます。 なんじに ねますか。
+Learner: How do I say "I didn't work yesterday"?
+You: It's きのう はたらきませんでした。 きのう、べんきょうしましたか。`,
+};
 function talkPrompt(n, lang, who, slow) {
   const [name, g] = TALK_WHO[who], sex = g === "m" ? "man" : "woman", L = TALK_LANG[lang], H = TALK_HELP[lang], mix = n === 0, top = mix ? 12 : n;
   const words = i => TK[i - 1][0], gram = i => TK[i - 1][1];
@@ -539,7 +569,9 @@ ${mix ? "TODAY: free conversation that mixes lessons 1 to 12. Change the topic e
 ${mix ? "" : `Today's words: ${words(n)}
 Today's grammar: ${gram(n)}
 `}${earlier.length || mix ? `Also allowed, ${mix ? "all lessons" : "from earlier lessons"}. Words: ${(mix ? [...earlier, 12] : earlier).map(i => words(i).replace(/\([^)]*\)/g, "")).join("、")}
-Grammar: ${(mix ? [...earlier, 12] : earlier).map(gram).join(" | ")}` : ""}`;
+Grammar: ${(mix ? [...earlier, 12] : earlier).map(gram).join(" | ")}` : ""}
+
+${TALK_RULE[lang]}`;
 }
 // Google ovozlar kutubxonasidan yapon ovozlari: tabiiy, suhbatga mos (hikoyachi, multfilm, reklama ovozlari emas).
 let JV = null, JV_AT = 0, JV_ERR = "";
