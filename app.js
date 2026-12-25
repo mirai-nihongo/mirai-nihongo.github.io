@@ -1,5 +1,5 @@
 // MIRAI 未来 — GitHub Pages + Firebase (Auth + Firestore)
-import { ic } from "./icons.js?v=61";
+import { ic } from "./icons.js?v=62";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
@@ -9,40 +9,40 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=61";
-import { KANJI } from "./kanji-data.js?v=61";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=61";
-import { READINGS } from "./reading-data.js?v=61";
-import { GQ } from "./grammar-data.js?v=61";
-import { LISTEN } from "./listen-data.js?v=61";
-import { VOCAB } from "./vocab-data.js?v=61";
-import { SENTENCES } from "./sentence-data.js?v=61";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=61";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=61";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=61";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=61";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=61";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=62";
+import { KANJI } from "./kanji-data.js?v=62";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=62";
+import { READINGS } from "./reading-data.js?v=62";
+import { GQ } from "./grammar-data.js?v=62";
+import { LISTEN } from "./listen-data.js?v=62";
+import { VOCAB } from "./vocab-data.js?v=62";
+import { SENTENCES } from "./sentence-data.js?v=62";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=62";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=62";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=62";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=62";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=62";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=61";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=61";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=61";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=61";
-import * as fx from "./fx.js?v=61";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=61";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=61";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=61";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=61";
-import { initWrite, viewWrite } from "./write.js?v=61";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=61";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=61";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=61";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=61";
-import { art, tint, heroArt } from "./art.js?v=61";
-import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=61";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=61";
-import { sheet } from "./ui.js?v=61";
-import { KANA } from "./kana-data.js?v=61";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=61";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=62";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=62";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=62";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=62";
+import * as fx from "./fx.js?v=62";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=62";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=62";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=62";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=62";
+import { initWrite, viewWrite } from "./write.js?v=62";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=62";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=62";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=62";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=62";
+import { art, tint, heroArt } from "./art.js?v=62";
+import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=62";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=62";
+import { sheet } from "./ui.js?v=62";
+import { KANA } from "./kana-data.js?v=62";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=62";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();

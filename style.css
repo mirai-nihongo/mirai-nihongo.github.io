@@ -1957,3 +1957,10 @@ main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);col
   .td-w{justify-content:space-between;gap:0}.td-w span{flex:1}.td-w i{width:28px;height:28px;font-size:13px}
 }
 .hub-scene h1 .pfx{vertical-align:middle;position:relative;top:-.06em}
+
+/* v62: kirish va ro'yxatdan o'tish sahifasida ham foto pastda fonga singib ketadi */
+@media (max-width:640px){
+  .auth-scene{-webkit-mask-image:linear-gradient(#000 calc(100% - 120px),rgba(0,0,0,.75) calc(100% - 86px),rgba(0,0,0,.25) calc(100% - 54px),transparent calc(100% - 26px));mask-image:linear-gradient(#000 calc(100% - 120px),rgba(0,0,0,.75) calc(100% - 86px),rgba(0,0,0,.25) calc(100% - 54px),transparent calc(100% - 26px))}
+}
+@media (min-width:641px) and (max-width:900px){.auth{gap:14px}.auth-scene{min-height:400px;padding:28px 32px;background-position:50% 8%}}
+@media (min-width:641px){:root[data-theme="dark"] .auth-scene{background-image:linear-gradient(105deg,rgba(12,22,40,.78),rgba(12,22,40,.4) 38%,transparent 62%),url(img/fuji-night.webp)}}
