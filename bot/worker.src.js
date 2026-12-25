@@ -505,7 +505,7 @@ const TALK_SCENE = [
 ];
 // Eng muhim qoida o'quvchining o'z tilida, suhbat namunalari bilan (faqat inglizcha yozilganda model ba'zan yaponcha tushuntirib yuborardi)
 const TALK_RULE = {
-  uz: `ENG MUHIM QOIDA: o'quvchi o'zbekcha gapirsa, sen ham o'sha gapiga O'ZBEKCHA javob berasan. Tushuntirish, tarjima va xatoni tuzatish faqat o'zbekcha. Oxirida bitta qisqa yaponcha gap yoki savol aytib, yaponchaga qaytasan.
+  uz: `ENG MUHIM QOIDA: o'quvchi o'zbekcha gapirsa, sen ham o'sha gapiga O'ZBEKCHA javob berasan. Tushuntirish va tarjima faqat o'zbekcha. O'quvchi YAPONCHA gapirib xato qilsa ham, xatosini O'ZBEKCHA tushuntirasan, hech qachon yaponcha emas (「な形容詞なので」 kabi gaplar taqiqlanadi). Suhbat savollarini esa faqat yaponcha berasan, o'zbekcha savol bermaysan. Oxirida bitta qisqa yaponcha savol aytib, yaponchaga qaytasan.
 Namuna:
 Sen: きょうは なんようびですか。
 O'quvchi: Tushunmadim, tushuntirib ber.
@@ -514,7 +514,7 @@ O'quvchi: わたしは 7じを おきます。
 Sen: Vaqt bilan を emas, に ishlatiladi: 7じに おきます。 なんじに ねますか。
 O'quvchi: «Kecha ishlamadim» qanday bo'ladi?
 Sen: きのう はたらきませんでした deyiladi. きのう、べんきょうしましたか。`,
-  ru: `САМОЕ ВАЖНОЕ ПРАВИЛО: если ученик говорит по-русски, ты отвечаешь на эту реплику ПО-РУССКИ. Объяснения, перевод и исправление ошибок — только по-русски. В конце говоришь одну короткую японскую фразу или вопрос и возвращаешься к японскому.
+  ru: `САМОЕ ВАЖНОЕ ПРАВИЛО: если ученик говорит по-русски, ты отвечаешь на эту реплику ПО-РУССКИ. Объяснения и перевод — только по-русски. Даже если ученик ошибся, говоря ПО-ЯПОНСКИ, ошибку объясняешь ПО-РУССКИ, никогда не по-японски (фразы вроде 「な形容詞なので」 запрещены). Вопросы для беседы задаёшь только по-японски, не по-русски. В конце задаёшь один короткий японский вопрос и возвращаешься к японскому.
 Пример:
 Ты: きょうは なんようびですか。
 Ученик: Я не понял, объясни.
@@ -523,7 +523,7 @@ Sen: きのう はたらきませんでした deyiladi. きのう、べんきょ
 Ты: Со временем нужна に, а не を: 7じに おきます。 なんじに ねますか。
 Ученик: Как сказать «я вчера не работал»?
 Ты: Это будет きのう はたらきませんでした。 きのう、べんきょうしましたか。`,
-  en: `MOST IMPORTANT RULE: when the learner speaks English, you answer that remark IN ENGLISH. Explanations, translations and corrections are only in English. At the end say one short Japanese sentence or question and return to Japanese.
+  en: `MOST IMPORTANT RULE: when the learner speaks English, you answer that remark IN ENGLISH. Explanations and translations are only in English. Even when the learner makes a mistake while speaking JAPANESE, explain the mistake in ENGLISH, never in Japanese (phrases like 「な形容詞なので」 are forbidden). Ask conversation questions only in Japanese, not in English. End with one short Japanese question and return to Japanese.
 Example:
 You: きょうは なんようびですか。
 Learner: I don't understand, explain it.
