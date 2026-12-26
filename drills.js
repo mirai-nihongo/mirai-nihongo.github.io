@@ -1,7 +1,7 @@
 // Grammatika (文法) va Tinglash (聴解) bo'limlari. Test dvigateli — practice.js dagi runQuiz.
 import { ic, icT } from "./icons.js?v=d0b6658f";
 import { doc, getDoc, setDoc, deleteDoc, deleteField } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { runQuiz, lessonPicker, wirePicker, parseLs, seg, loadStats, summarize, grammarHTML, registerKind, registerQt } from "./practice.js?v=cc655263";
+import { runQuiz, lessonPicker, wirePicker, parseLs, seg, loadStats, summarize, grammarHTML, registerKind, registerQt } from "./practice.js?v=7c65ed3b";
 import { GQ, GQMAP, GQ_LESSONS, GQ_TYPES } from "./grammar-data.js?v=46210d02";
 import { LISTEN, LMAP, L_LESSONS } from "./listen-data.js?v=7b07e2d5";
 import { GRAMMAR } from "./sentence-data.js?v=9111a773";

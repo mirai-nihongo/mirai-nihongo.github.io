@@ -3,7 +3,7 @@
 // wishOwn/{uid}: { ids } — kimniki ekani (faqat o'zi). Muallif hech bir ochiq hujjatda yo'q.
 import { ic } from "./icons.js?v=d0b6658f";
 import { doc, getDoc, updateDoc, deleteField, writeBatch, getDocs, collection, query, orderBy, limit, serverTimestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { art } from "./art.js?v=b8cff6bc";
+import { art } from "./art.js?v=c97209e2";
 import { t, addT, LANG } from "./i18n.js?v=42455904";
 import { sheet, esc } from "./ui.js?v=87d3199f";
 

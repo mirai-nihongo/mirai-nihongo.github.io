@@ -55,7 +55,7 @@ Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulr
 
 ## v58: haqiqiy fotolar
 - AI chizgan rasmlar olib tashlandi. Hamma fotolar Pexels'dan (Pexels License: bepul, muallif ko'rsatish shart emas). Manba: `https://www.pexels.com/photo/<raqam>/`.
-- Kartochkalar (`img/ph/*.webp`): learn: 33229953, kana: 1498273, talk: 7564375, kanji: 30960017, vocab: 5473023, sent: 33390911, read: 18848524, listen: 7241444, gram: 15830266, live: 38919504, history: 31267563, admin: 17634813, l1: 8190802, l2: 31827099, l3: 33341973, l4: 210528, l5: 23345456, l6: 31418932, l7: 6305599, l8: 33368124, l9: 9008841, l10: 31071006, l11: 39648515, l12: 34974797, write: 29583280, review: 9785146, friends: 7964140, contact: 5844847, search: 33388641, tree: 10674024. Manzara: kunduz 209798, tun 2451038 (`img/fuji-*.webp`, `-s` telefon uchun).
+- Kartochkalar (`img/ph/*.webp`): learn: 33229953, kana: 1498273, talk: 7564375, kanji: 30960017, vocab: 5473023, sent: 33390911, read: 18848524, listen: 7241444, gram: 15830266, live (`live2.webp`): 3183196, history: 31267563, admin: 17634813, l1: 8190802, l2: 31827099, l3: 33341973, l4: 210528, l5: 23345456, l6: 31418932, l7: 6305599, l8: 33368124, l9: 9008841, l10: 31071006, l11: 39648515, l12: 34974797, write: 29583280, review: 9785146, friends: 7964140, contact: 5844847, search: 33388641, tree: 10674024. Manzara: kunduz 209798, tun 2451038 (`img/fuji-*.webp`, `-s` telefon uchun).
 - `art.js` dagi `BLUR`: har fotoning 20x14 nuqtali nusxasi, kartochkaning xira foni. Fotoni almashtirsangiz uni ham yangilang va fayl nomini o'zgartiring (service worker keshi).
 - Kompyuterda ustiga borganda foto kattalashib xiralashadi (`filter: blur`), telefonda bosilganda faqat `opacity` ishlatiladi (yengil).
 
@@ -71,3 +71,8 @@ Tanlangan narsa ramkasiz, `--sel` rangi bilan ajraladi (unit, savol turi, segmen
 - `tools/bump.sh` o'rniga `python3 tools/version.py`: har fayl versiyasi o'z mazmunidan. **Har chiqarishdan oldin ishga tushiring.** O'zgarmagan fayllar foydalanuvchi keshida qoladi.
 - index.html dagi modulepreload ro'yxatini ham shu skript yozadi. Shrift CSS i `fonts.css` da, sahifani to'sib turmaydi.
 - Bosh sahifa ma'lumotlari profil bilan parallel so'raladi va xotiradan darrov chiqadi (`hubPre`, `hubMem`).
+
+### v66: ilovadek ochilish va tanlash animatsiyasi
+- `zoom.js`: `a.acard` bosilganda kattalashib ochiladi, orqaga qaytganda joyiga kichrayadi (sahifa oldingi suriladigan joyiga ham qaytadi).
+- fx.js oxiri: bitta tanlanadigan qatorda `.sl` belgisi suriladi, ko'p tanlanadiganda rang `--tx/--ty` nuqtadan yoyiladi.
+- /img fayllari telefonda keshlanadi: rasm almashsa yangi nom bering (`FILE`, art.js).

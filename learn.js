@@ -4,8 +4,8 @@ import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
 import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=9111a773";
 import { GQ } from "./grammar-data.js?v=46210d02";
 import { LISTEN } from "./listen-data.js?v=7b07e2d5";
-import { art, tint } from "./art.js?v=b8cff6bc";
-import { jpText } from "./practice.js?v=cc655263";
+import { art, tint } from "./art.js?v=c97209e2";
+import { jpText } from "./practice.js?v=7c65ed3b";
 import { t, addT, LANG } from "./i18n.js?v=42455904";
 
 let C;

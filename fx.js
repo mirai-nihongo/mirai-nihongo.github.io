@@ -76,3 +76,26 @@ export function result(app) {
   };
   requestAnimationFrame(f);
 }
+
+// ---------- Tanlash: bitta tanlanadigan qatorda belgi eskisidan yangisiga surilib boradi, ko'p tanlanadiganda rang bosilgan nuqtadan yoyiladi ----------
+const ONE = ".seg,#c-kind,#c-n,#c-sec,.lb-tabs2", MARK = "input:checked+span,button.on";
+addEventListener("pointerdown", e => {
+  const b = e.target.closest && e.target.closest("#c-ls button,.unit,.mode,.lchip"); if (!b) return;
+  const x = b.querySelector(".unit-box,.mode-box") || (b.matches(".lchip") ? b.querySelector("span") : b), r = x.getBoundingClientRect();
+  x.style.setProperty("--tx", e.clientX - r.left + "px"); x.style.setProperty("--ty", e.clientY - r.top + "px");
+}, { passive: true, capture: true });
+addEventListener("click", e => {
+  const g = e.target.closest && e.target.closest(ONE); if (!g || e.target.matches("input") || RM) return;
+  const old = g.querySelector(MARK); if (!old) return;
+  const a = old.getBoundingClientRect(), cs = getComputedStyle(old), bg = cs.backgroundColor, rad = cs.borderRadius;
+  requestAnimationFrame(() => {
+    const now = g.isConnected && g.querySelector(MARK); if (!now || now === old) return;
+    g.querySelectorAll(".sl").forEach(x => x.remove());
+    const b = now.getBoundingClientRect(), p = g.getBoundingClientRect(), i = document.createElement("i");
+    i.className = "sl"; i.style.cssText = `left:${b.left - p.left + g.scrollLeft - g.clientLeft}px;top:${b.top - p.top - g.clientTop}px;width:${b.width}px;height:${b.height}px;background:${bg};border-radius:${rad}`;
+    g.classList.add("sliding"); g.append(i);
+    const end = () => { i.remove(); if (!g.querySelector(".sl")) g.classList.remove("sliding"); };
+    i.animate([{ transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transform: "none" }], { duration: 340, easing: "cubic-bezier(.3,1.35,.45,1)" }).onfinish = end;
+    setTimeout(end, 500);
+  });
+}, true);

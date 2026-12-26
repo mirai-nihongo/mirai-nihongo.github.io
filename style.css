@@ -2014,3 +2014,59 @@ main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);col
 @keyframes ldpil2{0%,4%{transform:scaleY(0);opacity:1}20%,88%{transform:none;opacity:1}96%,100%{transform:none;opacity:0}}
 @media (max-width:350px){.tabbar a{font-size:11px;letter-spacing:-.03em}}
 :root[data-theme="dark"] .ring{background:conic-gradient(var(--red) calc(var(--p)*1%),var(--soft2) 0)}
+
+/* ===================== v66 ===================== */
+/* Bo'lim kartochkadan kattalashib ochiladi */
+.zo{position:fixed;left:0;top:0;width:100vw;height:100vh;z-index:90;overflow:hidden;border-radius:26px;transform-origin:0 0;background:#142130;will-change:transform;contain:strict}
+.zo.back{pointer-events:none}
+.zo-in{position:absolute;inset:0;transform-origin:0 0;background:var(--b) 50%/cover;will-change:transform}
+.zo-in>*{position:absolute;inset:0}.zo img{width:100%;height:100%;object-fit:cover}
+.zo-s{background:linear-gradient(rgba(10,20,32,.35),rgba(10,20,32,.62))}
+.zo-p{background:var(--paper);opacity:0}
+.zo-t{display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.zo-t b{font:600 64px/1.1 var(--jp-serif)}.zo-t span{font:900 26px/1.2 var(--ui)}
+/* Tanlash tugmalari: bosilganda cho'kadi, qo'yib yuborganda sakrab qaytadi */
+.chips button,.lchip span,.seg span,.unit-box,.mode-box,.lb-tabs2 button,.tk-list button,.tk-ppl button{transition:transform .38s cubic-bezier(.3,1.9,.5,1),background-color .2s,color .2s}
+.chips button:active,.lchip:active span,.lb-tabs2 button:active,.seg label:active span{transform:scale(.9);transition-duration:.08s}
+.unit:active .unit-box,.mode:active .mode-box,.tk-list button:active,.tk-ppl button:active{transform:scale(.955);transition-duration:.08s}
+.chips{gap:8px}.chips button{min-height:42px;min-width:44px;padding:8px 14px;border-color:transparent;background:var(--soft);border-radius:12px;font-size:14px}
+.chips button.ghost:not(.on){background:none;box-shadow:inset 0 0 0 1.5px var(--line2)}
+@media (hover:hover){.chips button:not(.on):hover{background:var(--soft2)}}
+/* Ko'p tanlanadiganlar: rang bosilgan nuqtadan yoyiladi */
+#c-ls button,.unit-box,.mode-box,.lchip span{position:relative;isolation:isolate;overflow:hidden}
+#c-ls button::before,.unit-box::before,.mode-box::before,.lchip span::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--sel);clip-path:circle(0 at var(--tx,50%) var(--ty,50%));transition:clip-path .42s cubic-bezier(.25,.8,.3,1)}
+#c-ls button.on::before,.unit input:checked+.unit-box::before,.mode input:checked+.mode-box::before,.lchip input:checked+span::before{clip-path:circle(150% at var(--tx,50%) var(--ty,50%))}
+#c-ls button.on{background:var(--soft)}
+.unit input:checked+.unit-box,.mode input:checked+.mode-box,.lchip input:checked+span,.mode input[type=checkbox]:checked+.mode-box{background:var(--soft)}
+/* Bitta tanlanadiganlar: belgi surilib boradi */
+.seg,.chips,.lb-tabs2{position:relative}
+.sl{position:absolute;z-index:1;transform-origin:0 0;pointer-events:none;margin:0!important}
+.sliding input:checked+span,.sliding button.on{position:relative;z-index:2;background:transparent!important}
+@media (prefers-reduced-motion:reduce){#c-ls button::before,.unit-box::before,.mode-box::before,.lchip span::before{transition:none}}
+
+/* ===================== v66 ===================== */
+/* Bo'lim kartochkadan kattalashib ochiladi (zoom.js) */
+.zo{position:fixed;left:0;top:0;width:100vw;height:100%;z-index:90;overflow:hidden;border-radius:26px;transform-origin:0 0;background:#142130;will-change:transform;contain:strict}
+.zo-in{position:absolute;inset:0;transform-origin:0 0;background:var(--b) 50%/cover;will-change:transform}
+.zo-in>*{position:absolute;inset:0}.zo img{width:100%;height:100%;object-fit:cover}
+.zo-s{background:linear-gradient(rgba(10,20,32,.35),rgba(10,20,32,.62))}
+.zo-p{background:var(--paper);opacity:0}
+.zo-t{display:grid;place-content:center;justify-items:center;gap:10px;color:#fff;text-align:center;text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.zo-t b{font:600 64px/1.1 var(--jp-serif)}.zo-t span{font:900 26px/1.2 var(--ui)}
+/* Tanlash tugmalari: bosilganda cho'kadi, qo'yib yuborganda sakrab qaytadi */
+.chips button,.lchip span,.seg span,.unit-box,.mode-box,.lb-tabs2 button,.tk-list button,.tk-ppl button{transition:transform .38s cubic-bezier(.3,1.9,.5,1),background-color .2s,color .2s}
+.chips button:active,.lchip:active span,.lb-tabs2 button:active,.seg label:active span{transform:scale(.9);transition-duration:.08s}
+.unit:active .unit-box,.mode:active .mode-box,.tk-list button:active,.tk-ppl button:active{transform:scale(.955);transition-duration:.08s}
+.chips{gap:8px}.chips button{min-height:42px;min-width:44px;padding:8px 14px;border-color:transparent;background:var(--soft);border-radius:12px;font-size:14px}
+.chips button.ghost:not(.on){background:none;box-shadow:inset 0 0 0 1.5px var(--line2)}
+@media (hover:hover){.chips button:not(.on):hover{background:var(--soft2)}}
+/* Ko'p tanlanadiganlar: rang bosilgan nuqtadan yoyiladi */
+#c-ls button,.unit-box,.mode-box,.lchip span{position:relative;isolation:isolate;overflow:hidden}
+#c-ls button::before,.unit-box::before,.mode-box::before,.lchip span::before{content:"";position:absolute;inset:-1px;z-index:-1;background:var(--sel);clip-path:circle(0 at var(--tx,50%) var(--ty,50%));transition:clip-path .42s cubic-bezier(.25,.8,.3,1)}
+#c-ls button.on::before,.unit input:checked+.unit-box::before,.mode input:checked+.mode-box::before,.lchip input:checked+span::before{clip-path:circle(150% at var(--tx,50%) var(--ty,50%))}
+#c-ls button.on,.unit input:checked+.unit-box,.mode input:checked+.mode-box,.lchip input:checked+span,.mode input[type=checkbox]:checked+.mode-box{background:var(--soft)}
+/* Bitta tanlanadiganlar: belgi surilib boradi */
+.seg,.chips,.lb-tabs2{position:relative}
+.sl{position:absolute;z-index:1;transform-origin:0 0;pointer-events:none;margin:0!important}
+.sliding input:checked+span,.sliding button.on{position:relative;z-index:2;background:transparent!important}
+@media (prefers-reduced-motion:reduce){#c-ls button::before,.unit-box::before,.mode-box::before,.lchip span::before{transition:none}}

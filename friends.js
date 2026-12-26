@@ -6,9 +6,9 @@ import {
   addDoc, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { t, addT } from "./i18n.js?v=42455904";
-import { art } from "./art.js?v=b8cff6bc";
+import { art } from "./art.js?v=c97209e2";
 import { botPing } from "./tgbot.js?v=2d92b648";
-import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=f59bff14";
+import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=08c4bf9a";
 
 let C;
 export function initFriends(ctx) { C = ctx; }

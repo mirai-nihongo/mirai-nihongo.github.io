@@ -1,7 +1,7 @@
 // Lug'at va Gaplar bo'limlari: sahifalar, test turlari, natija saqlash.
 import { loader } from "./ui.js?v=87d3199f";
 import { ic, icT } from "./icons.js?v=d0b6658f";
-import * as fx from "./fx.js?v=918ac88e";
+import * as fx from "./fx.js?v=2db7846f";
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
@@ -13,7 +13,7 @@ import { attemptPoints } from "./scoring.js?v=249f037d";
 import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=4f706aba";
 import { kindUpd, kindLocal } from "./stats.js?v=850b1ac2";
 import { srsUpd } from "./srs.js?v=f4d8e9ee";
-import { addPractice } from "./daily.js?v=c1df1095";
+import { addPractice } from "./daily.js?v=b4addafb";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }

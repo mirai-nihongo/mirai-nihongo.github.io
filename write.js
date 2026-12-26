@@ -4,9 +4,9 @@ import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/f
 import { KANJI } from "./kanji-data.js?v=6cd21747";
 import { TABLE, CMAP, sndOf } from "./kana-data.js?v=044e2dc0";
 import { t, addT } from "./i18n.js?v=42455904";
-import { addPractice } from "./daily.js?v=c1df1095";
+import { addPractice } from "./daily.js?v=b4addafb";
 import { sheet, esc, shuffle, playFile } from "./ui.js?v=87d3199f";
-import { slide } from "./fx.js?v=918ac88e";
+import { slide } from "./fx.js?v=2db7846f";
 
 let C;
 export function initWrite(ctx) { C = ctx; }

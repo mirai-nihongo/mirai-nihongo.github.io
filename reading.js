@@ -7,7 +7,7 @@ import { KANJI } from "./kanji-data.js?v=6cd21747";
 import { t, LANG } from "./i18n.js?v=42455904";
 import { kindUpd, kindLocal } from "./stats.js?v=850b1ac2";
 import { attemptPoints } from "./scoring.js?v=249f037d";
-import { addPractice } from "./daily.js?v=c1df1095";
+import { addPractice } from "./daily.js?v=b4addafb";
 
 let C;
 export function initReading(ctx) { C = ctx; }

@@ -9,11 +9,11 @@ import { KANJI } from "./kanji-data.js?v=6cd21747";
 import { VOCAB } from "./vocab-data.js?v=866ecc5e";
 import { SENTENCES } from "./sentence-data.js?v=9111a773";
 import { GQ, GQMAP } from "./grammar-data.js?v=46210d02";
-import { VMAP, SMAP, jpText } from "./practice.js?v=cc655263";
-import { promptHTML, optText } from "./drills.js?v=db249542";
+import { VMAP, SMAP, jpText } from "./practice.js?v=7c65ed3b";
+import { promptHTML, optText } from "./drills.js?v=8c4c8545";
 import { t, addT } from "./i18n.js?v=42455904";
 import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=4f706aba";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=f59bff14";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=08c4bf9a";
 
 let C;
 export function initLive(ctx) { C = ctx; }

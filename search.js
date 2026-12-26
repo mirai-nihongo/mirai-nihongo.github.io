@@ -6,7 +6,7 @@ import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=9111a773";
 import { CONTENT_EN } from "./content-en.js?v=a7dba20a";
 import { CONTENT_RU } from "./content-ru.js?v=adeb5901";
 import { romajiToKana, toHira } from "./kana.js?v=3a73291e";
-import { jpText } from "./practice.js?v=cc655263";
+import { jpText } from "./practice.js?v=7c65ed3b";
 import { t, addT } from "./i18n.js?v=42455904";
 import { esc } from "./ui.js?v=87d3199f";
 
