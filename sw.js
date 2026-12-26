@@ -27,5 +27,7 @@ self.addEventListener("fetch", e => {
   }
   const fixed = own ? !!base(u.pathname) || /^\/(img|audio\/kana)\//.test(u.pathname)
     : u.host === "fonts.gstatic.com" || (u.host === "www.gstatic.com" && u.pathname.startsWith("/firebasejs/"));
-  if (fixed) e.respondWith(caches.match(r).then(x => x || fetch(r).then(y => put(r, y))));
+  // Kesh yoki tarmoq javobsiz osilib qolsa, qayta so'raladi
+  const net = () => fetch(r).then(y => put(r, y)), late = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(no, ms, new Error("late")))]);
+  if (fixed) e.respondWith(late(caches.match(r), 2000).catch(() => null).then(x => x || late(net(), 7000).catch(() => net())));
 });

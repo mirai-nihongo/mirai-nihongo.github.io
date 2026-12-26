@@ -5,7 +5,7 @@ import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=9111a773";
 import { GQ } from "./grammar-data.js?v=46210d02";
 import { LISTEN } from "./listen-data.js?v=7b07e2d5";
 import { art, tint } from "./art.js?v=c97209e2";
-import { jpText } from "./practice.js?v=35a0870d";
+import { jpText } from "./practice.js?v=77531d26";
 import { t, addT, LANG } from "./i18n.js?v=42455904";
 
 let C;
@@ -56,7 +56,7 @@ const L = () => LANG();
 export const lessonTitle = n => (TITLES[L()] || TITLES.uz)[n - 1] || "";
 
 async function loadStats(meta) {
-  try { const { getDoc, doc } = await import("https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js");
+  try { const { getDoc, doc } = await import("./fs.js?v=17be232d");
     const s = await getDoc(doc(C.db, "users", C.S.user.uid, "meta", meta)); return s.exists() ? s.data().k || {} : {}; } catch (e) { return {}; }
 }
 

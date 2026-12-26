@@ -97,3 +97,10 @@ Foto kattalashmaydi, asta yo`qoladi, o`rnida bo`lim nomi va kanjisi. Qolgan ekra
 
 ### v73: yopilish animatsiyasi
 Parda ichida kartochkaning nusxasi (`.zo-c`) turadi va oxirida asli bilan ustma-ust tushadi, almashish sezilmaydi. Animatsiya bosh sahifa chizilib boʻlgach boshlanadi.
+
+### v74: kirishda osilib qolish
+- `fs.js`: bazani faqat shu fayldan import qiling. O'qish 2,5 s da kelmasa firestore-lite (HTTP) zaxirasi ishlaydi, 20 s da xato qaytaradi. Zaxira ko'p ishlagan qurilmada long polling yoqiladi (`localStorage.fsLP`).
+- Kirish so'rovlari (accounts:lookup, securetoken) 6 s da uzilib qayta so'raladi (app.js).
+- Ochilishda yozish ishlari kutilmaydi (`atMost`). Profil kelmasa login emas, «Qayta urinish» chiqadi.
+- Xabardagi kod: F fayllar, A kirish serveri, P profil, S statistika, H sahifa.
+- Sinov: osilib qolishni sun'iy yasash (Listen/Write kanali, accounts:lookup).

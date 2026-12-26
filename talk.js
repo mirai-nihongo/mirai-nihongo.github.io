@@ -1,12 +1,12 @@
 // Ovozli suhbat (#/talk): yaponcha gaplashib o'rganish. Suhbatdosh — Gemini Live; token va ko'rsatmani bot/worker.js (/talk) beradi.
 // Sayt hech qanday kalit saqlamaydi. Kalit Worker'ga qo'yilmagan bo'lsa bo'lim ko'rinmaydi.
 import { art } from "./art.js?v=c97209e2";
-import { doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, getDoc, setDoc, increment } from "./fs.js?v=17be232d";
 import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
 import { GRAMMAR } from "./sentence-data.js?v=9111a773";
-import { lessonTitle } from "./learn.js?v=ac81d956";
-import { BOT_URL } from "./tgbot.js?v=3b57705c";
-import { addPractice } from "./daily.js?v=078ab9f1";
+import { lessonTitle } from "./learn.js?v=2e720213";
+import { BOT_URL } from "./tgbot.js?v=5e0f447d";
+import { addPractice } from "./daily.js?v=a9fd9dee";
 import { esc } from "./ui.js?v=87d3199f";
 import { t, addT, LANG } from "./i18n.js?v=42455904";
 addT({

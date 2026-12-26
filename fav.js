@@ -1,5 +1,5 @@
 // Sevimli bo'limlar: sarlavha yonidagi yulduzcha. users/{uid}/meta/fav: { list: ["kanji", ...] } — oxirgi belgilangani birinchi.
-import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, getDoc, setDoc } from "./fs.js?v=17be232d";
 import { t, addT } from "./i18n.js?v=42455904";
 addT({
   uz: { fv_h: "Sevimli bo'limlar", fv_add: "Bosh sahifada tepaga qo'yish", fv_del: "Tepadan olish", fv_on: "Bu bo'lim endi bosh sahifada eng tepada turadi", fv_off: "Bo'lim odatdagi joyiga qaytdi", fv_err: "Saqlanmadi. Internetni tekshirib, qayta bosing." },
