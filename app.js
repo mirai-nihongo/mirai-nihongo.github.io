@@ -1,48 +1,48 @@
 // MIRAI 未来 — GitHub Pages + Firebase (Auth + Firestore)
-import { ic } from "./icons.js?v=64";
+import { ic } from "./icons.js?v=d0b6658f";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  initializeAuth, indexedDBLocalPersistence, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, deleteUser,
-  setPersistence, browserLocalPersistence,
+  browserLocalPersistence,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=64";
-import { KANJI } from "./kanji-data.js?v=64";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=64";
-import { READINGS } from "./reading-data.js?v=64";
-import { GQ } from "./grammar-data.js?v=64";
-import { LISTEN } from "./listen-data.js?v=64";
-import { VOCAB } from "./vocab-data.js?v=64";
-import { SENTENCES } from "./sentence-data.js?v=64";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=64";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=64";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=64";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=64";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=64";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=7cd8775a";
+import { KANJI } from "./kanji-data.js?v=6cd21747";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=42455904";
+import { READINGS } from "./reading-data.js?v=0de32016";
+import { GQ } from "./grammar-data.js?v=46210d02";
+import { LISTEN } from "./listen-data.js?v=7b07e2d5";
+import { VOCAB } from "./vocab-data.js?v=866ecc5e";
+import { SENTENCES } from "./sentence-data.js?v=9111a773";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=850b1ac2";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=db249542";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=343ee36e";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=249f037d";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=4f706aba";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=64";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=64";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=64";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=64";
-import * as fx from "./fx.js?v=64";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=64";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=64";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=64";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=64";
-import { initWrite, viewWrite } from "./write.js?v=64";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=64";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=64";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=64";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=64";
-import { art, tint, heroArt } from "./art.js?v=64";
-import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=64";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=64";
-import { sheet, loader } from "./ui.js?v=64";
-import { KANA } from "./kana-data.js?v=64";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=64";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=f59bff14";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=f59bff14";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=2d92b648";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=352c5e82";
+import * as fx from "./fx.js?v=918ac88e";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=554252c3";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=dc7dfbcb";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=c1df1095";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=2028cefe";
+import { initWrite, viewWrite } from "./write.js?v=7350ad50";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=d382be0d";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=f7b38df5";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=4885124f";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=e0143b13";
+import { art, tint, heroArt } from "./art.js?v=b8cff6bc";
+import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=13abdc7c";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=391e214f";
+import { sheet, loader } from "./ui.js?v=87d3199f";
+import { KANA } from "./kana-data.js?v=044e2dc0";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=cc655263";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -64,11 +64,11 @@ const KMAP = {}; KANJI.forEach(k => KMAP[k.id] = k);
 const UNIT_IDS = {}; UNITS.forEach(u => UNIT_IDS[u] = KANJI.filter(k => k.u === u).map(k => k.id));
 
 const fbApp = initializeApp(firebaseConfig);
-const auth = getAuth(fbApp);
+// Google oynasi bilan kirish yo'q: shuning uchun getAuth() yuklaydigan qo'shimcha iframe va skriptlarsiz
+const auth = initializeAuth(fbApp, { persistence: [browserLocalPersistence, indexedDBLocalPersistence] });
 const db = getFirestore(fbApp);
 // Faqat dasturchi sinovi: localhost + localStorage.emu bo'lsa mahalliy Firebase emulyatoriga ulanadi
 if (location.hostname === "localhost" && localStorage.getItem("emu")) { connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true }); connectFirestoreEmulator(db, "127.0.0.1", 8085); }
-setPersistence(auth, browserLocalPersistence).catch(() => {});
 
 // ---------------- Yordamchilar ----------------
 const $ = (s, r = document) => r.querySelector(s);
@@ -284,7 +284,7 @@ function addEyes(root) {
 // Yuklanish: avval tepada ingichka chiziq, faqat uzoqroq cho'zilsa torii animatsiyasi — sahifalar orasida miltillash bo'lmaydi
 const loading = () => {
   clearTimeout(loadT); document.documentElement.classList.add("busy");
-  loadT = setTimeout(() => { app.innerHTML = loader("", "ld-page"); scrollTo(0, 0); }, 250);
+  loadT = setTimeout(() => { app.innerHTML = loader("", "ld-page"); scrollTo(0, 0); }, 450);
 };
 const errorPage = (msg, k = "無") => page(`<div class="card narrow center"><div class="big-kanji">${k}</div><p>${esc(msg)}</p><a class="btn" href="#/">${t("to_home")}</a></div>`);
 
@@ -611,10 +611,22 @@ function pendingReward() {
   if (me.top3 && !me.prefix && !me.pfxAsked && !later) return showPrefix(true);
 }
 
+const hubLoad = () => Promise.all([getDocs(collection(db, "users")), loadKstats(), loadMeta("vstats"), loadMeta("sstats"), loadMeta("rstats"), loadMeta("gstats"), loadMeta("lstats"), loadMeta("kanastats"), loadDaily(), treeBanner(), loadFav()]);
+// Bosh sahifa: oldin ochilgan bo'lsa, o'sha holati darrov chiqadi, yangi ma'lumot kelgach faqat farqi bo'lsa qayta chiziladi
+let hubPre = null, hubMem = null, hubNo = 0;
+const onHub = () => /^(#\/?)?$/.test(location.hash);
 async function viewHub() {
-  loading();
+  const no = ++hubNo, uid = S.user.uid, mem = hubMem && hubMem.uid === uid && Date.now() - hubMem.at < 6e5 ? hubMem.d : null;
+  const html = mem ? await drawHub(mem) : (loading(), "");
+  const pre = hubPre; hubPre = null;
+  let d; try { d = await (pre || hubLoad()); } catch (e) { if (mem) return console.warn("hub", e); throw e; }
+  if (!S.user || S.user.uid !== uid) return;
+  hubMem = { uid, at: Date.now(), d };
+  if (no === hubNo && onHub()) await drawHub(d, true, html);
+}
+async function drawHub(d, fresh = false, old = "") {
   const me = S.profile;
-  const [usnap, ks, vs, ss, rs, gs, ls, ka, daily, trH, fav] = await Promise.all([getDocs(collection(db, "users")), loadKstats(), loadMeta("vstats"), loadMeta("sstats"), loadMeta("rstats"), loadMeta("gstats"), loadMeta("lstats"), loadMeta("kanastats"), loadDaily(), treeBanner(), loadFav()]);
+  const [usnap, ks, vs, ss, rs, gs, ls, ka, daily, trH, favDb] = d, fav = await loadFav().catch(() => favDb);
   const due = (await loadDue({ kanji: ks, vocab: vs, kana: ka })).list.length;
   const users = usnap.docs.map(d => ({ uid: d.id, ...d.data() }));
   let B = boards(users); setLeaders(B);
@@ -651,7 +663,7 @@ async function viewHub() {
       <span class="hc-f"><span class="hc-p ${prog ? "" : "m-only"}">${prog ? esc(prog).replace(/^(\d+\/\d+) (.+)$/, "<b>$1</b> <i>$2</i>") : esc(d)}</span>${f >= 0 ? `<span class="bar"><i style="width:${Math.round(f * 100)}%"></i></span>` : ""}</span>
       ${art(k)}
     </a>`;
-  page(`
+  const html = `
   <section class="hub-scene">
     <h1><small lang="ja">おかえり</small>${nameHTML(me)}</h1>
     <p class="hs-st"><span><b>${(me.pts || 0).toLocaleString()}</b> ${t("lb_points")}</span><span><b>${me.attempts || 0}</b> ${t("hs_tests")}</span>${myRank ? `<span><b>${myRank}</b>${t("hs_rank").startsWith("-") ? "" : " "}${t("hs_rank")}</span>` : ""}</p>
@@ -675,7 +687,11 @@ async function viewHub() {
     <div class="sec-head"><h2>${t("lb_title")} </h2></div>
     <div class="lb-tabs2" id="lbtabs">${tabs.map(([k, j, l], i) => `<button type="button" data-k="${k}" class="${i ? "" : "on"}"><b>${j}</b><span>${esc(l)}</span></button>`).join("")}</div>
     <div id="lb">${boardHTML("overall", B.overall)}</div>
-  </section>`, "hub");
+  </section>`;
+  if (html !== old && !(old && app.contains(document.activeElement) && document.activeElement.matches("input"))) {
+  const y = scrollY, fl = old && app.querySelector(":scope > .flash");
+  page(html, "hub");
+  if (old) { scrollTo(0, y); if (fl) app.prepend(fl); }
   $("#lbtabs").onclick = e => {
     const a = e.target.closest("[data-k]"); if (!a) return;
     curTab = a.dataset.k;
@@ -683,10 +699,13 @@ async function viewHub() {
     $("#lb").innerHTML = boardHTML(curTab, B[curTab]);
   };
   wireToday(due); wireSearchBox(app);
-  wireStrip(); setTimeout(checkTalk, 2500);
+  wireStrip();
   const st = $("#fb-strip"); if (st) st.onclick = () => showFeedback(true);
   const nx = $("#ny-x"); if (nx) nx.onclick = () => { localStorage.setItem("nyHide", String(new Date().getFullYear() + (NEWYEAR ? 0 : 1))); $("#ny-strip").remove(); };
   const pe = $("#pfx-edit"); if (pe) pe.onclick = () => showPrefix(false);
+  }
+  if (!fresh) return html;
+  setTimeout(checkTalk, 2500);
   adminBackfill(users, () => { B = boards(users); setLeaders(B); const el = $("#lb"); if (el) el.innerHTML = boardHTML(curTab, B[curTab]); });
   try { await trackRanks(B); pendingReward(); } catch (e) { console.warn("ranks", e); }
   checkReplies();
@@ -1440,9 +1459,11 @@ async function mergeGuest(uid) {
 registerQt({ srs: "nav_review" });
 
 async function onAuth(user) {
-  S.user = user; S.profile = null; S.kstats = null;
+  S.user = user; S.profile = null; S.kstats = null; hubPre = hubMem = null;
   if (user) {
     try {
+      // Bosh sahifa ma'lumotlari profil bilan bir vaqtda so'raladi, navbat kutilmaydi
+      if (onHub() && !localStorage.getItem("guest_kana")) { hubPre = hubLoad(); hubPre.catch(() => {}); }
       await loadProfile();
       if (!S.profile) { flash(t("account_deleted"), "error"); await signOut(auth); return; }
       if (S.profile.disabled) { flash(t(S.profile.moved ? "account_moved" : "account_blocked"), "error"); S.profile = null; await signOut(auth); return; }

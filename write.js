@@ -1,12 +1,12 @@
 // Yozish (書く): chiziqlar tartibini ko'rsatish va barmoq/sichqoncha bilan chizdirib tekshirish.
-import { ic } from "./icons.js?v=64";
+import { ic } from "./icons.js?v=d0b6658f";
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=64";
-import { TABLE, CMAP, sndOf } from "./kana-data.js?v=64";
-import { t, addT } from "./i18n.js?v=64";
-import { addPractice } from "./daily.js?v=64";
-import { sheet, esc, shuffle, playFile } from "./ui.js?v=64";
-import { slide } from "./fx.js?v=64";
+import { KANJI } from "./kanji-data.js?v=6cd21747";
+import { TABLE, CMAP, sndOf } from "./kana-data.js?v=044e2dc0";
+import { t, addT } from "./i18n.js?v=42455904";
+import { addPractice } from "./daily.js?v=c1df1095";
+import { sheet, esc, shuffle, playFile } from "./ui.js?v=87d3199f";
+import { slide } from "./fx.js?v=918ac88e";
 
 let C;
 export function initWrite(ctx) { C = ctx; }
@@ -23,7 +23,7 @@ addT({
 });
 
 let STR = null;
-const strokes = async () => STR || (STR = (await import("./strokes.js?v=64")).STROKES);
+const strokes = async () => STR || (STR = (await import("./strokes.js?v=722cc431")).STROKES);
 const NS = "http://www.w3.org/2000/svg", N = 24;
 const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent && parent.append(e); return e; };
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);

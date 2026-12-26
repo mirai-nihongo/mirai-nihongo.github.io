@@ -20,5 +20,5 @@ export function heroArt(root) {
 addEventListener("click", e => {
   const a = e.target.closest && e.target.closest("a.acard"); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
   if (matchMedia("(hover:hover)").matches || matchMedia("(prefers-reduced-motion:reduce)").matches) return;
-  e.preventDefault(); a.classList.add("zoom"); setTimeout(() => { location.hash = a.getAttribute("href").slice(1); }, 150);
+  e.preventDefault(); a.classList.add("zoom"); setTimeout(() => { location.hash = a.getAttribute("href").slice(1); }, 90);
 });

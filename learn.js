@@ -1,12 +1,12 @@
 // O'rganish (学ぶ) bo'limi: mavzular bo'yicha video darslar, grammatika, mavzu lug'atlari, misol gaplar va mashqlar.
-import { ic } from "./icons.js?v=64";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=64";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=64";
-import { GQ } from "./grammar-data.js?v=64";
-import { LISTEN } from "./listen-data.js?v=64";
-import { art, tint } from "./art.js?v=64";
-import { jpText } from "./practice.js?v=64";
-import { t, addT, LANG } from "./i18n.js?v=64";
+import { ic } from "./icons.js?v=d0b6658f";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=9111a773";
+import { GQ } from "./grammar-data.js?v=46210d02";
+import { LISTEN } from "./listen-data.js?v=7b07e2d5";
+import { art, tint } from "./art.js?v=b8cff6bc";
+import { jpText } from "./practice.js?v=cc655263";
+import { t, addT, LANG } from "./i18n.js?v=42455904";
 
 let C;
 export function initLearn(ctx) { C = ctx; }

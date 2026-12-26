@@ -1,15 +1,15 @@
 // Bugungi takrorlash (復習): kanji, so'z va harflardan muddati kelganlari aralash test bo'lib chiqadi. Mehmon sinovi ham shu yerda.
-import { art, tint } from "./art.js?v=64";
-import { KANJI } from "./kanji-data.js?v=64";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=64";
-import { CMAP } from "./kana-data.js?v=64";
-import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=64";
-import { kanaQ } from "./kanapage.js?v=64";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=64";
-import { dueList, nextDue } from "./srs.js?v=64";
-import { addPractice } from "./daily.js?v=64";
-import { t, addT } from "./i18n.js?v=64";
-import { esc, shuffle } from "./ui.js?v=64";
+import { art, tint } from "./art.js?v=b8cff6bc";
+import { KANJI } from "./kanji-data.js?v=6cd21747";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
+import { CMAP } from "./kana-data.js?v=044e2dc0";
+import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=cc655263";
+import { kanaQ } from "./kanapage.js?v=2028cefe";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=4f706aba";
+import { dueList, nextDue } from "./srs.js?v=f4d8e9ee";
+import { addPractice } from "./daily.js?v=c1df1095";
+import { t, addT } from "./i18n.js?v=42455904";
+import { esc, shuffle } from "./ui.js?v=87d3199f";
 
 let C;
 export function initReview(ctx) { C = ctx; }

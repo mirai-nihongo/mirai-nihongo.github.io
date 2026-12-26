@@ -1,14 +1,14 @@
 // Ovozli suhbat (#/talk): yaponcha gaplashib o'rganish. Suhbatdosh — Gemini Live; token va ko'rsatmani bot/worker.js (/talk) beradi.
 // Sayt hech qanday kalit saqlamaydi. Kalit Worker'ga qo'yilmagan bo'lsa bo'lim ko'rinmaydi.
-import { art } from "./art.js?v=64";
+import { art } from "./art.js?v=b8cff6bc";
 import { doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=64";
-import { GRAMMAR } from "./sentence-data.js?v=64";
-import { lessonTitle } from "./learn.js?v=64";
-import { BOT_URL } from "./tgbot.js?v=64";
-import { addPractice } from "./daily.js?v=64";
-import { esc } from "./ui.js?v=64";
-import { t, addT, LANG } from "./i18n.js?v=64";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
+import { GRAMMAR } from "./sentence-data.js?v=9111a773";
+import { lessonTitle } from "./learn.js?v=352c5e82";
+import { BOT_URL } from "./tgbot.js?v=2d92b648";
+import { addPractice } from "./daily.js?v=c1df1095";
+import { esc } from "./ui.js?v=87d3199f";
+import { t, addT, LANG } from "./i18n.js?v=42455904";
 addT({
   uz: { nav_talk: "Ovozli suhbat", tk_d: "Yaponcha gaplashib o'rganing", tk_h: "Yaponcha gaplashamiz", tk_sub: "Mavzuni tanlang va gapiring. Tushunmasangiz, o'zbekcha so'rang: tushuntirib beradi.",
     tk_topic: "Nima haqida gaplashamiz?", tk_mix: "Aralash", tk_mix_d: "1–12 mavzular", tk_who: "Suhbatdosh", tk_f: "ayol", tk_m: "erkak", tk_speed: "Tezlik", tk_slow: "Sekin", tk_norm: "Odatiy", tk_go: "Suhbatni boshlash", tk_len: "Bitta suhbat {0} daqiqagacha. Quloqchin bilan yaxshiroq eshitiladi.",

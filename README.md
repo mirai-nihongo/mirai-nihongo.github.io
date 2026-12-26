@@ -66,3 +66,8 @@ Tanlangan narsa ramkasiz, `--sel` rangi bilan ajraladi (unit, savol turi, segmen
 - `loader()` (ui.js): torii animatsiyasi, 250 ms dan uzoq yuklanishda chiqadi. Boshlang'ich nusxasi `index.html` ichida, birini o'zgartirsangiz ikkinchisini ham o'zgartiring.
 - Pastki menyu qayta chizilmaydi (`tabMark`), belgi `--i` orqali suriladi.
 - `#/review` avval sozlama ko'rsatadi, test `#/review?go=1` da boshlanadi; tanlov `localStorage.rvConf`.
+
+### v65: tezlik
+- `tools/bump.sh` o'rniga `python3 tools/version.py`: har fayl versiyasi o'z mazmunidan. **Har chiqarishdan oldin ishga tushiring.** O'zgarmagan fayllar foydalanuvchi keshida qoladi.
+- index.html dagi modulepreload ro'yxatini ham shu skript yozadi. Shrift CSS i `fonts.css` da, sahifani to'sib turmaydi.
+- Bosh sahifa ma'lumotlari profil bilan parallel so'raladi va xotiradan darrov chiqadi (`hubPre`, `hubMem`).

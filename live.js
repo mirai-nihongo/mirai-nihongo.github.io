@@ -1,19 +1,19 @@
 // 対戦 Jonli o'yin (Kahoot uslubida): bir xona — hammaga bir xil savollar va variantlar,
 // to'g'ri javob uchun 1000 ballgacha (vaqt o'tishi bilan kamayadi, oxirida 500).
-import { ic } from "./icons.js?v=64";
+import { ic } from "./icons.js?v=d0b6658f";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
   orderBy, limitToLast,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { KANJI } from "./kanji-data.js?v=64";
-import { VOCAB } from "./vocab-data.js?v=64";
-import { SENTENCES } from "./sentence-data.js?v=64";
-import { GQ, GQMAP } from "./grammar-data.js?v=64";
-import { VMAP, SMAP, jpText } from "./practice.js?v=64";
-import { promptHTML, optText } from "./drills.js?v=64";
-import { t, addT } from "./i18n.js?v=64";
-import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=64";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=64";
+import { KANJI } from "./kanji-data.js?v=6cd21747";
+import { VOCAB } from "./vocab-data.js?v=866ecc5e";
+import { SENTENCES } from "./sentence-data.js?v=9111a773";
+import { GQ, GQMAP } from "./grammar-data.js?v=46210d02";
+import { VMAP, SMAP, jpText } from "./practice.js?v=cc655263";
+import { promptHTML, optText } from "./drills.js?v=db249542";
+import { t, addT } from "./i18n.js?v=42455904";
+import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=4f706aba";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=f59bff14";
 
 let C;
 export function initLive(ctx) { C = ctx; }
