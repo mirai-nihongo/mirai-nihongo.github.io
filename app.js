@@ -248,6 +248,27 @@ addT({
   en: { off_h: "No internet", off_d: "Check your connection. The page will open by itself when you are back online.", off_r: "Try again" },
   ru: { off_h: "Нет интернета", off_d: "Проверьте подключение. Когда связь вернётся, страница откроется сама.", off_r: "Попробовать снова" },
 });
+// Bir marta ochilgan fotolar qayta yaratilmaydi: sahifaga qaytilganda o'sha rasmning o'zi qo'yiladi, lip etmaydi
+const ART = new Map();
+const keepArt = () => app.querySelectorAll("img.art").forEach(x => { if (x.complete && x.naturalWidth) ART.set(x.getAttribute("src"), x); });
+const reuseArt = () => app.querySelectorAll("img.art").forEach(x => { const p = ART.get(x.getAttribute("src")); if (!p || p.isConnected) return; p.className = x.className; p.loading = "eager"; p.decoding = "sync"; x.replaceWith(p); });
+// Eski va yangi ko'rinishni solishtirib, sahifada faqat o'zgargan joyni almashtiradi
+function patch(live, o, n) {
+  if (o.isEqualNode(n)) return;
+  if (live.nodeName !== n.nodeName || o.nodeName !== n.nodeName) return live.replaceWith(n.cloneNode(true));
+  if (n.nodeType !== 1) { live.nodeValue = n.nodeValue; return; }
+  for (const x of n.attributes) if (o.getAttribute(x.name) !== x.value) live.setAttribute(x.name, x.value);
+  for (const x of [...o.attributes]) if (!n.hasAttribute(x.name)) live.removeAttribute(x.name);
+  const L = [...live.childNodes], O = [...o.childNodes], N = [...n.childNodes];
+  if (L.length === N.length && O.length === N.length) N.forEach((x, i) => patch(L[i], O[i], x));
+  else live.replaceChildren(...N.map(x => x.cloneNode(true)));
+}
+function patchHub(old, html) {
+  const T = s => { const t = document.createElement("template"); t.innerHTML = s; return [...t.content.children]; }, O = T(old), N = T(html), L = [];
+  for (let x = app.querySelector(":scope > .hub-scene"); x; x = x.nextElementSibling) L.push(x);
+  if (L.length !== N.length || O.length !== N.length) return false;
+  N.forEach((x, i) => patch(L[i], O[i], x)); return true;
+}
 let curActive = null, lastHash = null, loadT = null;
 function page(html, active) {
   clearTimeout(loadT); document.documentElement.classList.remove("busy");
@@ -255,8 +276,9 @@ function page(html, active) {
   renderHeader(active);
   const f = flashMsg ? `<div class="flash ${flashMsg.cat}">${esc(flashMsg.m)}</div>` : "";
   flashMsg = null;
+  keepArt();
   app.innerHTML = f + (S.profile ? mod1Banner(active) : "") + html;
-  addEyes(app); heroArt(app); starTitle(app);
+  addEyes(app); heroArt(app); starTitle(app); reuseArt();
   window.scrollTo(0, 0);
   // Harakat faqat yangi sahifada: jonli o'yin xonasi kabi qayta chizilishlarda emas
   document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|kquiz|review\?go|trytest|live\/)/.test(location.hash));
@@ -691,9 +713,11 @@ async function drawHub(d, fresh = false, old = "") {
     <div id="lb">${boardHTML("overall", B.overall)}</div>
   </section>`;
   if (html !== old && !(old && app.contains(document.activeElement) && document.activeElement.matches("input"))) {
-  const y = scrollY, fl = old && app.querySelector(":scope > .flash");
-  page(html, "hub");
-  if (old) { scrollTo(0, y); if (fl) app.prepend(fl); }
+  if (!old || !patchHub(old, html)) {
+    const y = scrollY, fl = old && app.querySelector(":scope > .flash");
+    page(html, "hub");
+    if (old) { scrollTo(0, y); if (fl) app.prepend(fl); }
+  }
   $("#lbtabs").onclick = e => {
     const a = e.target.closest("[data-k]"); if (!a) return;
     curTab = a.dataset.k;

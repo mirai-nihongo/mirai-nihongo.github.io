@@ -82,3 +82,6 @@ Tanlangan narsa ramkasiz, `--sel` rangi bilan ajraladi (unit, savol turi, segmen
 
 ### v68: ochilish animatsiyasi iPhone uslubida
 Foto kattalashmaydi, asta yo`qoladi, o`rnida bo`lim nomi va kanjisi. Qolgan ekran `recede()` bilan orqaga ketib xiralashadi. Manzil pardadan OLDIN almashadi: iOS surib qaytish surati toza chiqsin (`zoomHold`).
+
+### v69: qaytganda foto lip etmaydi
+`patchHub`/`patch` (app.js): yangi maʼlumot kelsa bosh sahifada faqat oʻzgargan joy almashadi. `keepArt`/`reuseArt`: foto elementlari sahifalar orasida saqlanadi.
