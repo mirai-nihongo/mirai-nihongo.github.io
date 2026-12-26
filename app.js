@@ -1,5 +1,5 @@
 // MIRAI 未来 — GitHub Pages + Firebase (Auth + Firestore)
-import { ic } from "./icons.js?v=62";
+import { ic } from "./icons.js?v=63";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   getAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
@@ -9,40 +9,40 @@ import {
 import {
   getFirestore, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=62";
-import { KANJI } from "./kanji-data.js?v=62";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=62";
-import { READINGS } from "./reading-data.js?v=62";
-import { GQ } from "./grammar-data.js?v=62";
-import { LISTEN } from "./listen-data.js?v=62";
-import { VOCAB } from "./vocab-data.js?v=62";
-import { SENTENCES } from "./sentence-data.js?v=62";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=62";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=62";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=62";
-import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=62";
-import { similarKanji, fakeKanjiReadings } from "./distract.js?v=62";
+import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.js?v=63";
+import { KANJI } from "./kanji-data.js?v=63";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.js?v=63";
+import { READINGS } from "./reading-data.js?v=63";
+import { GQ } from "./grammar-data.js?v=63";
+import { LISTEN } from "./listen-data.js?v=63";
+import { VOCAB } from "./vocab-data.js?v=63";
+import { SENTENCES } from "./sentence-data.js?v=63";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=63";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=63";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=63";
+import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=63";
+import { similarKanji, fakeKanjiReadings } from "./distract.js?v=63";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=62";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=62";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=62";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=62";
-import * as fx from "./fx.js?v=62";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=62";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=62";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=62";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=62";
-import { initWrite, viewWrite } from "./write.js?v=62";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=62";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=62";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=62";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=62";
-import { art, tint, heroArt } from "./art.js?v=62";
-import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=62";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=62";
-import { sheet } from "./ui.js?v=62";
-import { KANA } from "./kana-data.js?v=62";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=62";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=63";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=63";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=63";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=63";
+import * as fx from "./fx.js?v=63";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=63";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=63";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=63";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=63";
+import { initWrite, viewWrite } from "./write.js?v=63";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=63";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=63";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=63";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=63";
+import { art, tint, heroArt } from "./art.js?v=63";
+import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=63";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=63";
+import { sheet, loader } from "./ui.js?v=63";
+import { KANA } from "./kana-data.js?v=63";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=63";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -167,7 +167,9 @@ function renderHeader(active) {
   // Telefonda asosiy bo'limlar pastki menyuda, til va mavzu esa foydalanuvchi menyusida
   const TAB = [["hub", "#/", "home", t("nav_home")], ["learn", "#/learn", "learn", t("nav_learn")], ["review", "#/review", "review", t("nav_review")], ["friends", "#/friends", "friends", t("nav_friends")], ["profile", "#/profile", "user", t("nav_me")]];
   const cur = active === "hub" ? "hub" : secName;
-  $("#tabbar").innerHTML = me ? TAB.map(([k, h, i, l]) => `<a href="${h}" data-k="${k}"${k === cur ? ' class="on" aria-current="page"' : ""}>${ic(i)}<span>${l}</span></a>`).join("") : "";
+  const tb = $("#tabbar"), tkey = me ? LANG() : "";   // qayta chizilmaydi: belgi bir bo'limdan ikkinchisiga silliq surilsin
+  if (tb.dataset.key !== tkey) { tb.dataset.key = tkey; tb.innerHTML = me ? `<i class="tb-ind" aria-hidden="true"></i>` + TAB.map(([k, h, i, l]) => `<a href="${h}" data-k="${k}">${ic(i)}<span>${l}</span></a>`).join("") : ""; }
+  tabMark(cur);
   if (me && PH.matches) $("#um-set").append($("#langsw"), $("#themesw")); else { $("#nav").after($("#langsw")); $("#fr-btn").before($("#themesw")); }
   navFit();
   $("#usermenu").hidden = !me;
@@ -194,6 +196,17 @@ function renderHeader(active) {
 
 // Telefonda bo'lim menyusi sahifadan kengayib ketmasin: o'zi gorizontal suriladi,
 // tanlangan band ko'rinib turadi, chetlarida "yana bor" degan xira soya chiqadi
+function tabMark(k) {
+  const tb = $("#tabbar"), as = [...tb.querySelectorAll("a")], i = as.findIndex(a => a.dataset.k === k);
+  as.forEach((a, j) => { a.classList.toggle("on", j === i); if (j === i) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current"); });
+  if (i >= 0) tb.style.setProperty("--i", i); tb.classList.toggle("none", i < 0);
+}
+// Bosilgan zahoti belgilanadi (sahifa yuklanishini kutmaydi); ochiq bo'lim qayta bosilsa, u boshidan ochiladi
+$("#tabbar").addEventListener("click", e => {
+  const a = e.target.closest("a"); if (!a || e.metaKey || e.ctrlKey) return;
+  tabMark(a.dataset.k); a.classList.remove("hit"); void a.offsetWidth; a.classList.add("hit");
+  if (location.hash === a.getAttribute("href")) { e.preventDefault(); route(); }
+});
 function navFit() {
   const n = $("#nav"); if (!n) return;
   const row = n.parentElement;
@@ -240,7 +253,7 @@ function page(html, active) {
   addEyes(app); heroArt(app); starTitle(app);
   window.scrollTo(0, 0);
   // Harakat faqat yangi sahifada: jonli o'yin xonasi kabi qayta chizilishlarda emas
-  document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|kquiz|review|trytest|live\/)/.test(location.hash));
+  document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|kquiz|review\?go|trytest|live\/)/.test(location.hash));
   document.body.classList.toggle("has-tabs", !!S.profile && !/^#\/(chat|app)/.test(location.hash) && (!document.body.classList.contains("in-quiz") || (active === "review" && !app.querySelector(".quiz,#quiz,.qcard"))));
   if (lastHash !== location.hash) { lastHash = location.hash; fx.enter(app); fx.result(app); }
 }
@@ -263,10 +276,10 @@ function addEyes(root) {
     w.append(b);
   });
 }
-// Yuklanish: avval tepada ingichka chiziq, faqat uzoqroq cho'zilsa 待 kartasi — sahifalar orasida miltillash bo'lmaydi
+// Yuklanish: avval tepada ingichka chiziq, faqat uzoqroq cho'zilsa torii animatsiyasi — sahifalar orasida miltillash bo'lmaydi
 const loading = () => {
   clearTimeout(loadT); document.documentElement.classList.add("busy");
-  loadT = setTimeout(() => { app.innerHTML = `<div class="card narrow center"><div class="big-kanji spin">待</div><p class="muted">${t("loading")}</p></div>`; }, 350);
+  loadT = setTimeout(() => { app.innerHTML = loader("", "ld-page"); scrollTo(0, 0); }, 250);
 };
 const errorPage = (msg, k = "無") => page(`<div class="card narrow center"><div class="big-kanji">${k}</div><p>${esc(msg)}</p><a class="btn" href="#/">${t("to_home")}</a></div>`);
 
@@ -295,11 +308,11 @@ function viewAuth(mode) {
       ${installed() ? "" : `<p class="switch"><a href="#/app">${t("pwa_btn")}</a></p>`}
     </form>
   </div>`);
-  const f = $("#authf"), err = m => { $("#autherr").innerHTML = `<div class="flash error">${esc(m)}</div>`; $("#authbtn").disabled = false; };
+  const f = $("#authf"), err = m => { $("#autherr").innerHTML = `<div class="flash error">${esc(m)}</div>`; $("#authbtn").disabled = false; $("#authbtn").classList.remove("wait"); };
   f.onsubmit = async e => {
     e.preventDefault();
     const username = f.username.value.trim(), lc = username.toLowerCase(), pw = f.password.value;
-    $("#authbtn").disabled = true;
+    $("#authbtn").disabled = true; $("#authbtn").classList.add("wait");
     if (!USERNAME_RE.test(username)) return err(t("err_username"));
     try {
       const un = await getDoc(doc(db, "usernames", lc));
@@ -839,7 +852,7 @@ async function viewQuiz(params) {
     </div>
     <p class="hint center">${t("kbd_hint")}</p>
   </div>
-  <div class="card narrow center" id="saving" hidden><div class="big-kanji spin">終</div><p>${t("saving")}</p></div>`, "kanji");
+  <div class="card narrow center" id="saving" hidden>${loader(t("saving"))}</div>`, "kanji");
 
   const TYPES = ["k2h", "h2k", "p2k", "k2m"];
   const answerOf = (k, tp) => tp === "k2h" ? readings(k) : tp === "k2m" ? k.m : k.k;
@@ -931,7 +944,7 @@ async function viewQuiz(params) {
     } catch (e) {
       console.error(e);
       $("#saving").innerHTML = `<p>${t("save_failed")}: ${esc(e.message)}</p><button class="btn primary" id="retry">${t("retry")}</button>`;
-      $("#retry").onclick = () => { saving = false; $("#saving").innerHTML = `<div class="big-kanji spin">終</div><p>${t("saving")}</p>`; finish(); };
+      $("#retry").onclick = () => { saving = false; $("#saving").innerHTML = `${loader(t("saving"))}`; finish(); };
     }
   }
   el.opts.onclick = e => { const b = e.target.closest(".opt"); if (b) choose(+b.dataset.i); };
@@ -1312,7 +1325,7 @@ async function route() {
       case "kana": return await viewKana(params);
       case "kquiz": return await viewKanaQuiz(params);
       case "write": return await viewWrite(params);
-      case "review": return await viewReview();
+      case "review": return await viewReview(params);
       case "search": return viewSearch(params);
       case "tree": return await viewTree();
       case "app": return viewApp();

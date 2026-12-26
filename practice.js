@@ -1,18 +1,19 @@
 // Lug'at va Gaplar bo'limlari: sahifalar, test turlari, natija saqlash.
-import { ic, icT } from "./icons.js?v=62";
-import * as fx from "./fx.js?v=62";
+import { loader } from "./ui.js?v=63";
+import { ic, icT } from "./icons.js?v=63";
+import * as fx from "./fx.js?v=63";
 import {
   doc, getDoc, collection, writeBatch,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { VOCAB, LESSONS } from "./vocab-data.js?v=62";
-import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=62";
-import { attachKana, normJP, toHira } from "./kana.js?v=62";
-import { t } from "./i18n.js?v=62";
-import { attemptPoints } from "./scoring.js?v=62";
-import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=62";
-import { kindUpd, kindLocal } from "./stats.js?v=62";
-import { srsUpd } from "./srs.js?v=62";
-import { addPractice } from "./daily.js?v=62";
+import { VOCAB, LESSONS } from "./vocab-data.js?v=63";
+import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=63";
+import { attachKana, normJP, toHira } from "./kana.js?v=63";
+import { t } from "./i18n.js?v=63";
+import { attemptPoints } from "./scoring.js?v=63";
+import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=63";
+import { kindUpd, kindLocal } from "./stats.js?v=63";
+import { srsUpd } from "./srs.js?v=63";
+import { addPractice } from "./daily.js?v=63";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }
@@ -151,7 +152,7 @@ export function runQuiz(kind, cfg, questions, title) {
       </div>
     </div>
   </div>
-  <div class="card narrow center" id="saving" hidden><div class="big-kanji spin">終</div><p>${t("saving")}</p></div>`, PKIND[kind].page);
+  <div class="card narrow center" id="saving" hidden>${loader(t("saving"))}</div>`, PKIND[kind].page);
 
   const el = { count: $("#q-count"), ok: $("#q-ok"), bad: $("#q-bad"), time: $("#q-time"), prog: $("#q-prog"), type: $("#q-type"),
     prompt: $("#q-prompt"), body: $("#q-body"), explain: $("#q-explain"), next: $("#next"), finish: $("#finish"), auto: $("#auto") };

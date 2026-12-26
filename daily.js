@@ -1,9 +1,9 @@
 // Kunlik maqsad va ketma-ket kunlar (🔥). users/{uid}/meta/daily: { goal, day, n, streak, best, last, met:[kun raqamlari] }
-import { ic } from "./icons.js?v=62";
+import { ic } from "./icons.js?v=63";
 import { doc, getDoc, setDoc, updateDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { t, addT, LANG } from "./i18n.js?v=62";
-import { art } from "./art.js?v=62";
-import { dayNo } from "./srs.js?v=62";
+import { t, addT, LANG } from "./i18n.js?v=63";
+import { art } from "./art.js?v=63";
+import { dayNo } from "./srs.js?v=63";
 
 let C;
 export function initDaily(ctx) { C = ctx; }

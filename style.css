@@ -1964,3 +1964,53 @@ main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);col
 }
 @media (min-width:641px) and (max-width:900px){.auth{gap:14px}.auth-scene{min-height:400px;padding:28px 32px;background-position:50% 8%}}
 @media (min-width:641px){:root[data-theme="dark"] .auth-scene{background-image:linear-gradient(105deg,rgba(12,22,40,.78),rgba(12,22,40,.4) 38%,transparent 62%),url(img/fuji-night.webp)}}
+
+/* ===================== v63 ===================== */
+/* Yuklanish: logodagi torii yig'iladi, ichidan quyosh chiqadi. Faqat transform va opacity, kuchsiz telefonga yengil */
+.ld{display:grid;justify-items:center;gap:14px;padding:8px 0;text-align:center}
+.ld p{margin:0;color:var(--ink2);font-weight:500}.ld p.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.ld-page{min-height:min(62vh,520px);align-content:center;animation:ldin .25s both}.ld-page.boot{animation:none}
+.ld-g{position:relative;display:block;width:92px;height:92px;border-radius:24px;overflow:hidden;background:#D73A31}
+.ld-g svg{position:absolute;inset:0;width:100%;height:100%;fill:#fff;animation:2.6s infinite both}
+.ld-g i{position:absolute;left:29%;top:40%;width:42%;height:42%;border-radius:50%;background:#FFD27A;animation:ldsun 2.6s cubic-bezier(.3,.7,.3,1) infinite both}
+.ld-g .l1{animation-name:ldpil;transform-origin:50% 85%}.ld-g .l2{animation-name:ldpil;animation-delay:.08s;transform-origin:50% 85%}
+.ld-g .l3{animation-name:ldbar;transform-origin:50% 50%}.ld-g .l4{animation-name:ldmid}.ld-g .l5{animation-name:ldtop}
+.ld-n{display:flex;gap:3px;font:900 22px/1 var(--ui);color:var(--ink);letter-spacing:.06em}
+.ld-n b{font-weight:900;animation:ldltr 2.6s infinite both}.ld-n b:nth-child(2){animation-delay:.1s}.ld-n b:nth-child(3){animation-delay:.2s}.ld-n b:nth-child(4){animation-delay:.3s}.ld-n b:nth-child(5){animation-delay:.4s}
+@keyframes ldin{from{opacity:0}}
+@keyframes ldpil{0%{transform:scaleY(0);opacity:1}16%,88%{transform:none;opacity:1}96%,100%{transform:none;opacity:0}}
+@keyframes ldbar{0%,12%{transform:scaleX(0);opacity:1}26%,88%{transform:none;opacity:1}96%,100%{transform:none;opacity:0}}
+@keyframes ldmid{0%,22%{opacity:0}28%,88%{opacity:1}96%,100%{opacity:0}}
+@keyframes ldtop{0%,20%{transform:translateY(-40%);opacity:0}32%{transform:translateY(3%);opacity:1}37%,88%{transform:none;opacity:1}96%,100%{transform:none;opacity:0}}
+@keyframes ldsun{0%,34%{transform:translateY(150%);opacity:1}68%,88%{transform:none;opacity:1}96%,100%{transform:none;opacity:0}}
+@keyframes ldltr{0%{opacity:.28;transform:none}14%{opacity:1;transform:translateY(-5px)}28%,70%{opacity:1;transform:none}90%,100%{opacity:.28;transform:none}}
+@media (prefers-reduced-motion:reduce){.ld-g *{animation:none}.ld-n b{animation-name:ldfade;animation-delay:0s!important}@keyframes ldfade{0%,100%{opacity:1}50%{opacity:.4}}}
+/* Tugma ishlayotganda */
+.btn.wait{position:relative;color:transparent!important}
+.btn.wait::after{content:"";position:absolute;left:50%;top:50%;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid var(--ink2);border-right-color:transparent;animation:ldrot .7s linear infinite}
+@keyframes ldrot{to{transform:rotate(1turn)}}
+/* Pastki menyu: tanlangan bo'lim ostidagi belgi suriladi, bosilganda belgi sakraydi */
+@media (max-width:640px){
+  .tabbar a{z-index:1;-webkit-tap-highlight-color:transparent;transition:color .2s}
+  .tabbar .ic{transition:transform .15s}.tabbar a:active .ic{transform:scale(.8)}
+  .tb-ind{position:absolute;left:4px;top:5px;width:calc((100% - 8px)/5);height:32px;pointer-events:none;transform:translateX(calc(var(--i,0)*100%));transition:transform .32s cubic-bezier(.3,1.25,.5,1),opacity .2s}
+  .tb-ind::before{content:"";position:absolute;left:50%;top:0;width:58px;height:32px;margin-left:-29px;border-radius:16px;background:color-mix(in srgb,var(--red) 17%,transparent)}
+  .tabbar.none .tb-ind{opacity:0}
+  .tabbar a.hit .ic{animation:tbhit .42s cubic-bezier(.3,.7,.3,1)}
+  .tabbar a::before{content:"";position:absolute;left:50%;top:-9px;width:60px;height:60px;margin-left:-30px;border-radius:50%;background:var(--red);opacity:0;pointer-events:none}
+  .tabbar a.hit::before{animation:tbrip .45s ease-out}
+  .has-tabs .tabbar{overflow:hidden}
+}
+@keyframes tbhit{0%{transform:scale(.8)}45%{transform:scale(1.2) translateY(-2px)}100%{transform:none}}
+@keyframes tbrip{0%{transform:scale(.3);opacity:.28}100%{transform:scale(1.1);opacity:0}}
+@media (prefers-reduced-motion:reduce){.tb-ind{transition:none}.tabbar a.hit .ic,.tabbar a.hit::before{animation:none}}
+/* Takrorlash sozlamasi */
+.rv-k{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.rv-k .mode-box{display:grid;gap:4px;height:100%;align-content:start}
+.rv-j{font:600 30px/1.2 var(--jp-serif);color:var(--red)}.mode input:checked+.mode-box .rv-j{color:var(--selred)}
+.mode input:disabled+.mode-box{opacity:.75;cursor:default}
+@media (max-width:640px){.rv-k{gap:8px}.rv-k .mode-box{padding:12px 10px}.rv-j{font-size:26px}}
+#rvs>h2:first-child{margin-top:0}
+.ld-g .l2{animation-name:ldpil2;animation-delay:0s}
+@keyframes ldpil2{0%,4%{transform:scaleY(0);opacity:1}20%,88%{transform:none;opacity:1}96%,100%{transform:none;opacity:0}}
+@media (max-width:350px){.tabbar a{font-size:11px;letter-spacing:-.03em}}
+:root[data-theme="dark"] .ring{background:conic-gradient(var(--red) calc(var(--p)*1%),var(--soft2) 0)}

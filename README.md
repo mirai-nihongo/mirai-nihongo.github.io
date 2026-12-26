@@ -61,3 +61,8 @@ Chiziqlar tartibi (`strokes.js`): [KanjiVG](https://kanjivg.tagaini.net), © Ulr
 
 ### v60: tanlangan holat va ikkala rejim ranglari
 Tanlangan narsa ramkasiz, `--sel` rangi bilan ajraladi (unit, savol turi, segment, til, suhbat mavzusi). Tungi rejimda fon to'qroq, kartochkalar ochroq; oppoq bo'laklar yo'q. Fokus ramkasi faqat klaviaturada (`data-ptr`, app.js).
+
+### v63: yuklanish, pastki menyu, takrorlash
+- `loader()` (ui.js): torii animatsiyasi, 250 ms dan uzoq yuklanishda chiqadi. Boshlang'ich nusxasi `index.html` ichida, birini o'zgartirsangiz ikkinchisini ham o'zgartiring.
+- Pastki menyu qayta chizilmaydi (`tabMark`), belgi `--i` orqali suriladi.
+- `#/review` avval sozlama ko'rsatadi, test `#/review?go=1` da boshlanadi; tanlov `localStorage.rvConf`.

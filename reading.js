@@ -1,12 +1,13 @@
 // O'qib tushunish (読解) bo'limi: matnlar ro'yxati, vaqtli test, natija (gapma-gap tarjima bilan).
-import { ic } from "./icons.js?v=62";
+import { loader } from "./ui.js?v=63";
+import { ic } from "./icons.js?v=63";
 import { doc, getDoc, collection, writeBatch } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
-import { READINGS, RMAP, qCount } from "./reading-data.js?v=62";
-import { KANJI } from "./kanji-data.js?v=62";
-import { t, LANG } from "./i18n.js?v=62";
-import { kindUpd, kindLocal } from "./stats.js?v=62";
-import { attemptPoints } from "./scoring.js?v=62";
-import { addPractice } from "./daily.js?v=62";
+import { READINGS, RMAP, qCount } from "./reading-data.js?v=63";
+import { KANJI } from "./kanji-data.js?v=63";
+import { t, LANG } from "./i18n.js?v=63";
+import { kindUpd, kindLocal } from "./stats.js?v=63";
+import { attemptPoints } from "./scoring.js?v=63";
+import { addPractice } from "./daily.js?v=63";
 
 let C;
 export function initReading(ctx) { C = ctx; }
@@ -171,7 +172,7 @@ export function viewReadQuiz(params) {
     ${texts.map(textBlock).join("")}
     <div class="r-submit"><button class="btn ghost" id="r-cancel">← ${t("back")}</button><button class="btn primary big" id="r-done">${t("r_submit")} ✓</button></div>
   </div>
-  <div class="card narrow center" id="saving" hidden><div class="big-kanji spin">終</div><p>${t("saving")}</p></div>`, "read");
+  <div class="card narrow center" id="saving" hidden>${loader(t("saving"))}</div>`, "read");
 
   const quiz = $("#quiz");
   wireFg(quiz);
