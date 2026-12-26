@@ -1,14 +1,14 @@
 // Umumiy qidiruv: kanji, so'z, qoida va gaplar. Yaponcha, romaji yoki tarjima bilan izlasa bo'ladi.
-import { ic } from "./icons.js?v=63";
-import { KANJI } from "./kanji-data.js?v=63";
-import { VOCAB } from "./vocab-data.js?v=63";
-import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=63";
-import { CONTENT_EN } from "./content-en.js?v=63";
-import { CONTENT_RU } from "./content-ru.js?v=63";
-import { romajiToKana, toHira } from "./kana.js?v=63";
-import { jpText } from "./practice.js?v=63";
-import { t, addT } from "./i18n.js?v=63";
-import { esc } from "./ui.js?v=63";
+import { ic } from "./icons.js?v=64";
+import { KANJI } from "./kanji-data.js?v=64";
+import { VOCAB } from "./vocab-data.js?v=64";
+import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=64";
+import { CONTENT_EN } from "./content-en.js?v=64";
+import { CONTENT_RU } from "./content-ru.js?v=64";
+import { romajiToKana, toHira } from "./kana.js?v=64";
+import { jpText } from "./practice.js?v=64";
+import { t, addT } from "./i18n.js?v=64";
+import { esc } from "./ui.js?v=64";
 
 let C;
 export function initSearch2(ctx) { C = ctx; }
