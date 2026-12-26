@@ -79,3 +79,6 @@ Tanlangan narsa ramkasiz, `--sel` rangi bilan ajraladi (unit, savol turi, segmen
 
 ### v67: Mini App kompyuterda
 `tgDesktop` (tgbot.js): Telegram Desktop da keng ekran (`requestFullscreen`, Bot API 8.0+), tanlov `localStorage.tgFull`; eski versiyada tugma saytni brauzerda ochadi.
+
+### v68: ochilish animatsiyasi iPhone uslubida
+Foto kattalashmaydi, asta yo`qoladi, o`rnida bo`lim nomi va kanjisi. Qolgan ekran `recede()` bilan orqaga ketib xiralashadi. Manzil pardadan OLDIN almashadi: iOS surib qaytish surati toza chiqsin (`zoomHold`).

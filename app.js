@@ -38,7 +38,7 @@ import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v
 import { initTree, viewTree, treeBanner } from "./tree.js?v=f73943f5";
 import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=a3c3e19b";
 import { art, tint, heroArt } from "./art.js?v=c97209e2";
-import { zoomPage } from "./zoom.js?v=ecfe15e0";
+import { zoomPage, zoomHold } from "./zoom.js?v=77fca14f";
 import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=13abdc7c";
 import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=7be2ca50";
 import { sheet, loader } from "./ui.js?v=87d3199f";
@@ -1393,7 +1393,7 @@ async function route() {
   }
 }
 
-window.addEventListener("hashchange", route);
+window.addEventListener("hashchange", () => { const w = zoomHold(); w ? w.then(route) : route(); });
 $("#logout").onclick = async () => { await goOffline(); stopInvites(); stopFriends(); await signOut(auth); location.hash = "#/login"; };
 // Til almashtirish: test o'rtasida bo'lsa, qayta boshlanmasligi uchun faqat sarlavhani yangilaymiz
 $("#langsw").addEventListener("click", e => {
