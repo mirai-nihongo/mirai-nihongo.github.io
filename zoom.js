@@ -60,7 +60,7 @@ addEventListener("popstate", e => { ua = !!e.hasUAVisualTransition; });
 // Manzil almashdi, lekin yangi sahifa kartochka ekranni yopguncha kutib turadi (app.js shu va'dadan keyin chizadi)
 export const zoomHold = () => { const h = hold; hold = null; return h; };
 addEventListener("click", e => {
-  if (e.target.closest && e.target.closest("a[href]")) { tapped = Date.now(); ua = false; }
+  if (e.target.closest && e.target.closest("a[href],#bk")) { tapped = Date.now(); ua = false; }
   const a = e.target.closest && e.target.closest("a.acard");
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || CALM.matches || e.target.closest("button")) return;
   const h = a.getAttribute("href"); if (!h || h[0] !== "#" || h === location.hash) return;

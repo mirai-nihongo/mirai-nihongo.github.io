@@ -85,3 +85,7 @@ Foto kattalashmaydi, asta yo`qoladi, o`rnida bo`lim nomi va kanjisi. Qolgan ekra
 
 ### v69: qaytganda foto lip etmaydi
 `patchHub`/`patch` (app.js): yangi maʼlumot kelsa bosh sahifada faqat oʻzgargan joy almashadi. `keepArt`/`reuseArt`: foto elementlari sahifalar orasida saqlanadi.
+
+### v70: orqaga tugmasi va oʻzi yangilanish
+- Telefonda pastki menyu faqat 5 ta asosiy sahifada (`has-tabs`), qolganida `body.sub` va tepada `#bk`. Qayerga qaytish: `parentOf` (app.js).
+- `checkUpdate`: ekranga qoʻshilgan ilova qayta ochilganda yangi versiya boʻlsa oʻzi yangilanadi (test, oʻyin, yozish paytida emas).

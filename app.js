@@ -38,7 +38,7 @@ import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v
 import { initTree, viewTree, treeBanner } from "./tree.js?v=f73943f5";
 import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=a3c3e19b";
 import { art, tint, heroArt } from "./art.js?v=c97209e2";
-import { zoomPage, zoomHold } from "./zoom.js?v=77fca14f";
+import { zoomPage, zoomHold } from "./zoom.js?v=dd819f24";
 import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=13abdc7c";
 import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=7be2ca50";
 import { sheet, loader } from "./ui.js?v=87d3199f";
@@ -172,6 +172,7 @@ function renderHeader(active) {
   if (tb.dataset.key !== tkey) { tb.dataset.key = tkey; tb.innerHTML = me ? `<i class="tb-ind" aria-hidden="true"></i>` + TAB.map(([k, h, i, l]) => `<a href="${h}" data-k="${k}">${ic(i)}<span>${l}</span></a>`).join("") : ""; }
   tabMark(cur);
   if (me && PH.matches) $("#um-set").append($("#langsw"), $("#themesw")); else { $("#nav").after($("#langsw")); $("#fr-btn").before($("#themesw")); }
+  $("#bk span").textContent = t("bk");
   navFit();
   $("#usermenu").hidden = !me;
   const hl = $("#hd-login"); hl.hidden = !!me || !S.ready || !active; hl.textContent = t("login");
@@ -208,6 +209,38 @@ $("#tabbar").addEventListener("click", e => {
   tabMark(a.dataset.k); a.classList.remove("hit"); void a.offsetWidth; a.classList.add("hit");
   if (location.hash === a.getAttribute("href")) { e.preventDefault(); route(); }
 });
+// ---------- Orqaga ----------
+addT({ uz: { bk: "Orqaga" }, en: { bk: "Back" }, ru: { bk: "Назад" } });
+const norm = h => h === "" || h === "#" ? "#/" : h, trail = [norm(location.hash)];
+addEventListener("hashchange", () => { const h = norm(location.hash); if (trail[trail.length - 2] === h) trail.pop(); else if (trail[trail.length - 1] !== h) { trail.push(h); if (trail.length > 60) trail.shift(); } });
+const QZ = { quiz: "kanji", vquiz: "vocab", squiz: "sent", gquiz: "gram", lquiz: "listen", rquiz: "read", kquiz: "kana" };
+const p0 = h => h.slice(2).split(/[/?]/)[0];
+function parentOf(h) {
+  const k = p0(h), sub = h.split("?")[0].split("/")[2], prev = trail[trail.length - 2];
+  if (QZ[k]) return "#/" + QZ[k];
+  if (k === "review") return h.includes("?go") ? "#/review" : "#/";
+  if (sub && (k === "learn" || k === "live" || k === "admin")) return "#/" + k;
+  if (k === "chat" || k === "u") return prev && !["chat", "u"].includes(p0(prev)) ? prev : "#/friends";
+  if (k === "result") return prev && ["history", "admin"].includes(p0(prev)) ? prev : "#/history";
+  if (["kana", "study", "vocab", "sent", "gram", "write"].includes(k) && sessionStorage.getItem("lastSec") === "learn") return "#/learn";
+  if (["contact", "history", "password", "app", "tree", "search"].includes(k) && prev && ["", "profile", "friends", "learn", "admin"].includes(p0(prev))) return prev;
+  return "#/";
+}
+// Oldingi sahifa aynan o'sha bo'lsa tarix bo'yicha qaytadi (iPhone'da surib qaytish ham to'g'ri ishlayveradi)
+$("#bk").onclick = () => { if ((app.querySelector("#quiz .opt.right,#quiz .opt.wrong") || !/^[^0-9]*0$/.test(($("#q-ok") || {}).textContent || "0") || !/^[^0-9]*0$/.test(($("#q-bad") || {}).textContent || "0")) && !confirm(t("r_leave"))) return; const p = parentOf(norm(location.hash)); if (trail[trail.length - 2] === p) history.back(); else location.hash = p.slice(1); };
+
+// ---------- Yangi versiya: ekranga qo'shilgan ilova fonda kunlab ochiq turadi va eskiligicha qoladi ----------
+const MYV = new URL(import.meta.url).search; let upAt = Date.now();
+async function checkUpdate() {
+  if (document.hidden || Date.now() - upAt < 2e4 || MYV.length < 4) return; upAt = Date.now();
+  try {
+    const m = (await (await fetch("/?u=" + upAt, { cache: "no-store" })).text()).match(/src="app\.js(\?v=\w+)"/);
+    if (!m || m[1] === MYV || sessionStorage.getItem("upv") === m[1]) return;
+    if (/^#\/(quiz|\w?quiz|review\?go|trytest|live\/|talk|chat|write|tree|contact)/.test(location.hash) || document.querySelector(".modal:not([hidden])") || (document.activeElement && document.activeElement.matches("input,textarea"))) return;
+    sessionStorage.setItem("upv", m[1]); location.reload();
+  } catch (e) {}
+}
+addEventListener("visibilitychange", checkUpdate, true); addEventListener("pageshow", checkUpdate);
 function navFit() {
   const n = $("#nav"); if (!n) return;
   const row = n.parentElement;
@@ -282,7 +315,10 @@ function page(html, active) {
   window.scrollTo(0, 0);
   // Harakat faqat yangi sahifada: jonli o'yin xonasi kabi qayta chizilishlarda emas
   document.body.classList.toggle("in-quiz", /^#\/(quiz|vquiz|squiz|gquiz|lquiz|rquiz|kquiz|review\?go|trytest|live\/)/.test(location.hash));
-  document.body.classList.toggle("has-tabs", !!S.profile && !/^#\/(chat|app)/.test(location.hash) && (!document.body.classList.contains("in-quiz") || (active === "review" && !app.querySelector(".quiz,#quiz,.qcard"))));
+  // Pastki menyu faqat beshta asosiy sahifada; bo'lim ichida o'rniga tepada «Orqaga» tugmasi turadi
+  const [, p0 = "", p1] = location.hash.split("?")[0].split("/"), root = ["", "learn", "review", "friends", "profile"].includes(p0) && !p1 && !app.querySelector(".quiz,#quiz,.qcard");
+  document.body.classList.toggle("has-tabs", !!S.profile && root); document.body.classList.toggle("sub", !!S.profile && !root);
+  document.documentElement.style.setProperty("--hh", $(".top").offsetHeight + "px");
   const zoomed = zoomPage();
   if (lastHash !== location.hash) { lastHash = location.hash; if (!zoomed) fx.enter(app); fx.result(app); }
 }
