@@ -26,7 +26,7 @@ for f, s in src.items():
 sd = {f: static(s) for f, s in src.items()}
 mods = sorted(reach('app.js', sd)); fb = sorted(set(re.findall(r'from "(https://www\.gstatic\.com/[^"]+)"', ''.join(src[f] for f in mods if f in src))))
 h = open('index.html', encoding='utf8').read()
-pre = '\n'.join(f'<link rel="modulepreload" href="{u}"{" crossorigin" if u[0:4] == "http" else ""}>' for u in fb + [f'app.js?v=0'] + [f'{m}?v=0' for m in mods if m != 'app.js'])
+pre = '\n'.join(f'<link rel="modulepreload" href="{u}"{" crossorigin" if u[0:4] == "http" else ""} fetchpriority="low">' for u in fb + [f'app.js?v=0'] + [f'{m}?v=0' for m in mods if m != 'app.js'])
 h = re.sub(r'<!--pre-->.*?<!--/pre-->', lambda _: f'<!--pre-->\n{pre}\n<!--/pre-->', h, flags=re.S)
 open('index.html', 'w', encoding='utf8').write(put(h))
 print('yangilandi:', n, 'modul:', len(mods), 'app', H['app.js'])
