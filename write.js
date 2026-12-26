@@ -1,10 +1,10 @@
 // Yozish (書く): chiziqlar tartibini ko'rsatish va barmoq/sichqoncha bilan chizdirib tekshirish.
-import { ic } from "./icons.js?v=d0b6658f";
+import { ic } from "./icons.js?v=ef52a50b";
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { KANJI } from "./kanji-data.js?v=6cd21747";
 import { TABLE, CMAP, sndOf } from "./kana-data.js?v=044e2dc0";
 import { t, addT } from "./i18n.js?v=42455904";
-import { addPractice } from "./daily.js?v=b4addafb";
+import { addPractice } from "./daily.js?v=078ab9f1";
 import { sheet, esc, shuffle, playFile } from "./ui.js?v=87d3199f";
 import { slide } from "./fx.js?v=2db7846f";
 

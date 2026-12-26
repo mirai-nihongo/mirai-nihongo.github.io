@@ -4,9 +4,9 @@ import { art } from "./art.js?v=c97209e2";
 import { doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
 import { GRAMMAR } from "./sentence-data.js?v=9111a773";
-import { lessonTitle } from "./learn.js?v=7e38e5b2";
-import { BOT_URL } from "./tgbot.js?v=2d92b648";
-import { addPractice } from "./daily.js?v=b4addafb";
+import { lessonTitle } from "./learn.js?v=ac81d956";
+import { BOT_URL } from "./tgbot.js?v=3b57705c";
+import { addPractice } from "./daily.js?v=078ab9f1";
 import { esc } from "./ui.js?v=87d3199f";
 import { t, addT, LANG } from "./i18n.js?v=42455904";
 addT({

@@ -1,7 +1,7 @@
 // Yangi yil archasi (願い): har kim tilak yozib o'yinchoq iladi.
 // tree/{id}: { s, c, at, h } — o'yinchoq (hamma ko'radi) · wishes/{id}: { t } — matn (faqat o'zi ham ilganlar o'qiydi)
 // wishOwn/{uid}: { ids } — kimniki ekani (faqat o'zi). Muallif hech bir ochiq hujjatda yo'q.
-import { ic } from "./icons.js?v=d0b6658f";
+import { ic } from "./icons.js?v=ef52a50b";
 import { doc, getDoc, updateDoc, deleteField, writeBatch, getDocs, collection, query, orderBy, limit, serverTimestamp, getCountFromServer } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { art } from "./art.js?v=c97209e2";
 import { t, addT, LANG } from "./i18n.js?v=42455904";

@@ -1,5 +1,5 @@
 // Ilova: service worker + #/app sahifasi (Android: APK yoki bir bosishda o'rnatish, iPhone: bosh ekranga qo'shish yo'l-yo'rig'i).
-import { ic } from "./icons.js?v=d0b6658f";
+import { ic } from "./icons.js?v=ef52a50b";
 import { t, addT } from "./i18n.js?v=42455904";
 addT({
   uz: { pwa_btn: "Ilovani o'rnatish", ap_h: "MIRAI telefoningizda", ap_d: "Bosh ekrandagi belgini bosasiz, sayt darrov to'liq ekranda ochiladi.",

@@ -76,3 +76,6 @@ Tanlangan narsa ramkasiz, `--sel` rangi bilan ajraladi (unit, savol turi, segmen
 - `zoom.js`: `a.acard` bosilganda kattalashib ochiladi, orqaga qaytganda joyiga kichrayadi (sahifa oldingi suriladigan joyiga ham qaytadi).
 - fx.js oxiri: bitta tanlanadigan qatorda `.sl` belgisi suriladi, ko'p tanlanadiganda rang `--tx/--ty` nuqtadan yoyiladi.
 - /img fayllari telefonda keshlanadi: rasm almashsa yangi nom bering (`FILE`, art.js).
+
+### v67: Mini App kompyuterda
+`tgDesktop` (tgbot.js): Telegram Desktop da keng ekran (`requestFullscreen`, Bot API 8.0+), tanlov `localStorage.tgFull`; eski versiyada tugma saytni brauzerda ochadi.

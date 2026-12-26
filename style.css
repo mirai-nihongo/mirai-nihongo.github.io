@@ -2070,3 +2070,7 @@ main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);col
 .sl{position:absolute;z-index:1;transform-origin:0 0;pointer-events:none;margin:0!important}
 .sliding input:checked+span,.sliding button.on{position:relative;z-index:2;background:transparent!important}
 @media (prefers-reduced-motion:reduce){#c-ls button::before,.unit-box::before,.mode-box::before,.lchip span::before{transition:none}}
+/* v67: Telegram Mini App kompyuterda. Keng ekranda Telegram o'z tugmalarini tepada chizadi, sarlavha ulardan pastroqda turadi */
+.tg-full .top{padding-top:calc(var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px))}
+@media (max-width:640px){#tg-full{margin-left:auto}#hd-search:not([hidden])+#tg-full{margin-left:0}}
+@media (max-width:480px){.tg-pc .brand-t{display:none!important}}

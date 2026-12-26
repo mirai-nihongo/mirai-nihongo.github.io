@@ -1,5 +1,5 @@
 // MIRAI 未来 — GitHub Pages + Firebase (Auth + Firestore)
-import { ic } from "./icons.js?v=d0b6658f";
+import { ic } from "./icons.js?v=ef52a50b";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
   initializeAuth, indexedDBLocalPersistence, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
@@ -18,32 +18,32 @@ import { LISTEN } from "./listen-data.js?v=7b07e2d5";
 import { VOCAB } from "./vocab-data.js?v=866ecc5e";
 import { SENTENCES } from "./sentence-data.js?v=9111a773";
 import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.js?v=850b1ac2";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=8c4c8545";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=f55802a2";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.js?v=9c3b68d1";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.js?v=58afd97b";
 import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=249f037d";
 import { similarKanji, fakeKanjiReadings } from "./distract.js?v=4f706aba";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=08c4bf9a";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=08c4bf9a";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=2d92b648";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=7e38e5b2";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=58d0589a";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=58d0589a";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=3b57705c";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=ac81d956";
 import * as fx from "./fx.js?v=2db7846f";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=665d9605";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=afc5f2a6";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=b4addafb";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=a52a13e9";
-import { initWrite, viewWrite } from "./write.js?v=1bb14740";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=47880a72";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=a68a9239";
-import { initTree, viewTree, treeBanner } from "./tree.js?v=57ddcdf0";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=e0143b13";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=8c56c9b8";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=74c8ad80";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=078ab9f1";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=90feb8f1";
+import { initWrite, viewWrite } from "./write.js?v=e9fab24f";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.js?v=5e192db5";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.js?v=bb28a67c";
+import { initTree, viewTree, treeBanner } from "./tree.js?v=f73943f5";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=a3c3e19b";
 import { art, tint, heroArt } from "./art.js?v=c97209e2";
 import { zoomPage } from "./zoom.js?v=ecfe15e0";
 import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=13abdc7c";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=1990a5da";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=7be2ca50";
 import { sheet, loader } from "./ui.js?v=87d3199f";
 import { KANA } from "./kana-data.js?v=044e2dc0";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=7c65ed3b";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=35a0870d";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();

@@ -1,5 +1,5 @@
 // Telegram bot bilan bog'lanish: Mini App ichida avtomatik ulash, saytdan esa "Telegramga ulash" tugmasi
-import { ic } from "./icons.js?v=d0b6658f";
+import { ic } from "./icons.js?v=ef52a50b";
 import { doc, getDoc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import { t, addT } from "./i18n.js?v=42455904";
 
@@ -14,13 +14,13 @@ export const inTelegram = () => !!(TW() && TW().initData);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 addT({
-  uz: { tg_title: "Telegram bildirishnomalari", tg_desc: "Yangi xabarlar, do'stlik so'rovlari va kunlik eslatma (19:00) Telegram'ga keladi.",
+  uz: { tg_big: "Keng ekran", tg_small: "Kichik oyna", tg_title: "Telegram bildirishnomalari", tg_desc: "Yangi xabarlar, do'stlik so'rovlari va kunlik eslatma (19:00) Telegram'ga keladi.",
     tg_link: "Telegramga ulash", tg_linked: "Ulangan", tg_off: "O'chirilgan", tg_turn_on: "Yoqish", tg_turn_off: "O'chirish", tg_unlink: "Uzish",
     tg_wait: "Botda «Start» ni bosing — ulanish darhol tasdiqlanadi.", tg_open_bot: "Botni ochish" },
-  en: { tg_title: "Telegram notifications", tg_desc: "New messages, friend requests and a daily reminder (19:00) are sent to Telegram.",
+  en: { tg_big: "Full screen", tg_small: "Small window", tg_title: "Telegram notifications", tg_desc: "New messages, friend requests and a daily reminder (19:00) are sent to Telegram.",
     tg_link: "Connect Telegram", tg_linked: "Connected", tg_off: "Off", tg_turn_on: "Turn on", tg_turn_off: "Turn off", tg_unlink: "Disconnect",
     tg_wait: "Press «Start» in the bot — the connection is confirmed instantly.", tg_open_bot: "Open bot" },
-  ru: { tg_title: "Уведомления в Telegram", tg_desc: "Новые сообщения, запросы в друзья и ежедневное напоминание (19:00) приходят в Telegram.",
+  ru: { tg_big: "На весь экран", tg_small: "Маленькое окно", tg_title: "Уведомления в Telegram", tg_desc: "Новые сообщения, запросы в друзья и ежедневное напоминание (19:00) приходят в Telegram.",
     tg_link: "Подключить Telegram", tg_linked: "Подключено", tg_off: "Выключено", tg_turn_on: "Включить", tg_turn_off: "Выключить", tg_unlink: "Отключить",
     tg_wait: "Нажмите «Start» в боте — подключение подтвердится сразу.", tg_open_bot: "Открыть бота" },
 });
@@ -30,6 +30,27 @@ export function tgReady() {
   const w = TW(); if (!w || !w.initData) return;
   document.documentElement.classList.add("in-tg");
   try { w.ready(); w.expand(); } catch (e) {}
+  if (/^(tdesktop|macos|unigram|web|weba|webk)$/i.test(w.platform || "")) tgDesktop(w);
+}
+// Kompyuterdagi Telegram Mini App'ni telefon o'lchamidagi oynada ochadi: keng ekranga o'tkazamiz, tanlov eslab qolinadi
+function tgDesktop(w) {
+  const root = document.documentElement; root.classList.add("tg-pc");
+  const can = !!w.requestFullscreen && (!w.isVersionAtLeast || w.isVersionAtLeast("8.0"));
+  const b = document.createElement("button"); b.type = "button"; b.id = "tg-full"; b.className = "themesw";
+  const draw = () => { const on = !!w.isFullscreen, l = t(on ? "tg_small" : "tg_big"); b.innerHTML = ic(on ? "shrink" : "expand"); b.title = l; b.setAttribute("aria-label", l); root.classList.toggle("tg-full", on); };
+  const browser = () => { const u = location.origin + "/"; try { w.openLink(u); } catch (e) { window.open(u, "_blank"); } };
+  const big = () => { try { w.requestFullscreen(); } catch (e) { bad = true; } };
+  let bad = !can, mine = false;
+  b.onclick = () => {
+    if (bad) return browser();                      // eski Telegram: keng ko'rinish faqat brauzerda bor
+    mine = true; try { localStorage.setItem("tgFull", w.isFullscreen ? "0" : "1"); } catch (e) {}
+    if (w.isFullscreen) w.exitFullscreen(); else big();
+  };
+  try { w.onEvent("fullscreenChanged", draw); w.onEvent("fullscreenFailed", e => { if (e && e.error === "ALREADY_FULLSCREEN") return draw(); bad = true; if (mine) browser(); }); } catch (e) {}
+  const s = document.getElementById("hd-search"); s.after(b); draw();
+  document.getElementById("langsw").addEventListener("click", () => setTimeout(draw, 0));
+  let off = false; try { off = localStorage.getItem("tgFull") === "0"; } catch (e) {}
+  if (can && !off && !w.isFullscreen) big();
 }
 // Kirgandan keyin: initData ni yozamiz — bot imzoni tekshirib hisobni bog'laydi
 export async function tgAutoLink() {

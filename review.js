@@ -3,11 +3,11 @@ import { art, tint } from "./art.js?v=c97209e2";
 import { KANJI } from "./kanji-data.js?v=6cd21747";
 import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
 import { CMAP } from "./kana-data.js?v=044e2dc0";
-import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=7c65ed3b";
-import { kanaQ } from "./kanapage.js?v=a52a13e9";
+import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=35a0870d";
+import { kanaQ } from "./kanapage.js?v=90feb8f1";
 import { similarKanji, fakeKanjiReadings } from "./distract.js?v=4f706aba";
 import { dueList, nextDue } from "./srs.js?v=f4d8e9ee";
-import { addPractice } from "./daily.js?v=b4addafb";
+import { addPractice } from "./daily.js?v=078ab9f1";
 import { t, addT } from "./i18n.js?v=42455904";
 import { esc, shuffle } from "./ui.js?v=87d3199f";
 
