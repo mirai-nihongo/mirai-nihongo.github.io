@@ -94,3 +94,6 @@ Foto kattalashmaydi, asta yo`qoladi, o`rnida bo`lim nomi va kanjisi. Qolgan ekra
 - Sabab: GitHub Pages CDN `?v=` ga qaramaydi, chiqarishdan keyin ~10 daqiqa eski faylni yangi versiya deb berishi mumkin edi, service worker esa uni saqlab qolardi.
 - Endi brauzer `v/<nom>.<hash>.js|css` ni oladi (`python3 tools/version.py` yaratadi, `v/` ni qo'lda tahrirlamang). Oxirgi 8 ta chiqarish fayllari turadi.
 - index.html boshidagi skript: modul xatosida keshni tozalab bir marta qayta ochadi, 12 soniyada ochilmasa tugma chiqadi. `loading()` 9 soniyadan keyin «Qayta urinish» beradi.
+
+### v73: yopilish animatsiyasi
+Parda ichida kartochkaning nusxasi (`.zo-c`) turadi va oxirida asli bilan ustma-ust tushadi, almashish sezilmaydi. Animatsiya bosh sahifa chizilib boʻlgach boshlanadi.
