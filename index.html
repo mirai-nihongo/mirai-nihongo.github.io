@@ -2,10 +2,21 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8">
+<!--old src="app.js?v=83396d8a"-->
+<script>
+/* Sayt ochilmay qolsa: birinchi xatoda saqlangan fayllarni tozalab o'zi qayta ochadi, 12 soniyada ochilmasa tugma chiqadi */
+(function(){var L={uz:["Sayt ochilmadi","Internetni tekshiring yoki qayta oching. Natijalaringiz joyida.","Qayta ochish"],en:["The site did not open","Check your connection or reopen it. Your results are safe.","Reopen"],ru:["Сайт не открылся","Проверьте интернет или откройте заново. Ваши результаты на месте.","Открыть заново"]};
+function fix(){var go=function(){location.reload()},t=setTimeout(go,2500);try{Promise.all([window.caches?caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}):0,navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(function(r){return Promise.all(r.map(function(x){return x.unregister()}))}):0]).then(function(){clearTimeout(t);go()},go)}catch(e){go()}}
+function auto(){if(window.__ok||!navigator.onLine)return;try{if(+sessionStorage.getItem("fix")>Date.now()-6e4)return;sessionStorage.setItem("fix",Date.now())}catch(e){return}fix()}
+window.__fix=fix;
+addEventListener("error",function(e){var s=e.target&&e.target.tagName==="SCRIPT"&&e.target.type==="module";if(!window.__ok&&(s||/import|export|module/i.test(e.message||"")))auto()},true);
+setTimeout(function(){if(window.__ok)return;var a=document.getElementById("app");if(!a)return;var l="uz";try{l=localStorage.getItem("lang")||"uz"}catch(e){}var x=L[l]||L.uz;
+a.innerHTML='<div class="card narrow center"><h1></h1><p class="muted"></p><button type="button" class="btn primary"></button></div>';a.querySelector("h1").textContent=x[0];a.querySelector("p").textContent=x[1];var b=a.querySelector("button");b.textContent=x[2];b.onclick=function(){b.disabled=true;fix()}},12000)})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MIRAI 未来 — Japanese Learning Platform</title>
 <meta name="description" content="MIRAI — Learn Japanese. Build Your Mirai. Kanji, lug'at, gaplar va o'qib tushunish mashqlari.">
-<link rel="stylesheet" href="style.css?v=f5b17dba" fetchpriority="high">
+<link rel="stylesheet" href="v/style.dcb9600c.css" fetchpriority="high">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com">
@@ -29,49 +40,49 @@
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js" crossorigin fetchpriority="low">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js" crossorigin fetchpriority="low">
 <link rel="modulepreload" href="https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js" crossorigin fetchpriority="low">
-<link rel="modulepreload" href="app.js?v=f3921205" fetchpriority="low">
-<link rel="modulepreload" href="art.js?v=c97209e2" fetchpriority="low">
-<link rel="modulepreload" href="content-en.js?v=a7dba20a" fetchpriority="low">
-<link rel="modulepreload" href="content-ru.js?v=adeb5901" fetchpriority="low">
-<link rel="modulepreload" href="daily.js?v=078ab9f1" fetchpriority="low">
-<link rel="modulepreload" href="distract.js?v=4f706aba" fetchpriority="low">
-<link rel="modulepreload" href="drills.js?v=9c3b68d1" fetchpriority="low">
-<link rel="modulepreload" href="fav.js?v=13abdc7c" fetchpriority="low">
-<link rel="modulepreload" href="firebase-config.js?v=7cd8775a" fetchpriority="low">
-<link rel="modulepreload" href="friends.js?v=58d0589a" fetchpriority="low">
-<link rel="modulepreload" href="fx.js?v=2db7846f" fetchpriority="low">
-<link rel="modulepreload" href="grammar-data.js?v=46210d02" fetchpriority="low">
-<link rel="modulepreload" href="i18n.js?v=42455904" fetchpriority="low">
-<link rel="modulepreload" href="icons.js?v=ef52a50b" fetchpriority="low">
-<link rel="modulepreload" href="kana-data.js?v=044e2dc0" fetchpriority="low">
-<link rel="modulepreload" href="kana.js?v=3a73291e" fetchpriority="low">
-<link rel="modulepreload" href="kanapage.js?v=90feb8f1" fetchpriority="low">
-<link rel="modulepreload" href="kanji-data.js?v=6cd21747" fetchpriority="low">
-<link rel="modulepreload" href="learn.js?v=ac81d956" fetchpriority="low">
-<link rel="modulepreload" href="listen-data.js?v=7b07e2d5" fetchpriority="low">
-<link rel="modulepreload" href="live.js?v=74c8ad80" fetchpriority="low">
-<link rel="modulepreload" href="mod1.js?v=8c56c9b8" fetchpriority="low">
-<link rel="modulepreload" href="practice.js?v=35a0870d" fetchpriority="low">
-<link rel="modulepreload" href="pwa.js?v=a3c3e19b" fetchpriority="low">
-<link rel="modulepreload" href="reading-data.js?v=0de32016" fetchpriority="low">
-<link rel="modulepreload" href="reading.js?v=58afd97b" fetchpriority="low">
-<link rel="modulepreload" href="review.js?v=5e192db5" fetchpriority="low">
-<link rel="modulepreload" href="scoring.js?v=249f037d" fetchpriority="low">
-<link rel="modulepreload" href="search.js?v=bb28a67c" fetchpriority="low">
-<link rel="modulepreload" href="sentence-data.js?v=9111a773" fetchpriority="low">
-<link rel="modulepreload" href="sim-data.js?v=3a9deef5" fetchpriority="low">
-<link rel="modulepreload" href="social.js?v=58d0589a" fetchpriority="low">
-<link rel="modulepreload" href="srs.js?v=f4d8e9ee" fetchpriority="low">
-<link rel="modulepreload" href="stats.js?v=850b1ac2" fetchpriority="low">
-<link rel="modulepreload" href="talk.js?v=7be2ca50" fetchpriority="low">
-<link rel="modulepreload" href="tgbot.js?v=3b57705c" fetchpriority="low">
-<link rel="modulepreload" href="tree.js?v=f73943f5" fetchpriority="low">
-<link rel="modulepreload" href="ui.js?v=87d3199f" fetchpriority="low">
-<link rel="modulepreload" href="vocab-data.js?v=866ecc5e" fetchpriority="low">
-<link rel="modulepreload" href="write.js?v=e9fab24f" fetchpriority="low">
-<link rel="modulepreload" href="zoom.js?v=dd819f24" fetchpriority="low">
+<link rel="modulepreload" href="v/app.83396d8a.js" fetchpriority="low">
+<link rel="modulepreload" href="v/art.c97209e2.js" fetchpriority="low">
+<link rel="modulepreload" href="v/content-en.a7dba20a.js" fetchpriority="low">
+<link rel="modulepreload" href="v/content-ru.adeb5901.js" fetchpriority="low">
+<link rel="modulepreload" href="v/daily.078ab9f1.js" fetchpriority="low">
+<link rel="modulepreload" href="v/distract.4f706aba.js" fetchpriority="low">
+<link rel="modulepreload" href="v/drills.9c3b68d1.js" fetchpriority="low">
+<link rel="modulepreload" href="v/fav.13abdc7c.js" fetchpriority="low">
+<link rel="modulepreload" href="v/firebase-config.7cd8775a.js" fetchpriority="low">
+<link rel="modulepreload" href="v/friends.58d0589a.js" fetchpriority="low">
+<link rel="modulepreload" href="v/fx.2db7846f.js" fetchpriority="low">
+<link rel="modulepreload" href="v/grammar-data.46210d02.js" fetchpriority="low">
+<link rel="modulepreload" href="v/i18n.42455904.js" fetchpriority="low">
+<link rel="modulepreload" href="v/icons.ef52a50b.js" fetchpriority="low">
+<link rel="modulepreload" href="v/kana-data.044e2dc0.js" fetchpriority="low">
+<link rel="modulepreload" href="v/kana.3a73291e.js" fetchpriority="low">
+<link rel="modulepreload" href="v/kanapage.90feb8f1.js" fetchpriority="low">
+<link rel="modulepreload" href="v/kanji-data.6cd21747.js" fetchpriority="low">
+<link rel="modulepreload" href="v/learn.ac81d956.js" fetchpriority="low">
+<link rel="modulepreload" href="v/listen-data.7b07e2d5.js" fetchpriority="low">
+<link rel="modulepreload" href="v/live.74c8ad80.js" fetchpriority="low">
+<link rel="modulepreload" href="v/mod1.8c56c9b8.js" fetchpriority="low">
+<link rel="modulepreload" href="v/practice.35a0870d.js" fetchpriority="low">
+<link rel="modulepreload" href="v/pwa.a3c3e19b.js" fetchpriority="low">
+<link rel="modulepreload" href="v/reading-data.0de32016.js" fetchpriority="low">
+<link rel="modulepreload" href="v/reading.58afd97b.js" fetchpriority="low">
+<link rel="modulepreload" href="v/review.5e192db5.js" fetchpriority="low">
+<link rel="modulepreload" href="v/scoring.249f037d.js" fetchpriority="low">
+<link rel="modulepreload" href="v/search.bb28a67c.js" fetchpriority="low">
+<link rel="modulepreload" href="v/sentence-data.9111a773.js" fetchpriority="low">
+<link rel="modulepreload" href="v/sim-data.3a9deef5.js" fetchpriority="low">
+<link rel="modulepreload" href="v/social.58d0589a.js" fetchpriority="low">
+<link rel="modulepreload" href="v/srs.f4d8e9ee.js" fetchpriority="low">
+<link rel="modulepreload" href="v/stats.850b1ac2.js" fetchpriority="low">
+<link rel="modulepreload" href="v/talk.7be2ca50.js" fetchpriority="low">
+<link rel="modulepreload" href="v/tgbot.3b57705c.js" fetchpriority="low">
+<link rel="modulepreload" href="v/tree.f73943f5.js" fetchpriority="low">
+<link rel="modulepreload" href="v/ui.87d3199f.js" fetchpriority="low">
+<link rel="modulepreload" href="v/vocab-data.866ecc5e.js" fetchpriority="low">
+<link rel="modulepreload" href="v/write.e9fab24f.js" fetchpriority="low">
+<link rel="modulepreload" href="v/zoom.dd819f24.js" fetchpriority="low">
 <!--/pre-->
-<link rel="stylesheet" href="fonts.css?v=77f33fc2" media="print" onload="this.media='all'">
+<link rel="stylesheet" href="v/fonts.77f33fc2.css" media="print" onload="this.media='all'">
 </head>
 <body>
 <header class="top">
@@ -114,6 +125,6 @@ if(/tgWebApp/.test(h)||/tgWebApp/.test(location.search)){document.write('<script
 window.__tgGo=g;})();
 </script>
 <script>(function(){var h=location.hash,g=window.__tgGo;if(/tgWebApp/.test(h)||g){history.replaceState(null,"",location.pathname+"#"+(g&&/^\/[\w\/-]*$/.test(g)?g:"/"));}})();</script>
-<script type="module" src="app.js?v=f3921205"></script>
+<script type="module" src="v/app.83396d8a.js"></script>
 </body>
 </html>

@@ -2068,3 +2068,4 @@ main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);col
   .usermenu summary{padding:0 14px 0 7px}#um-name{gap:8px}#um-name .ava.xs{width:28px;height:28px;font-size:14px;margin:0}
   .sub .ln-top{display:none}
 }
+#slow-r{margin-top:14px}

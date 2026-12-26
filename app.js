@@ -2,7 +2,7 @@
 import { ic } from "./icons.js?v=ef52a50b";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js";
 import {
-  initializeAuth, indexedDBLocalPersistence, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
+  initializeAuth, connectAuthEmulator, onAuthStateChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword,
   signOut, updatePassword, reauthenticateWithCredential, EmailAuthProvider, deleteUser,
   browserLocalPersistence,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
@@ -66,7 +66,7 @@ const UNIT_IDS = {}; UNITS.forEach(u => UNIT_IDS[u] = KANJI.filter(k => k.u === 
 
 const fbApp = initializeApp(firebaseConfig);
 // Google oynasi bilan kirish yo'q: shuning uchun getAuth() yuklaydigan qo'shimcha iframe va skriptlarsiz
-const auth = initializeAuth(fbApp, { persistence: [browserLocalPersistence, indexedDBLocalPersistence] });
+const auth = initializeAuth(fbApp, { persistence: browserLocalPersistence });
 const db = getFirestore(fbApp);
 // Faqat dasturchi sinovi: localhost + localStorage.emu bo'lsa mahalliy Firebase emulyatoriga ulanadi
 if (location.hostname === "localhost" && localStorage.getItem("emu")) { connectAuthEmulator(auth, "http://127.0.0.1:9099", { disableWarnings: true }); connectFirestoreEmulator(db, "127.0.0.1", 8085); }
@@ -230,11 +230,11 @@ function parentOf(h) {
 $("#bk").onclick = () => { if ((app.querySelector("#quiz .opt.right,#quiz .opt.wrong") || !/^[^0-9]*0$/.test(($("#q-ok") || {}).textContent || "0") || !/^[^0-9]*0$/.test(($("#q-bad") || {}).textContent || "0")) && !confirm(t("r_leave"))) return; const p = parentOf(norm(location.hash)); if (trail[trail.length - 2] === p) history.back(); else location.hash = p.slice(1); };
 
 // ---------- Yangi versiya: ekranga qo'shilgan ilova fonda kunlab ochiq turadi va eskiligicha qoladi ----------
-const MYV = new URL(import.meta.url).search; let upAt = Date.now();
+const MYV = (import.meta.url.match(/app\.(\w+)\.js/) || [])[1] || ""; let upAt = Date.now();
 async function checkUpdate() {
   if (document.hidden || Date.now() - upAt < 2e4 || MYV.length < 4) return; upAt = Date.now();
   try {
-    const m = (await (await fetch("/?u=" + upAt, { cache: "no-store" })).text()).match(/src="app\.js(\?v=\w+)"/);
+    const m = (await (await fetch("/?u=" + upAt, { cache: "no-store" })).text()).match(/src="v\/app\.(\w+)\.js"/);
     if (!m || m[1] === MYV || sessionStorage.getItem("upv") === m[1]) return;
     if (/^#\/(quiz|\w?quiz|review\?go|trytest|live\/|talk|chat|write|tree|contact)/.test(location.hash) || document.querySelector(".modal:not([hidden])") || (document.activeElement && document.activeElement.matches("input,textarea"))) return;
     sessionStorage.setItem("upv", m[1]); location.reload();
@@ -277,9 +277,9 @@ addT({
 });
 
 addT({
-  uz: { off_h: "Internet yo'q", off_d: "Ulanishni tekshiring. Internet qaytsa, sahifa o'zi ochiladi.", off_r: "Qayta urinish" },
-  en: { off_h: "No internet", off_d: "Check your connection. The page will open by itself when you are back online.", off_r: "Try again" },
-  ru: { off_h: "Нет интернета", off_d: "Проверьте подключение. Когда связь вернётся, страница откроется сама.", off_r: "Попробовать снова" },
+  uz: { slow_d: "Javob kechikyapti. Kutishingiz yoki qayta urinishingiz mumkin.", off_h: "Internet yo'q", off_d: "Ulanishni tekshiring. Internet qaytsa, sahifa o'zi ochiladi.", off_r: "Qayta urinish" },
+  en: { slow_d: "The reply is taking long. You can wait or try again.", off_h: "No internet", off_d: "Check your connection. The page will open by itself when you are back online.", off_r: "Try again" },
+  ru: { slow_d: "Ответ задерживается. Подождите или попробуйте снова.", off_h: "Нет интернета", off_d: "Проверьте подключение. Когда связь вернётся, страница откроется сама.", off_r: "Попробовать снова" },
 });
 // Bir marta ochilgan fotolar qayta yaratilmaydi: sahifaga qaytilganda o'sha rasmning o'zi qo'yiladi, lip etmaydi
 const ART = new Map();
@@ -309,6 +309,7 @@ function page(html, active) {
   renderHeader(active);
   const f = flashMsg ? `<div class="flash ${flashMsg.cat}">${esc(flashMsg.m)}</div>` : "";
   flashMsg = null;
+  window.__ok = 1;
   keepArt();
   app.innerHTML = f + (S.profile ? mod1Banner(active) : "") + html;
   addEyes(app); heroArt(app); starTitle(app); reuseArt();
@@ -344,7 +345,10 @@ function addEyes(root) {
 // Yuklanish: avval tepada ingichka chiziq, faqat uzoqroq cho'zilsa torii animatsiyasi — sahifalar orasida miltillash bo'lmaydi
 const loading = () => {
   clearTimeout(loadT); document.documentElement.classList.add("busy");
-  loadT = setTimeout(() => { app.innerHTML = loader("", "ld-page"); scrollTo(0, 0); }, 450);
+  loadT = setTimeout(() => { app.innerHTML = loader("", "ld-page"); scrollTo(0, 0);
+    // Aloqa osilib qolsa cheksiz aylanmasin: tugma chiqadi, javob kelib qolsa sahifa baribir ochiladi
+    loadT = setTimeout(() => { const l = app.querySelector(".ld-page"); if (!l) return; l.insertAdjacentHTML("beforeend", `<div class="center"><p class="muted">${t("slow_d")}</p><button type="button" class="btn primary" id="slow-r">${t("off_r")}</button></div>`); $("#slow-r").onclick = () => location.reload(); }, 9000);
+  }, 450);
 };
 const errorPage = (msg, k = "無") => page(`<div class="card narrow center"><div class="big-kanji">${k}</div><p>${esc(msg)}</p><a class="btn" href="#/">${t("to_home")}</a></div>`);
 
