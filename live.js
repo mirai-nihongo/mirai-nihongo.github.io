@@ -13,7 +13,7 @@ import { VMAP, SMAP, jpText } from "./practice.js?v=77531d26";
 import { promptHTML, optText } from "./drills.js?v=92a7af53";
 import { t, addT } from "./i18n.js?v=42455904";
 import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=4f706aba";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=a9c9f085";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=e77834d4";
 
 let C;
 export function initLive(ctx) { C = ctx; }

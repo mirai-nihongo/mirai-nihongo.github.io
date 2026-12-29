@@ -23,13 +23,13 @@ import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } fr
 import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.js?v=249f037d";
 import { similarKanji, fakeKanjiReadings } from "./distract.js?v=4f706aba";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=a9c9f085";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=a9c9f085";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=5e0f447d";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.js?v=e77834d4";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.js?v=e77834d4";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.js?v=fbb7a49a";
 import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.js?v=2e720213";
 import * as fx from "./fx.js?v=2db7846f";
 import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.js?v=16f6659a";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=829b34b0";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.js?v=ac50b1ec";
 import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.js?v=a9fd9dee";
 import { initKana, viewKana, viewKanaQuiz } from "./kanapage.js?v=f6198d18";
 import { initWrite, viewWrite } from "./write.js?v=b055a2ca";
@@ -40,7 +40,7 @@ import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=a3c
 import { art, tint, heroArt } from "./art.js?v=c97209e2";
 import { zoomPage, zoomHold } from "./zoom.js?v=c6da9e1a";
 import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=c305de1a";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=831eff9f";
+import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=62dbef32";
 import { sheet, loader } from "./ui.js?v=87d3199f";
 import { KANA } from "./kana-data.js?v=044e2dc0";
 import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=77531d26";

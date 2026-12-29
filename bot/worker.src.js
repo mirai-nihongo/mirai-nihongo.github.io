@@ -1,7 +1,7 @@
 // MIRAI Telegram bot — Cloudflare Worker (bepul). Yashirin sozlama: BOT_TOKEN.
 // • /tg     — Telegram webhook: /start, /on, /stop, /help — bir zumda javob
 // • /ping   — sayt xabar/so'rov yuborganda chaqiradi: oflayn foydalanuvchiga darhol bildirishnoma
-// • cron    — har daqiqada: o'qilmagan xabarlar, do'stlik so'rovlari, Mini App ulanishlari, 19:00 eslatma
+// • cron    — har daqiqada: o'qilmagan xabarlar, do'stlik so'rovlari, Mini App ulanishlari, eslatmalar
 // • /talk   — ovozli suhbat uchun bir martalik ruxsatnoma (yashirin sozlama: GEMINI_KEY; yo'q bo'lsa bo'lim saytda ko'rinmaydi)
 // • /setup  — bir marta: webhook, menyu tugmasi, buyruqlarni o'rnatadi
 const API_KEY = "AIzaSyBTOHbFPMPa9v-y9WAW5qSF8ibftyscTK4", PROJECT = "kanji-dojo-a6cd7";
@@ -115,16 +115,18 @@ const WELCOME = `🌸 <b>MIRAI 未来</b> — yapon tilini o'rganish sayti botig
 
 • Pastdagi <b>MIRAI</b> tugmasi saytni shu yerning o'zida ochadi
 • Saytga kirsangiz, hisobingiz shu Telegram bilan avtomatik bog'lanadi
-• Shundan keyin yangi xabarlar, do'stlik so'rovlari va kunlik eslatmalar shu yerga keladi
+• Shundan keyin yangi xabarlar va do'stlik so'rovlari shu yerga keladi
+• Kunlik eslatma faqat siz ruxsat bersangiz keladi
 
 /eslatma — har kuni qaysi vaqtda eslatishimni o'zingiz tanlang ⏰
 /parol — parolni unutdingizmi? Tiklash kodi oling
-/stop — bildirishnomalarni o'chirish · /help — yordam`;
+/stop — hamma bildirishnomalarni o'chirish · /help — yordam`;
 
-async function linkUser(uid, from) {
+// was: avvalgi bog'lanish. Mini App har ochilganda qayta ulanadi, shunda /stop bekor bo'lib ketmasin
+async function linkUser(uid, from, was) {
   const u = await getDoc(`users/${uid}`);
   if (!u) return null;
-  await setDoc(`tgusers/${uid}`, { chat: from.id, tgName: [from.first_name, from.last_name].filter(Boolean).join(" "), on: true, at: Date.now() });
+  await setDoc(`tgusers/${uid}`, { chat: from.id, tgName: [from.first_name, from.last_name].filter(Boolean).join(" "), on: was && was.chat === from.id && was.on === false ? false : true, at: Date.now() });
   return u;
 }
 
@@ -289,8 +291,12 @@ async function onUpdate(up) {
   if (cmd === "/stop" || cmd === "/on") {
     const mine = (await list("tgusers")).filter(x => x.chat === m.chat.id);
     for (const x of mine) await setDoc(`tgusers/${x.id}`, { on: cmd === "/on" });
-    if (!mine.length) return send(m.chat.id, "Bu Telegram hali hech qaysi hisobga ulanmagan. Pastdagi tugma orqali saytga kiring — hisob avtomatik ulanadi.", [[appBtn("🌸 MIRAI ni ochish")]]);
-    return send(m.chat.id, cmd === "/on" ? "🔔 Bildirishnomalar yoqildi." : "🔕 Bildirishnomalar o'chirildi. Qayta yoqish: /on");
+    // Kunlik eslatma ham birga o'chadi; /on da avvalgi tanlangan vaqt qaytadi
+    const sub = (await getDoc(`botsubs/${m.chat.id}`)) || {}, had = sub.rem && sub.rem !== "off";
+    if (cmd === "/stop" && had) await setDoc(`botsubs/${m.chat.id}`, { rem: "off", next: null, was: sub.rem, force: false });
+    if (cmd === "/on" && sub.rem === "off" && sub.was) { await setRem(m.chat.id, sub.was); return send(m.chat.id, `🔔 Bildirishnomalar yoqildi. Kunlik eslatma: har kuni <b>${sub.was}</b> da.`, [OFF_ROW]); }
+    if (!mine.length && !(cmd === "/stop" && had)) return send(m.chat.id, "Bu Telegram hali hech qaysi hisobga ulanmagan. Pastdagi tugma orqali saytga kiring — hisob avtomatik ulanadi.", [[appBtn("🌸 MIRAI ni ochish")]]);
+    return send(m.chat.id, cmd === "/on" ? "🔔 Bildirishnomalar yoqildi." : "🔕 Hamma bildirishnomalar va kunlik eslatma o'chirildi. Qayta yoqish: /on");
   }
   return send(m.chat.id, `ℹ️ <b>Buyruqlar</b>\n/start — boshlash\n/eslatma — har kuni eslatish vaqtini tanlash\n/parol — parolni tiklash kodi olish\n/on — bildirishnomalarni yoqish\n/stop — o'chirish\n\nSaytni ochish uchun pastdagi tugmani bosing.`, [[appBtn("🌸 MIRAI ni ochish")]]);
 }
@@ -305,8 +311,8 @@ async function scan(instant) {
     if (!l.init) { if (now - (l.at || 0) > 3 * 3600e3) await delDoc(`tglink/${l.id}`); continue; }
     const fromU = await checkInit(l.init);
     if (fromU) {
-      const was = await getDoc(`tgusers/${l.uid}`), u = await linkUser(l.uid, fromU);
-      if (u && (!was || was.chat !== fromU.id)) await send(fromU.id, `✅ Hisobingiz ulandi: <b>${h(u.username)}</b>\nYangi xabarlar, do'stlik so'rovlari va kunlik eslatmalar shu yerga keladi. O'chirish: /stop`);
+      const was = await getDoc(`tgusers/${l.uid}`), u = await linkUser(l.uid, fromU, was);
+      if (u && (!was || was.chat !== fromU.id)) await send(fromU.id, `✅ Hisobingiz ulandi: <b>${h(u.username)}</b>\nYangi xabarlar va do'stlik so'rovlari shu yerga keladi. Kunlik eslatmani o'zingiz yoqasiz: /eslatma\nHammasini o'chirish: /stop`);
     }
     await delDoc(`tglink/${l.id}`);
   }
@@ -371,6 +377,8 @@ function nextAt(hm, after = Date.now()) {           // Toshkent vaqti bo'yicha k
   if (t <= after) t += 864e5;
   return t;
 }
+// Har bir eslatma ostida turadi: bir bosishda o'chadi yoki vaqti o'zgaradi
+const OFF_ROW = [{ text: "🔕 Eslatmani o'chirish", callback_data: "rem:off" }, { text: "⏰ Vaqti", callback_data: "rem:menu" }];
 const remKb = cur => [
   ...[REM_TIMES.slice(0, 3), REM_TIMES.slice(3, 6), REM_TIMES.slice(6)].map(row => row.map(x => ({ text: (x === cur ? "✅ " : "") + x, callback_data: "rem:" + x }))),
   [{ text: "✏️ Boshqa vaqt", callback_data: "rem:custom" }, { text: (cur === "off" ? "✅ " : "") + "🔕 O'chirish", callback_data: "rem:off" }],
@@ -380,12 +388,14 @@ async function remStatus(chat) {
   const cur = sub && sub.rem || "";
   const txt = cur === "off" ? "🔕 Kunlik eslatma o'chirilgan."
     : cur ? `⏰ Har kuni soat <b>${cur}</b> da eslataman (Toshkent vaqti).`
-    : "⏰ Hozircha vaqt tanlanmagan (saytga ulangan bo'lsangiz — odatiy 19:00).";
+    : "⏰ Hozircha vaqt tanlanmagan — kunlik eslatma yuborilmaydi.";
   return { cur, text: `${txt}\n\nQaysi vaqtda eslatay? Tugmani bosing yoki vaqtni yozing, masalan: <code>/eslatma 20:30</code>` };
 }
 async function setRem(chat, val) {
-  if (val === "off") await setDoc(`botsubs/${chat}`, { rem: "off", next: null });
-  else await setDoc(`botsubs/${chat}`, { rem: val, next: nextAt(val) });
+  if (val === "off") return setDoc(`botsubs/${chat}`, { rem: "off", next: null, was: "", force: false, asked: Date.now() });
+  // force: umumiy bildirishnoma o'chiq bo'lsa ham odam eslatmani o'zi alohida yoqqan
+  const mine = (await list("tgusers")).filter(x => String(x.chat) === String(chat));
+  await setDoc(`botsubs/${chat}`, { rem: val, next: nextAt(val), was: "", asked: Date.now(), blocked: false, force: mine.length > 0 && mine.every(x => x.on === false) });
 }
 async function onRem(chat, arg) {
   arg = (arg || "").trim().toLowerCase();
@@ -394,7 +404,7 @@ async function onRem(chat, arg) {
   const hm = parseHM(arg);
   if (!hm) return send(chat, "⚠️ Vaqtni tushunmadim. Shunday yozing: <code>/eslatma 20:30</code> yoki <code>/eslatma 8</code>");
   await setRem(chat, hm);
-  return send(chat, `✅ Tayyor! Har kuni soat <b>${hm}</b> da eslataman (Toshkent vaqti).\nO'zgartirish: /eslatma · O'chirish: <code>/eslatma off</code>`, [[appBtn("🎯 Hozir mashq qilish")]]);
+  return send(chat, `✅ Tayyor! Har kuni soat <b>${hm}</b> da eslataman (Toshkent vaqti).\nO'zgartirish: /eslatma · O'chirish: <code>/eslatma off</code>`, [[appBtn("🎯 Hozir mashq qilish")], OFF_ROW]);
 }
 async function onRemCallback(q) {
   const v = q.data.slice(4), chat = q.message.chat.id;
@@ -403,6 +413,8 @@ async function onRemCallback(q) {
     await tg("answerCallbackQuery", { callback_query_id: q.id });
     return send(chat, "✏️ Vaqtni yozing (soat:daqiqa), masalan: <code>20:45</code>");
   }
+  if (v === "menu") { await tg("answerCallbackQuery", { callback_query_id: q.id }); const st = await remStatus(chat); return send(chat, st.text, remKb(st.cur)); }
+  if (v !== "off" && !parseHM(v)) return tg("answerCallbackQuery", { callback_query_id: q.id });
   await setRem(chat, v);
   await tg("answerCallbackQuery", { callback_query_id: q.id, text: v === "off" ? "Eslatma o'chirildi" : `Har kuni ${v} da` });
   const st = await remStatus(chat);
@@ -431,34 +443,35 @@ async function dueReminders() {
     await setDoc(`botsubs/${d.id}`, { next: hm ? nextAt(hm, now) : null });
     if (!hm || d.blocked) continue;
     if (now - d.next > 6 * 3600e3) continue;            // juda eskirgan (bot uzoq ishlamagan) — o'tkazib yuboramiz
-    const mine = tus.filter(t => String(t.chat) === String(d.id)).map(t => users[t.id]).filter(Boolean);
+    const lk = tus.filter(t => String(t.chat) === String(d.id));
+    if (lk.length && lk.every(t => t.on === false) && !d.force) continue;      // saytda yoki /stop bilan o'chirilgan
+    const mine = lk.map(t => users[t.id]).filter(Boolean);
     const did = mine.some(u => u.lastDay === today), sk = streakMsg(mine);
     const r = await send(d.id, did
       ? `⏰ <b>Eslatma</b> — bugun allaqachon mashq qildingiz, zo'r! ✅\nYana 5 daqiqa takrorlab qo'ysangiz, yodda yaxshiroq qoladi.${sk}${kanjiMsg()}`
-      : `⏰ <b>Yapon tili vaqti!</b>\nKuniga 10 daqiqa ham katta natija beradi 💪${sk}${kanjiMsg()}`, [[appBtn("🎯 Mashq qilish")]]);
+      : `⏰ <b>Yapon tili vaqti!</b>\nKuniga 10 daqiqa ham katta natija beradi 💪${sk}${kanjiMsg()}`, [[appBtn("🎯 Mashq qilish")], OFF_ROW]);
     if (r && r.error_code === 403) await setDoc(`botsubs/${d.id}`, { blocked: true, next: null });
   }
 }
 
-// 3) kunlik eslatma — 19:00 dan keyin, kuniga bir marta (o'z vaqtini tanlaganlar bundan mustasno)
+// 3) Ruxsat so'rash: 19:00 dan keyin, har kishidan BIR marta. «Ha» demagan odamga kunlik eslatma yuborilmaydi.
+// Bepul Worker bir ishga tushishda 50 tagacha so'rov yubora oladi, shuning uchun har daqiqada 12 kishidan.
 async function daily() {
   const today = tashDay(), hour = new Date(Date.now() + TZ_OFF).getUTCHours();
   if (hour < REMIND_HOUR) return;
   await login();
   const meta = await getDoc("botmeta/daily");
   if (meta && meta.day === today) return;
-  await setDoc("botmeta/daily", { day: today });
-  const tus = (await list("tgusers")).filter(t => t.on && t.chat);
-  if (!tus.length) return;
-  const users = await getMany("users", tus.map(t => t.id));
-  const subs = await getMany("botsubs", tus.map(t => String(t.chat)));
-  const k = KJ[Math.floor((Date.now() + TZ_OFF) / 864e5) % KJ.length];
-  for (const t of tus) {
-    const u = users[t.id]; if (!u || u.lastDay === today) continue;
-    if (subs[String(t.chat)] && subs[String(t.chat)].rem) continue;   // o'z vaqtini tanlagan (yoki o'chirgan)
-    await send(t.chat, `🌙 <b>Bugun hali mashq qilmadingiz!</b>\nKuniga 10 daqiqa ham katta natija beradi 💪${streakMsg([u])}\n\n📖 <b>Kunning kanjisi: ${h(k[0])}</b> — ${h(k[1])}\n音: ${h(k[2] || "—")}　訓: ${h(k[3] || "—")}\n${k[4] ? `Misol: ${h(k[4])}（${h(k[5])}）— ${h(k[6])}` : ""}`,
-      [[appBtn("🎯 Mashq qilish")]]);
+  const chats = [...new Set((await list("tgusers")).filter(t => t.on && t.chat).map(t => String(t.chat)))];
+  const subs = chats.length ? await getMany("botsubs", chats) : {};
+  const wait = chats.filter(c => { const s = subs[c]; return !(s && (s.rem || s.asked || s.blocked)); });
+  for (const c of wait.slice(0, 12)) {
+    await setDoc(`botsubs/${c}`, { asked: Date.now() });      // avval belgilanadi: xato bo'lsa ham qayta-qayta so'ralmaydi
+    const r = await send(c, "⏰ <b>Har kuni mashqni eslatib turaymi?</b>\n\nKuniga bitta xabar: kunning kanjisi va ketma-ket kunlaringiz bilan. Ruxsat bermasangiz, yuborilmaydi.\nKeyin istalgan payt o'chirish yoki vaqtini o'zgartirish mumkin: /eslatma",
+      [[{ text: "✅ Ha, har kuni 19:00 da", callback_data: "rem:19:00" }], [{ text: "🕐 Boshqa vaqt", callback_data: "rem:menu" }, { text: "Yo'q, kerak emas", callback_data: "rem:off" }]]);
+    if (r && r.error_code === 403) await setDoc(`botsubs/${c}`, { blocked: true });
   }
+  if (wait.length <= 12) await setDoc("botmeta/daily", { day: today });
 }
 
 async function setup(origin) {

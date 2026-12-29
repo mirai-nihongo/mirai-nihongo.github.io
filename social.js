@@ -6,7 +6,7 @@ import {
 } from "./fs.js?v=17be232d";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import { t, addT } from "./i18n.js?v=42455904";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=a9c9f085";
+import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=e77834d4";
 
 let C;
 export function initSocial(ctx) { C = ctx; }

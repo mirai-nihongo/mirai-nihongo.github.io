@@ -14,13 +14,13 @@ export const inTelegram = () => !!(TW() && TW().initData);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 addT({
-  uz: { tg_big: "Keng ekran", tg_small: "Kichik oyna", tg_title: "Telegram bildirishnomalari", tg_desc: "Yangi xabarlar, do'stlik so'rovlari va kunlik eslatma (19:00) Telegram'ga keladi.",
+  uz: { tg_big: "Keng ekran", tg_small: "Kichik oyna", tg_title: "Telegram bildirishnomalari", tg_desc: "Yangi xabarlar va do'stlik so'rovlari Telegram'ga keladi. Kunlik eslatmani botda o'zingiz yoqasiz yoki o'chirasiz: /eslatma",
     tg_link: "Telegramga ulash", tg_linked: "Ulangan", tg_off: "O'chirilgan", tg_turn_on: "Yoqish", tg_turn_off: "O'chirish", tg_unlink: "Uzish",
     tg_wait: "Botda «Start» ni bosing — ulanish darhol tasdiqlanadi.", tg_open_bot: "Botni ochish" },
-  en: { tg_big: "Full screen", tg_small: "Small window", tg_title: "Telegram notifications", tg_desc: "New messages, friend requests and a daily reminder (19:00) are sent to Telegram.",
+  en: { tg_big: "Full screen", tg_small: "Small window", tg_title: "Telegram notifications", tg_desc: "New messages and friend requests are sent to Telegram. You turn the daily reminder on or off yourself in the bot: /eslatma",
     tg_link: "Connect Telegram", tg_linked: "Connected", tg_off: "Off", tg_turn_on: "Turn on", tg_turn_off: "Turn off", tg_unlink: "Disconnect",
     tg_wait: "Press «Start» in the bot — the connection is confirmed instantly.", tg_open_bot: "Open bot" },
-  ru: { tg_big: "На весь экран", tg_small: "Маленькое окно", tg_title: "Уведомления в Telegram", tg_desc: "Новые сообщения, запросы в друзья и ежедневное напоминание (19:00) приходят в Telegram.",
+  ru: { tg_big: "На весь экран", tg_small: "Маленькое окно", tg_title: "Уведомления в Telegram", tg_desc: "Новые сообщения и запросы в друзья приходят в Telegram. Ежедневное напоминание вы включаете и выключаете сами в боте: /eslatma",
     tg_link: "Подключить Telegram", tg_linked: "Подключено", tg_off: "Выключено", tg_turn_on: "Включить", tg_turn_off: "Выключить", tg_unlink: "Отключить",
     tg_wait: "Нажмите «Start» в боте — подключение подтвердится сразу.", tg_open_bot: "Открыть бота" },
 });

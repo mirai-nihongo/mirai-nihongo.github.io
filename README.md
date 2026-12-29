@@ -104,3 +104,8 @@ Parda ichida kartochkaning nusxasi (`.zo-c`) turadi va oxirida asli bilan ustma-
 - Ochilishda yozish ishlari kutilmaydi (`atMost`). Profil kelmasa login emas, «Qayta urinish» chiqadi.
 - Xabardagi kod: F fayllar, A kirish serveri, P profil, S statistika, H sahifa.
 - Sinov: osilib qolishni sun'iy yasash (Listen/Write kanali, accounts:lookup).
+
+### v75: kunlik eslatma faqat ruxsat bilan (bot)
+- Soat 19:00 dan keyin bot har kishidan bir marta so'raydi (`botsubs.asked`). «Ha» demagan odamga kunlik eslatma yuborilmaydi.
+- Har eslatma ostida «Eslatmani o'chirish» va «Vaqti» tugmalari. `/stop` eslatmani ham o'chiradi (`was` da vaqti saqlanadi, `/on` qaytaradi), Mini App'ga qayta kirish `/stop` ni bekor qilmaydi.
+- `bot/worker.js` = `worker.src.js` + `const KJ` ro'yxati. O'zgartirgach Cloudflare'ga qayta qo'ying.
