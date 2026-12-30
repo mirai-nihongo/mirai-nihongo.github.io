@@ -219,11 +219,21 @@ async function audience() {          // botni boshlaganlar + saytga ulanganlar (
 const ADMIN_HELP = `🛡 <b>Admin buyruqlari</b>
 /yangilik matn — hammaga yangilik yuborish
 yoki: rasm/video/matnni botga yuboring va unga <b>javob</b> (reply) qilib /yangilik yozing — aynan o'sha xabar tarqatiladi
-/stat — obunachilar soni`;
+/stat — obunachilar soni
+/obunachilar — ularning ro'yxati (ismi, saytdagi logini, eslatma vaqti)`;
 async function onAdmin(m, cmd) {
   if (cmd === "/stat") {
     const [subs, tus] = await Promise.all([list("botsubs"), list("tgusers")]);
     return send(m.chat.id, `📊 Botni boshlaganlar: <b>${subs.length}</b> (bloklagan: ${subs.filter(x => x.blocked).length})\nSaytga ulanganlar: <b>${tus.length}</b> (bildirishnoma yoqilgan: ${tus.filter(t => t.on).length})\nYangilik oladiganlar: <b>${(await audience()).length}</b>`);
+  }
+  if (cmd === "/obunachilar") {
+    const [subs, tus] = await Promise.all([list("botsubs"), list("tgusers")]), us = await getMany("users", tus.map(t => t.id));
+    const rows = subs.sort((a, b) => (b.at || 0) - (a.at || 0)).map((x, i) => {
+      const mine = tus.filter(t => String(t.chat) === String(x.id)), site = mine.map(t => us[t.id] && us[t.id].username).filter(Boolean);
+      return `${i + 1}. <a href="tg://user?id=${x.id}">${h(x.name || "Ismsiz")}</a>${x.user ? " @" + h(x.user) : ""}\n     ${site.length ? "🌸 " + h(site.join(", ")) : "saytga ulanmagan"} · ${x.blocked ? "🚫 bloklagan" : mine.length && mine.every(t => !t.on) ? "🔕 o'chirgan" : x.rem && x.rem !== "off" ? "⏰ " + h(x.rem) : "eslatmasiz"}`;
+    });
+    for (let i = 0; i < rows.length || !i; i += 25) await send(m.chat.id, `👥 <b>Obunachilar</b> (${rows.length})\n\n${rows.slice(i, i + 25).join("\n") || "Hali hech kim yo'q"}`);
+    return;
   }
   // /yangilik
   const text = m.text.replace(/^\/yangilik(@\w+)?\s*/, "").trim();
@@ -272,7 +282,7 @@ async function onUpdate(up) {
     if (sub && sub.await === "parol") { await setDoc(`botsubs/${m.chat.id}`, { await: "" }); return onParol(m, cmd); }
     if (sub && sub.await === "rem") { await setDoc(`botsubs/${m.chat.id}`, { await: "" }); return onRem(m.chat.id, m.text.trim()); }
   }
-  if (["/yangilik", "/stat", "/admin"].includes(cmd.replace(/@\w+$/, ""))) {
+  if (["/yangilik", "/stat", "/obunachilar", "/admin"].includes(cmd.replace(/@\w+$/, ""))) {
     if (!(await isAdminChat(m.chat.id))) return send(m.chat.id, "Bu buyruq faqat admin uchun.");
     return cmd.startsWith("/admin") ? send(m.chat.id, ADMIN_HELP) : onAdmin(m, cmd.replace(/@\w+$/, ""));
   }
