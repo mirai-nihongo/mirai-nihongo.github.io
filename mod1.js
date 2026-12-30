@@ -1,10 +1,10 @@
 // MOD 1 — vaqtinchalik grammatika ishi (16 savol × 0.5 ball). Olib tashlash uchun: MOD1_ON = false.
-import { addPractice } from "./daily.js?v=a9fd9dee";
-import { doc, getDoc, setDoc, collection, writeBatch } from "./fs.js?v=17be232d";
-import { t, addT } from "./i18n.js?v=42455904";
-import { attachKana, normJP, toHira } from "./kana.js?v=3a73291e";
+import { addPractice } from "./daily.js?v=42e3411f";
+import { doc, getDoc, setDoc, collection, commitSafe } from "./fs.js?v=bad7808f";
+import { t, addT } from "./i18n.js?v=e1123362";
+import { attachKana, normJP, toHira } from "./kana.js?v=b3afe61c";
 import { attemptPoints } from "./scoring.js?v=249f037d";
-import { kindUpd, kindLocal } from "./stats.js?v=7f18e014";
+import { kindUpd, kindLocal } from "./stats.js?v=96763e4e";
 
 export const MOD1_ON = false;
 let C;
@@ -143,13 +143,13 @@ async function save(answers, correct, duration, score, best) {
   try { const s = await getDoc(mref); if (s.exists()) st = s.data().k || {}; } catch (e) {}
   const pts = attemptPoints({ kind: "gram", answers, opts: 0 }, k => st[k] || 0);
   answers.forEach(a => { st[a.k] = a.ok ? (st[a.k] || 0) + 1 : 0; });
-  const p = C.S.profile, b = writeBatch(C.db);
-  b.set(doc(collection(C.db, "users", uid, "attempts")), { kind: "gram", createdAt: now, mode: "mod1", units: [], opts: 0,
-    total: answers.length, correct, duration, review: false, answers, pts });
-  b.set(mref, { k: st, best: Math.max(score, best || 0) });
+  const p = C.S.profile, aref = doc(collection(C.db, "users", uid, "attempts")), ops = [];
+  ops.push(["set", aref, { kind: "gram", createdAt: now, mode: "mod1", units: [], opts: 0,
+    total: answers.length, correct, duration, review: false, answers, pts }]);
+  ops.push(["set", mref, { k: st, best: Math.max(score, best || 0) }]);
   const upd = { attempts: (p.attempts || 0) + 1, total: (p.total || 0) + answers.length, correct: (p.correct || 0) + correct, lastSeen: now };
-  b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd("gram", answers.length, correct, pts) });
-  await b.commit();
+  ops.push(["update", doc(C.db, "users", uid), { ...upd, ...kindUpd("gram", answers.length, correct, pts) }]);
+  await commitSafe(C.db, ops, aref);
   Object.assign(p, upd); kindLocal(p, "gram", answers.length, correct, pts);
   await addPractice(answers.length);
 }

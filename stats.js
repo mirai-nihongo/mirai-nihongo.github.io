@@ -1,6 +1,6 @@
 // Foydalanuvchi faolligi: bo'limlar bo'yicha testlar (kinds), saytda o'tkazilgan vaqt, faol kunlar.
 // Bu maydonlar users/{uid} hujjatida turadi — reyting (liderlar) shulardan tuziladi.
-import { doc, getDocs, collection, updateDoc, increment } from "./fs.js?v=17be232d";
+import { doc, getDocs, collection, updateDoc, increment } from "./fs.js?v=bad7808f";
 import { SCORE_V, recomputeAll } from "./scoring.js?v=249f037d";
 
 export const KINDS = ["kanji", "vocab", "sent", "read"];

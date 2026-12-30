@@ -1,13 +1,13 @@
 // O'qib tushunish (読解) bo'limi: matnlar ro'yxati, vaqtli test, natija (gapma-gap tarjima bilan).
 import { loader } from "./ui.js?v=87d3199f";
 import { ic } from "./icons.js?v=ef52a50b";
-import { doc, getDoc, collection, writeBatch } from "./fs.js?v=17be232d";
+import { doc, getDoc, atMost, commitSafe, saveLater, obKeep, obDone, obFail } from "./fs.js?v=bad7808f";
 import { READINGS, RMAP, qCount } from "./reading-data.js?v=0de32016";
 import { KANJI } from "./kanji-data.js?v=6cd21747";
-import { t, LANG } from "./i18n.js?v=42455904";
-import { kindUpd, kindLocal } from "./stats.js?v=7f18e014";
+import { t, LANG } from "./i18n.js?v=e1123362";
+import { kindUpd, kindLocal } from "./stats.js?v=96763e4e";
 import { attemptPoints } from "./scoring.js?v=249f037d";
-import { addPractice } from "./daily.js?v=a9fd9dee";
+import { addPractice } from "./daily.js?v=42e3411f";
 
 let C;
 export function initReading(ctx) { C = ctx; }
@@ -263,7 +263,7 @@ export function viewReadQuiz(params) {
         C.go(`#/result/${C.S.user.uid}/${aid}`);
       } catch (e) {
         console.error(e);
-        $("#saving").innerHTML = `<p>${t("save_failed")}: ${esc(e.message)}</p><button class="btn primary" id="retry">${t("retry")}</button>`;
+        $("#saving").innerHTML = `<p>${t(saveLater(e) ? "save_later" : "save_failed")}${saveLater(e) ? "" : ": " + esc(e.message)}</p><button class="btn primary" id="retry">${t("retry")}</button>`;
         $("#retry").onclick = save;
       }
     };
@@ -272,8 +272,12 @@ export function viewReadQuiz(params) {
   C.setCleanup(() => { clearInterval(timer); try { speechSynthesis.cancel(); } catch (e) {} });
 }
 
-async function saveRead({ ids, tl, exam, timeout, duration, answers }) {
-  const uid = C.S.user.uid, now = Date.now(), p = C.S.profile;
+export async function saveRead(x, re) {
+  const rec = obKeep(C.S.user.uid, "read", x, x.answers, re);
+  try { const id = await saveReadNow(x, rec); obDone(rec); return id; } catch (e) { obFail(rec); throw e; }
+}
+async function saveReadNow({ ids, tl, exam, timeout, duration, answers }, rec) {
+  const uid = C.S.user.uid, now = rec.at, p = C.S.profile;
   const rs = await loadRstats();
   ids.forEach(id => {
     const mine = answers.filter(a => a.k.startsWith(id + ":"));
@@ -283,16 +287,16 @@ async function saveRead({ ids, tl, exam, timeout, duration, answers }) {
   });
   const correct = answers.filter(a => a.ok).length;
   const pts = attemptPoints({ kind: "read", answers, tl });
-  const aref = doc(collection(C.db, "users", uid, "attempts"));
-  const b = writeBatch(C.db);
-  b.set(aref, { kind: "read", createdAt: now, mode: exam ? "exam" : "one", units: [], texts: ids, opts: `${tl}′`, tl, timeout: !!timeout,
-    total: answers.length, correct, duration, review: false, answers, pts });
-  b.set(doc(C.db, "users", uid, "meta", "rstats"), { k: rs });
+  const aref = doc(C.db, "users", uid, "attempts", rec.id);
+  const ops = [];
+  ops.push(["set", aref, { kind: "read", createdAt: now, mode: exam ? "exam" : "one", units: [], texts: ids, opts: `${tl}′`, tl, timeout: !!timeout,
+    total: answers.length, correct, duration, review: false, answers, pts }]);
+  ops.push(["set", doc(C.db, "users", uid, "meta", "rstats"), { k: rs }]);
   const upd = { attempts: (p.attempts || 0) + 1, total: (p.total || 0) + answers.length, correct: (p.correct || 0) + correct, lastSeen: now };
-  b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd("read", answers.length, correct, pts) });
-  await b.commit();
+  ops.push(["update", doc(C.db, "users", uid), { ...upd, ...kindUpd("read", answers.length, correct, pts) }]);
+  await commitSafe(C.db, ops, aref);
   Object.assign(C.S.profile, upd); kindLocal(C.S.profile, "read", answers.length, correct, pts);
-  await addPractice(answers.length);
+  if (Date.now() - rec.at < 432e5) await atMost(addPractice(answers.length), 4000);
   return aref.id;
 }
 

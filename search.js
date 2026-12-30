@@ -5,9 +5,9 @@ import { VOCAB } from "./vocab-data.js?v=866ecc5e";
 import { SENTENCES, GRAMMAR } from "./sentence-data.js?v=9111a773";
 import { CONTENT_EN } from "./content-en.js?v=a7dba20a";
 import { CONTENT_RU } from "./content-ru.js?v=adeb5901";
-import { romajiToKana, toHira } from "./kana.js?v=3a73291e";
-import { jpText } from "./practice.js?v=77531d26";
-import { t, addT } from "./i18n.js?v=42455904";
+import { romajiToKana, toHira } from "./kana.js?v=b3afe61c";
+import { jpText } from "./practice.js?v=55d05dc6";
+import { t, addT } from "./i18n.js?v=e1123362";
 import { esc } from "./ui.js?v=87d3199f";
 
 let C;

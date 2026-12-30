@@ -112,3 +112,8 @@ Parda ichida kartochkaning nusxasi (`.zo-c`) turadi va oxirida asli bilan ustma-
 
 ### v76: admin panelda ovozli suhbat statistikasi
 - `adminTalk` (talk.js): `users/{uid}/meta/talk` dan o'qiydi. Yangi maydonlar: `ln` (mavzu bo'yicha soni, l0 = aralash), `dy` (kun bo'yicha soniya va soni). Suhbat matni va ovozi saqlanmaydi.
+
+### v77: natija yo'qolmaydi
+- Sabab: yozish kanali (Write/channel) qotgan telefonda `batch.commit()` tugamasdi, «Natija saqlanmoqda…» da qolib, sahifa yopilsa natija yo'qolardi.
+- `commitSafe` / `putDoc` (fs.js): avval firestore-lite (HTTP), muddat bilan 2 urinish, keyin SDK. Test natijalarini `writeBatch` bilan yozmang.
+- Navbat: natija avval `localStorage.obx` ga, bazaga tushgach o'chadi. `flushOutbox` (app.js) kirishda, internet qaytganda, ilovaga qaytganda yuboradi. Attempt id oldindan beriladi, qoidalar uni qayta yozishga ruxsat bermaydi, shuning uchun ikki marta hisoblanmaydi.

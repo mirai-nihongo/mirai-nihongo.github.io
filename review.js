@@ -3,12 +3,12 @@ import { art, tint } from "./art.js?v=c97209e2";
 import { KANJI } from "./kanji-data.js?v=6cd21747";
 import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
 import { CMAP } from "./kana-data.js?v=044e2dc0";
-import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=77531d26";
-import { kanaQ } from "./kanapage.js?v=f6198d18";
+import { VMAP, vocabMaker, runQuiz, registerKind, loadStats, saveAttempt } from "./practice.js?v=55d05dc6";
+import { kanaQ } from "./kanapage.js?v=7e7c1054";
 import { similarKanji, fakeKanjiReadings } from "./distract.js?v=4f706aba";
 import { dueList, nextDue } from "./srs.js?v=f4d8e9ee";
-import { addPractice } from "./daily.js?v=a9fd9dee";
-import { t, addT } from "./i18n.js?v=42455904";
+import { addPractice } from "./daily.js?v=42e3411f";
+import { t, addT } from "./i18n.js?v=e1123362";
 import { esc, shuffle } from "./ui.js?v=87d3199f";
 
 let C;
@@ -87,14 +87,17 @@ function setup(list) {
     try { localStorage.setItem("rvConf", JSON.stringify({ n, off: KINDS.map(x => x[0]).filter(k => cnt(k) && !on.includes(k)) })); } catch (er) {}
     location.hash = "#/review?go=1"; };
 }
+const DONE = new WeakMap();   // natija -> saqlangan bo'limlar (qayta urinishda ikki marta yozilmasin)
 async function saveReview(results, dur) {
   const kinds = [...new Set(results.map(r => r.kd))];
+  const done = DONE.get(results) || {}; DONE.set(results, done);
   for (const kd of kinds) {
-    const rs = results.filter(r => r.kd === kd).map(({ kd: _, ...r }) => r), d = Math.round(dur * rs.length / results.length);
+    const pt = done[kd] || (done[kd] = { rs: results.filter(r => r.kd === kd).map(({ kd: _, ...r }) => r) }); if (pt.ok) continue;
+    const rs = pt.rs, d = Math.round(dur * rs.length / results.length);
     const cfg = { mode: "srs", units: [], lessons: [], opts: 6, review: true, noDaily: true };
-    await (kd === "kanji" ? C.saveKanji(cfg, rs, d) : saveAttempt(kd, cfg, rs, d));
+    await (kd === "kanji" ? C.saveKanji(cfg, rs, d) : saveAttempt(kd, cfg, rs, d)); pt.ok = 1;
   }
-  await addPractice(results.length);
+  await Promise.race([addPractice(results.length), new Promise(r => setTimeout(r, 4000))]);
   const ok = results.filter(r => r.ok).length;
   const name = r => r.kd === "kanji" ? [KMAP[r.k].k, KMAP[r.k].m] : r.kd === "vocab" ? [VMAP[r.k].kana, VMAP[r.k].uz] : [r.k, CMAP[r.k].r];
   try { sessionStorage.setItem("rvLast", JSON.stringify({ ok, n: results.length, p: Math.round(100 * ok / results.length), bad: results.filter(r => !r.ok).map(name) })); } catch (e) {}

@@ -1,10 +1,10 @@
 // Yozish (書く): chiziqlar tartibini ko'rsatish va barmoq/sichqoncha bilan chizdirib tekshirish.
 import { ic } from "./icons.js?v=ef52a50b";
-import { doc, getDoc, setDoc } from "./fs.js?v=17be232d";
+import { doc, getDoc, putDoc } from "./fs.js?v=bad7808f";
 import { KANJI } from "./kanji-data.js?v=6cd21747";
 import { TABLE, CMAP, sndOf } from "./kana-data.js?v=044e2dc0";
-import { t, addT } from "./i18n.js?v=42455904";
-import { addPractice } from "./daily.js?v=a9fd9dee";
+import { t, addT } from "./i18n.js?v=e1123362";
+import { addPractice } from "./daily.js?v=42e3411f";
 import { sheet, esc, shuffle, playFile } from "./ui.js?v=87d3199f";
 import { slide } from "./fx.js?v=2db7846f";
 
@@ -123,7 +123,7 @@ async function loadW() {
 async function note(ch, bad) { const w = await loadW(), s = w[ch] || (w[ch] = { n: 0, ok: 0 }); s.n++; if (!bad) s.ok++; s.t = Date.now(); dirty++; }
 async function flush() {
   if (!dirty || !C.S.user) return; const n = dirty; dirty = 0;
-  try { await setDoc(doc(C.db, "users", C.S.user.uid, "meta", "wstats"), { k: W }); await addPractice(n); } catch (e) { console.warn("wstats", e); }
+  try { await putDoc(doc(C.db, "users", C.S.user.uid, "meta", "wstats"), { k: W }); await addPractice(n); } catch (e) { console.warn("wstats", e); }
 }
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
 

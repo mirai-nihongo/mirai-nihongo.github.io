@@ -3,10 +3,10 @@ import { ic } from "./icons.js?v=ef52a50b";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, writeBatch,
   serverTimestamp, Timestamp, addDoc, orderBy,
-} from "./fs.js?v=17be232d";
+} from "./fs.js?v=bad7808f";
 import { createUserWithEmailAndPassword, deleteUser } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
-import { t, addT } from "./i18n.js?v=42455904";
-import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=e77834d4";
+import { t, addT } from "./i18n.js?v=e1123362";
+import { friendState, addFriend, acceptFriend, removeFriend, openChat, isMainAdmin } from "./friends.js?v=a878badf";
 
 let C;
 export function initSocial(ctx) { C = ctx; }

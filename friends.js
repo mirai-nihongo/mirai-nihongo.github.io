@@ -4,11 +4,11 @@ import { ic } from "./icons.js?v=ef52a50b";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc, collection, query, where, onSnapshot, orderBy, limit, limitToLast,
   addDoc, writeBatch,
-} from "./fs.js?v=17be232d";
-import { t, addT } from "./i18n.js?v=42455904";
+} from "./fs.js?v=bad7808f";
+import { t, addT } from "./i18n.js?v=e1123362";
 import { art } from "./art.js?v=c97209e2";
-import { botPing } from "./tgbot.js?v=fbb7a49a";
-import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=e77834d4";
+import { botPing } from "./tgbot.js?v=d43ab242";
+import { avaHTML, dotHTML, isOnline, statusText, agoText } from "./social.js?v=a878badf";
 
 let C;
 export function initFriends(ctx) { C = ctx; }

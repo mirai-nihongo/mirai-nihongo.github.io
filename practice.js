@@ -3,17 +3,17 @@ import { loader } from "./ui.js?v=87d3199f";
 import { ic, icT } from "./icons.js?v=ef52a50b";
 import * as fx from "./fx.js?v=2db7846f";
 import {
-  doc, getDoc, collection, writeBatch,
-} from "./fs.js?v=17be232d";
+  doc, getDoc, collection, atMost, commitSafe, saveLater, obKeep, obDone, obFail,
+} from "./fs.js?v=bad7808f";
 import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
 import { SENTENCES, GRAMMAR, SENT_LESSONS } from "./sentence-data.js?v=9111a773";
-import { attachKana, normJP, toHira } from "./kana.js?v=3a73291e";
-import { t } from "./i18n.js?v=42455904";
+import { attachKana, normJP, toHira } from "./kana.js?v=b3afe61c";
+import { t } from "./i18n.js?v=e1123362";
 import { attemptPoints } from "./scoring.js?v=249f037d";
 import { similarVocab, fakeVocabReadings, similarSentences, sentenceVariants } from "./distract.js?v=4f706aba";
-import { kindUpd, kindLocal } from "./stats.js?v=7f18e014";
+import { kindUpd, kindLocal } from "./stats.js?v=96763e4e";
 import { srsUpd } from "./srs.js?v=f4d8e9ee";
-import { addPractice } from "./daily.js?v=a9fd9dee";
+import { addPractice } from "./daily.js?v=42e3411f";
 
 let C; // app.js dan beriladigan yordamchilar
 export function initPractice(ctx) { C = ctx; }
@@ -112,23 +112,27 @@ function saveGuest(kind, results) {
   try { localStorage.setItem(guestKey(kind), JSON.stringify(st)); } catch (e) {}
   return `#/try?ok=${results.filter(a => a.ok).length}&n=${results.length}`;
 }
-export async function saveAttempt(kind, cfg, results, duration) {
-  const uid = C.S.user.uid, now = Date.now();
+export async function saveAttempt(kind, cfg, results, duration, re) {
+  const rec = obKeep(C.S.user.uid, kind, { cfg, results, duration }, results, re);
+  try { const id = await saveNow(kind, cfg, results, duration, rec); obDone(rec); return id; } catch (e) { obFail(rec); throw e; }
+}
+async function saveNow(kind, cfg, results, duration, rec) {
+  const uid = C.S.user.uid, now = rec.at;
   const stats = await loadStats(kind);
   const pts = attemptPoints({ kind, answers: results, opts: cfg.opts }, k => (stats[k] || {}).s || 0);
   updStats(stats, results, now);
   const correct = results.filter(a => a.ok).length;
-  const aref = doc(collection(C.db, "users", uid, "attempts"));
+  const aref = doc(C.db, "users", uid, "attempts", rec.id);
   const p = C.S.profile;
-  const b = writeBatch(C.db);
-  b.set(aref, { kind, createdAt: now, mode: cfg.mode, units: cfg.lessons, opts: cfg.opts, total: results.length, correct,
-    duration, review: !!cfg.review, answers: results, pts });
-  b.set(doc(C.db, "users", uid, "meta", PKIND[kind].meta), { k: stats });
+  const ops = [];
+  ops.push(["set", aref, { kind, createdAt: now, mode: cfg.mode, units: cfg.lessons, opts: cfg.opts, total: results.length, correct,
+    duration, review: !!cfg.review, answers: results, pts }]);
+  ops.push(["set", doc(C.db, "users", uid, "meta", PKIND[kind].meta), { k: stats }]);
   const upd = { attempts: (p.attempts || 0) + 1, total: (p.total || 0) + results.length, correct: (p.correct || 0) + correct, lastSeen: now };
-  b.update(doc(C.db, "users", uid), { ...upd, ...kindUpd(kind, results.length, correct, pts) });
-  await b.commit();
+  ops.push(["update", doc(C.db, "users", uid), { ...upd, ...kindUpd(kind, results.length, correct, pts) }]);
+  await commitSafe(C.db, ops, aref);
   Object.assign(C.S.profile, upd); kindLocal(C.S.profile, kind, results.length, correct, pts);
-  if (!cfg.noDaily) await addPractice(results.length);
+  if (!cfg.noDaily && Date.now() - rec.at < 432e5) await atMost(addPractice(results.length), 4000);
   return aref.id;
 }
 
@@ -256,7 +260,7 @@ export function runQuiz(kind, cfg, questions, title) {
       C.go(`#/result/${C.S.user.uid}/${aid}`);
     } catch (e) {
       console.error(e);
-      $("#saving").innerHTML = `<p>${t("save_failed")}: ${esc(e.message)}</p><button class="btn primary" id="retry">${t("retry")}</button>`;
+      $("#saving").innerHTML = `<p>${t(saveLater(e) ? "save_later" : "save_failed")}${saveLater(e) ? "" : ": " + esc(e.message)}</p><button class="btn primary" id="retry">${t("retry")}</button>`;
       $("#retry").onclick = () => { saving = false; finish(); };
     }
   }

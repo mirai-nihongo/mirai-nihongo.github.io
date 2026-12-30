@@ -1,7 +1,7 @@
 // Kunlik maqsad va ketma-ket kunlar (🔥). users/{uid}/meta/daily: { goal, day, n, streak, best, last, met:[kun raqamlari] }
 import { ic } from "./icons.js?v=ef52a50b";
-import { doc, getDoc, setDoc, updateDoc } from "./fs.js?v=17be232d";
-import { t, addT, LANG } from "./i18n.js?v=42455904";
+import { doc, getDoc, putDoc, updateDoc } from "./fs.js?v=bad7808f";
+import { t, addT, LANG } from "./i18n.js?v=e1123362";
 import { art } from "./art.js?v=c97209e2";
 import { dayNo } from "./srs.js?v=f4d8e9ee";
 
@@ -36,7 +36,7 @@ function meet(d) {
   return true;
 }
 async function save(d) {
-  await setDoc(ref(), d);
+  await putDoc(ref(), d);
   // Profil va bot uchun ochiq nusxa
   if (d.streak && (C.S.profile.streak !== d.streak || C.S.profile.sday !== d.last)) {
     try { await updateDoc(doc(C.db, "users", C.S.user.uid), { streak: d.streak, sday: d.last }); Object.assign(C.S.profile, { streak: d.streak, sday: d.last }); } catch (e) {}

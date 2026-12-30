@@ -2,9 +2,9 @@
 // tree/{id}: { s, c, at, h } — o'yinchoq (hamma ko'radi) · wishes/{id}: { t } — matn (faqat o'zi ham ilganlar o'qiydi)
 // wishOwn/{uid}: { ids } — kimniki ekani (faqat o'zi). Muallif hech bir ochiq hujjatda yo'q.
 import { ic } from "./icons.js?v=ef52a50b";
-import { doc, getDoc, updateDoc, deleteField, writeBatch, getDocs, collection, query, orderBy, limit, serverTimestamp, getCountFromServer } from "./fs.js?v=17be232d";
+import { doc, getDoc, updateDoc, deleteField, writeBatch, getDocs, collection, query, orderBy, limit, serverTimestamp, getCountFromServer } from "./fs.js?v=bad7808f";
 import { art } from "./art.js?v=c97209e2";
-import { t, addT, LANG } from "./i18n.js?v=42455904";
+import { t, addT, LANG } from "./i18n.js?v=e1123362";
 import { sheet, esc } from "./ui.js?v=87d3199f";
 
 let C;

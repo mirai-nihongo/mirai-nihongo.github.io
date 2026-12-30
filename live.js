@@ -4,16 +4,16 @@ import { ic } from "./icons.js?v=ef52a50b";
 import {
   doc, getDoc, getDocs, setDoc, updateDoc, addDoc, collection, query, where, onSnapshot, arrayUnion, deleteField, increment,
   orderBy, limitToLast,
-} from "./fs.js?v=17be232d";
+} from "./fs.js?v=bad7808f";
 import { KANJI } from "./kanji-data.js?v=6cd21747";
 import { VOCAB } from "./vocab-data.js?v=866ecc5e";
 import { SENTENCES } from "./sentence-data.js?v=9111a773";
 import { GQ, GQMAP } from "./grammar-data.js?v=46210d02";
-import { VMAP, SMAP, jpText } from "./practice.js?v=77531d26";
-import { promptHTML, optText } from "./drills.js?v=92a7af53";
-import { t, addT } from "./i18n.js?v=42455904";
+import { VMAP, SMAP, jpText } from "./practice.js?v=55d05dc6";
+import { promptHTML, optText } from "./drills.js?v=f2a83503";
+import { t, addT } from "./i18n.js?v=e1123362";
 import { similarKanji, similarVocab, similarSentences, sentenceVariants } from "./distract.js?v=4f706aba";
-import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=e77834d4";
+import { isOnline, dotHTML, avaHTML, ONLINE_MS } from "./social.js?v=a878badf";
 
 let C;
 export function initLive(ctx) { C = ctx; }

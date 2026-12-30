@@ -1,14 +1,14 @@
 // Ovozli suhbat (#/talk): yaponcha gaplashib o'rganish. Suhbatdosh — Gemini Live; token va ko'rsatmani bot/worker.js (/talk) beradi.
 // Sayt hech qanday kalit saqlamaydi. Kalit Worker'ga qo'yilmagan bo'lsa bo'lim ko'rinmaydi.
 import { art } from "./art.js?v=c97209e2";
-import { doc, getDoc, setDoc, increment } from "./fs.js?v=17be232d";
+import { doc, getDoc, setDoc, increment } from "./fs.js?v=bad7808f";
 import { VOCAB, LESSONS } from "./vocab-data.js?v=866ecc5e";
 import { GRAMMAR } from "./sentence-data.js?v=9111a773";
-import { lessonTitle } from "./learn.js?v=2e720213";
-import { BOT_URL } from "./tgbot.js?v=fbb7a49a";
-import { addPractice } from "./daily.js?v=a9fd9dee";
+import { lessonTitle } from "./learn.js?v=6f82808e";
+import { BOT_URL } from "./tgbot.js?v=d43ab242";
+import { addPractice } from "./daily.js?v=42e3411f";
 import { esc } from "./ui.js?v=87d3199f";
-import { t, addT, LANG } from "./i18n.js?v=42455904";
+import { t, addT, LANG } from "./i18n.js?v=e1123362";
 addT({
   uz: { tka_ppl: "gaplashgan odam", tka_calls: "Suhbatlar", tka_all: "Jami vaqt", tka_week: "Oxirgi 7 kunda", tka_min: "daq", tka_pop: "Eng ko'p tanlangan mavzular", tka_avg: "O'rtacha", tka_turns: "Gapirgan", tka_topics: "Mavzular", tka_last: "Oxirgi suhbat", tka_none: "Hali hech kim gaplashmagan.", tka_err: "Ma'lumotning bir qismi yuklanmadi. Sahifani yangilang.", tka_note: "Mavzular va oxirgi 7 kun 30.12.2026 dan boshlab hisoblanadi. 5 soniyadan qisqa va yakunlanmay yopilgan suhbatlar kirmaydi. Suhbat matni va ovozi saqlanmaydi.", 
     nav_talk: "Ovozli suhbat", tk_d: "Yaponcha gaplashib o'rganing", tk_h: "Yaponcha gaplashamiz", tk_sub: "Mavzuni tanlang va gapiring. Tushunmasangiz, o'zbekcha so'rang: tushuntirib beradi.",
