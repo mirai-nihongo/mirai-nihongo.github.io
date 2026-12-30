@@ -40,7 +40,7 @@ import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.js?v=a3c
 import { art, tint, heroArt } from "./art.js?v=c97209e2";
 import { zoomPage, zoomHold } from "./zoom.js?v=c6da9e1a";
 import { initFav, loadFav, starTitle, favHead } from "./fav.js?v=c305de1a";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.js?v=62dbef32";
+import { initTalk, viewTalk, talkOn, checkTalk, adminTalk } from "./talk.js?v=3ee3f4aa";
 import { sheet, loader } from "./ui.js?v=87d3199f";
 import { KANA } from "./kana-data.js?v=044e2dc0";
 import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.js?v=77531d26";
@@ -1299,9 +1299,11 @@ async function viewAdmin() {
       <td class="r">${pct(u.correct, u.total)}%</td><td class="r">${u.mastered || 0}/112</td><td class="r">${u.review || 0}</td>
       <td class="r"><a class="btn sm" href="#/admin/user/${u.uid}">${t("details")}</a></td></tr>`).join("")}
   </table></div></section>
+  <section class="card"><h2>${t("nav_talk")}</h2><div id="adm-talk"><p class="muted">${t("calculating")}</p></div></section>
   <section class="card"><div class="sec-head"><h2>${t("hardest_kanji")}</h2><button class="btn sm" id="hardbtn">${t("calculate")}</button></div>
     <div id="hard"><p class="muted">${t("hardest_hint")}</p></div></section>`, "admin");
   wireMessages(app);
+  adminTalk(users, { nameHTML, fmtDt }).catch(e => { console.warn("adminTalk", e); const b = $("#adm-talk"); if (b) b.innerHTML = `<p class="muted">${t("tka_err")}</p>`; });
   app.querySelectorAll("[data-rr]").forEach(b => b.onclick = async () => { try { await adminResetCode(b.dataset.rr, b.dataset.u, b.dataset.n); b.closest(".rr-row").remove(); } catch (e) { alert(t("error") + ": " + e.message); } });
   app.querySelectorAll("[data-rx]").forEach(b => b.onclick = async () => { try { await dismissResetReq(b.dataset.rx); b.closest(".rr-row").remove(); } catch (e) { alert(t("error") + ": " + e.message); } });
   $("#hardbtn").onclick = async () => {

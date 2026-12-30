@@ -1932,8 +1932,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .td-w .now i{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--sel2)}
 @media (hover:hover){.k-go:hover{background:var(--sel);color:var(--onsel)}}
 /* Sahifa foni: loyqa kulrang yo'lak o'rniga toza osmon rangi / tekis tungi ko'k */
-body::before{background:linear-gradient(rgba(222,236,247,.62),rgba(232,240,246,.93) 42%,rgba(233,240,244,.97)),url(UklGRqIAAABXRUJQVlA4IJYAAABwBgCdASokABgAPrVMnkunJCKhqrgMAOAWiWIAnTOFAWqygDTLfDrG/C5yipEyhj9siunh1ebmN+hhEAAA/sMgYnLShxGPnA3HedaC343jmXCevmV0ZVsliI98bAHEDtT80A5IGHhJtU0b3WZQ4+XSsYcchbqW+F/uzB+eI17MyAFO1GmztVhrUEJbWjIHQqwwx7FAAAA=) 50%/cover no-repeat}
-:root[data-theme="dark"] body::before{background:linear-gradient(rgba(14,25,38,.78),rgba(14,24,34,.94) 60%),url(UklGRngAAABXRUJQVlA4IGwAAADQBACdASokABgAPrVQoEunJKMhqqoA4BaJZQCxH+3CL5XIe4VVe13FyQI8g4T4QAD+uRebNxXUt9Cech+DZ55ftUd+U6R0KQg5XttyX35EdTLrMw8bfM6xMpX4NdN6wxWbPpzNWinizhhAAAA=) 50%/cover no-repeat}
+body::before{background:linear-gradient(rgba(222,236,247,.62),rgba(232,240,246,.93) 42%,rgba(233,240,244,.97)),url(data:image/webp;base64,UklGRqIAAABXRUJQVlA4IJYAAABwBgCdASokABgAPrVMnkunJCKhqrgMAOAWiWIAnTOFAWqygDTLfDrG/C5yipEyhj9siunh1ebmN+hhEAAA/sMgYnLShxGPnA3HedaC343jmXCevmV0ZVsliI98bAHEDtT80A5IGHhJtU0b3WZQ4+XSsYcchbqW+F/uzB+eI17MyAFO1GmztVhrUEJbWjIHQqwwx7FAAAA=) 50%/cover no-repeat}
+:root[data-theme="dark"] body::before{background:linear-gradient(rgba(14,25,38,.78),rgba(14,24,34,.94) 60%),url(data:image/webp;base64,UklGRngAAABXRUJQVlA4IGwAAADQBACdASokABgAPrVQoEunJKMhqqoA4BaJZQCxH+3CL5XIe4VVe13FyQI8g4T4QAD+uRebNxXUt9Cech+DZ55ftUd+U6R0KQg5XttyX35EdTLrMw8bfM6xMpX4NdN6wxWbPpzNWinizhhAAAA=) 50%/cover no-repeat}
 :root[data-theme="dark"] .review-banner{background:var(--card)}:root[data-theme="dark"] .rb-kanji span{background:var(--soft)}
 .btn.ghost{background:var(--soft2)}.btn.ghost:hover{background:var(--line2)}
 .btn.primary:disabled{background:var(--soft);border-color:transparent;color:var(--ink2)}
@@ -2017,11 +2017,12 @@ main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);col
 
 /* ===================== v66 ===================== */
 /* Bo'lim kartochkadan kattalashib ochiladi */
-.zo{position:fixed;left:0;top:0;width:100vw;height:100%;z-index:90;overflow:hidden;border-radius:26px;transform-origin:0 0;background:var(--card);will-change:transform;contain:strict}
+.zo{position:fixed;left:0;top:0;width:100vw;height:100%;z-index:90;overflow:hidden;border-radius:26px;transform-origin:0 0;will-change:transform;contain:strict}
 .zo-bd{position:fixed;inset:0;z-index:89;pointer-events:none;background:rgba(10,18,28,.18);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px)}
 :root[data-theme="dark"] .zo-bd{background:rgba(4,9,15,.35)}.lite .zo-bd{-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
 .zo-in{position:absolute;inset:0;transform-origin:0 0;will-change:transform}
-.zo img{position:absolute;object-fit:cover;border-radius:16px}
+.zo-p{position:absolute;inset:-2px;background:var(--card)}
+.zo-c{position:absolute!important;display:block!important;margin:0!important;padding:0!important}.zo-c>.acard{width:100%!important;height:100%!important;margin:0!important;min-height:0!important;animation:none!important;transition:none!important;transform:none!important;box-sizing:border-box}.zo-c>.acard *{animation:none!important;transition:none!important}
 .zo-t{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:0 24px}
 .zo-t b{font:600 72px/1.1 var(--jp-serif);color:var(--red)}.zo-t span{font:900 28px/1.2 var(--ui);color:var(--ink)}
 /* Tanlash tugmalari: bosilganda cho'kadi, qo'yib yuborganda sakrab qaytadi */
@@ -2069,3 +2070,15 @@ main>.unit-tabs button.ghost:not(.on){box-shadow:none;background:var(--card);col
   .sub .ln-top{display:none}
 }
 #slow-r{margin-top:14px}
+.zo-q.acard{position:absolute!important;inset:-1px;margin:0!important;width:auto!important;height:auto!important;min-height:0!important;border-radius:0!important;padding:0!important;animation:none!important;transition:none!important;transform:none!important}
+
+/* Admin: ovozli suhbat statistikasi */
+#adm-talk .kpis{background:none;padding:4px 0 12px}.tka-top{margin:0 0 12px}
+.tka .tp{max-width:420px}
+@media(max-width:700px){
+  .tka,.tka tbody{display:block}.tka tr:first-child{display:none}
+  .tka tr{display:grid;grid-template-columns:repeat(4,1fr);gap:8px 6px;padding:14px 0;border-top:1px solid var(--line)}
+  .tka td{border:0;padding:0;text-align:left;min-width:0}.tka td[data-l]{font-weight:700;font-variant-numeric:tabular-nums}
+  .tka td[data-l]::after{content:attr(data-l);display:block;font-size:12px;font-weight:500;color:var(--mut)}
+  .tka .who{grid-column:1/3;overflow-wrap:anywhere}.tka .la{grid-column:3/5;grid-row:1;text-align:right;font-size:13px;color:var(--mut)}.tka .tp{grid-column:1/-1;font-size:14px}
+}

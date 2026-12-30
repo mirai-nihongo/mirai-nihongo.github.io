@@ -109,3 +109,6 @@ Parda ichida kartochkaning nusxasi (`.zo-c`) turadi va oxirida asli bilan ustma-
 - Soat 19:00 dan keyin bot har kishidan bir marta so'raydi (`botsubs.asked`). «Ha» demagan odamga kunlik eslatma yuborilmaydi.
 - Har eslatma ostida «Eslatmani o'chirish» va «Vaqti» tugmalari. `/stop` eslatmani ham o'chiradi (`was` da vaqti saqlanadi, `/on` qaytaradi), Mini App'ga qayta kirish `/stop` ni bekor qilmaydi.
 - `bot/worker.js` = `worker.src.js` + `const KJ` ro'yxati. O'zgartirgach Cloudflare'ga qayta qo'ying.
+
+### v76: admin panelda ovozli suhbat statistikasi
+- `adminTalk` (talk.js): `users/{uid}/meta/talk` dan o'qiydi. Yangi maydonlar: `ln` (mavzu bo'yicha soni, l0 = aralash), `dy` (kun bo'yicha soniya va soni). Suhbat matni va ovozi saqlanmaydi.
