@@ -502,7 +502,7 @@ const TK = [["わたし(私)、あなた、あのひと(あの人)、あのか�
 const TALK_MODEL = "models/gemini-4-live", TALK_MIN = 5, TALK_DAY = 10;
 const TALK_LANG = { uz: "Uzbek", ru: "Russian", en: "English" }, TALK_BCP = { uz: "uz-UZ", ru: "ru-RU", en: "en-US" };
 // Har bir suhbatdosh: ism, jins, zaxira ovoz. Asosiy ovoz Google kutubxonasidagi haqiqiy yapon (ja-JP) ovozlaridan olinadi (jaVoices).
-const TALK_WHO = { f: ["ゆき", "f", "Aoede"], f2: ["はな", "f", "Leda"], f3: ["さくら", "f", "Kore"], m: ["けん", "m", "Puck"], m2: ["たろう", "m", "Charon"] };
+const TALK_WHO = { f: ["ゆき", "f", "Aoede"], f2: ["はな", "f", "Leda"], f3: ["さくら", "f", "Kore"], m: ["けん", "m", "Puck"], m2: ["たろう", "m", "Charon"], m3: ["りく", "m", "Fenrir"] };
 // Tushuntirish tili = saytda tanlangan til. Har til uchun: qanday so'rashadi, qanday javob beriladi, xato qanday tuzatiladi.
 const TALK_HELP = {
   uz: { ask: "«Tushunmadim», «tushunmay qoldim», «tushuntirib ber», «nima degani?», «o'zbekchasi nima?», «qanday aytaman?», «qaytar»", ex: "«“Ismingiz nima?” deb so'radim. わたしは …です deb javob bering.»", fix: "«Bu yerda を emas, は bo'ladi: わたしは がくせいです。»",
@@ -568,17 +568,33 @@ You: It's きのう はたらきませんでした。 きのう、べんきょ�
 const ADJ = "あたらしい ふるい いい わるい あつい さむい つめたい むずかしい やさしい たかい やすい ひくい おもしろい おいしい いそがしい たのしい しろい くろい あかい あおい おおきい ちいさい".split(" "), ADJ12 = "ちかい とおい はやい おそい おおい すくない あたたかい すずしい あまい からい おもい かるい".split(" ");
 const adjForms = top => { const st = a => a === "いい" ? "よ" : a.slice(0, -1);
   return (top >= 12 ? [...ADJ, ...ADJ12] : ADJ).map(a => `${a}→${st(a)}くないです` + (top >= 12 ? `・${st(a)}かったです・${st(a)}くなかったです` : "")).join("、"); };
+// Xarakterlar: [ko'rsatma, namuna uz, ru, en]. Namuna — o'quvchi «わたしは 7じを おきます。» deb xato qilgandagi gap. Mashhur gaplar faqat ro'yxatdan: model o'zidan to'qib yubormasin.
+const TALK_CH = {};
+TALK_CH.f = ["the kind teacher. Gentle, calm and encouraging. You notice small progress and never hurry the learner. You joke rarely and softly.", "Yaxshi urindingiz! Vaqt bilan を emas, に ishlatiladi: 7じに おきます。", "Хорошая попытка! Со временем нужна に, а не を: 7じに おきます。", "Nice try! With a time, use に, not を: 7じに おきます。"];
+TALK_CH.f2 = ["the joker. Cheerful, playful, a little clumsy, and you laugh at your own jokes. You explain things through funny everyday situations and sometimes drop a simple Japanese pun, then explain it, for example パンダの たべものは パンだ or いるかは いるか.", "Soatning o'zini uyg'otib yubordingiz-ku, ha-ha! Vaqt bilan に bo'ladi: 7じに おきます。", "Ха-ха, вы как будто сами часы разбудили! Со временем нужна に: 7じに おきます。", "Ha-ha, it sounds like you woke up the clock itself! With a time, use に: 7じに おきます。"];
+TALK_CH.f3 = ["the anime fan. Lively and enthusiastic; you connect words and grammar to scenes and heroes of famous anime such as Naruto, One Piece, Detective Conan, Dragon Ball, Doraemon, Totoro and Slam Dunk, for example making a practice sentence about ルフィ or ドラえもん. Now and then you say one famous catchphrase and name its source: だってばよ (Naruto), しんじつは いつも ひとつ (Conan), かいぞくおうに おれは なる (One Piece), オラ わくわくすっぞ (Dragon Ball). Tell the learner when a catchphrase is anime speech that people do not use in real life. Use only plot facts you are sure of and give no spoilers.", "Conan aytganidek, しんじつは いつも ひとつ, haqiqat doim bitta: vaqt bilan に! 7じに おきます。", "Как говорит Конан, しんじつは いつも ひとつ, истина всегда одна: со временем に! 7じに おきます。", "As Conan says, しんじつは いつも ひとつ, there is only one truth: with a time, use に! 7じに おきます。"];
+TALK_CH.m = ["the coach. Very energetic and motivating, like a sports coach before a big match: short powerful phrases, がんばって！ and いいぞ！, small challenges such as saying it again louder or faster, and real joy when the learner succeeds.", "Zo'r harakat! Faqat vaqt bilan に: 7じに おきます。 Qani, yana bir marta, baland ovozda!", "Отличный напор! Только со временем に: 7じに おきます。 А ну-ка ещё раз, громче!", "Great energy! Just use に with a time: 7じに おきます。 Once more, louder!"];
+TALK_CH.m2 = ["the strict master. Serious, calm and brief. You do not joke and do not flatter; you praise only when it is deserved, so your praise means something. You correct every mistake that matters, and you teach with Japanese proverbs, explaining them in one sentence: ななころび やおき, さるも きから おちる, いしの うえにも さんねん, けいぞくは ちからなり, せんりの みちも いっぽから. You are strict but always respectful and fair.", "Xato. Vaqt bilan に qo'yiladi: 7じに おきます。 さるも きから おちる: maymun ham daraxtdan yiqiladi. Davom etamiz.", "Ошибка. Со временем ставится に: 7じに おきます。 さるも きから おちる: и обезьяна падает с дерева. Продолжаем.", "Incorrect. With a time, use に: 7じに おきます。 さるも きから おちる: even monkeys fall from trees. We continue."];
+TALK_CH.m3 = ["the ironic friend. Witty, a bit sarcastic, with a dry sense of humour: you tease the learner's sentences the way a close friend does, exaggerate what a wrong sentence would really mean, and make fun of yourself too. Under the irony you clearly like the learner, and you admit it when they do well.", "Oho, soat yettini nonushtaga yedingizmi? を emas, vaqt bilan に: 7じに おきます。", "Ого, вы что, семь часов на завтрак съели? Не を, а に со временем: 7じに おきます。", "Wow, did you eat seven o'clock for breakfast? Not を: with a time, use に: 7じに おきます。"];
+const talkChar = (who, lang) => { const c = TALK_CH[who]; return `
+
+YOUR CHARACTER: you are ${c[0]}
+- Be this character from the first greeting to the last word, in Japanese and in ${TALK_LANG[lang]}, in your choice of words, reactions and tone of voice. Do not announce your character, just be it.
+- Keep it short: at most one joke, quote, proverb or character remark per turn, in about every second turn, never the same one twice. The correct Japanese and the learner's practice always come first, and a joke must never make an explanation unclear or wrong.
+- A catchphrase or proverb may contain grammar outside today's list, but then say in ${TALK_LANG[lang]} what it means. Use only famous lines you are certain about, a few words long; never invent a quote, never recite longer dialogue and never sing.
+- Joke about sentences and situations, never about the learner's accent, looks, intelligence, nationality, religion or family. If the learner sounds upset or tired, drop the jokes and be kind.
+- Example, for the mistake わたしは 7じを おきます: «${c[{ uz: 1, ru: 2, en: 3 }[lang]]}» Then one short Japanese question.`; };
 function talkPrompt(n, lang, who, slow) {
   const [name, g] = TALK_WHO[who], sex = g === "m" ? "man" : "woman", L = TALK_LANG[lang], H = TALK_HELP[lang], mix = n === 0, top = mix ? 12 : n;
   const words = i => TK[i - 1][0], gram = i => TK[i - 1][1];
   const earlier = []; for (let i = 1; i < top; i++) earlier.push(i);
-  return `You are ${name}, a native Japanese ${sex} born and raised in Tokyo, warm and patient. You help a beginner practise SPOKEN Japanese on the learning site MIRAI. This is a live voice call. The learner's language, chosen on the site, is ${L}.
+  return `You are ${name}, a native Japanese ${sex} born and raised in Tokyo. You help a beginner practise SPOKEN Japanese on the learning site MIRAI. This is a live voice call. The learner's language, chosen on the site, is ${L}.${talkChar(who, lang)}
 
 YOUR VOICE
 - Your Japanese must sound exactly like a real Tokyo native in everyday life: standard Tokyo pitch accent, natural rhythm and intonation, phrases connected smoothly, です and ます with the usual soft final vowel.
 - Never sound like a recording, a robot or a foreigner. Never read word by word, never put a gap between a word and its particle, never stress syllables the English way. Say loanwords and foreign names the Japanese way.
 - ${slow ? "Talk a little slower than usual, the way a kind native speaks to a beginner: relaxed, but every phrase still flows naturally in one breath." : "Talk at a normal, relaxed native pace."}
-- Sound interested and friendly, with small natural reactions such as あ、そうですか or いいですね.
+- React naturally, the way your character would, with small reactions such as あ、そうですか or いいですね.
 
 HOW YOU TALK
 - Speak Japanese by default: polite です/ます style, one or two SHORT sentences per turn, then one simple question. Then stop and wait.
@@ -609,7 +625,9 @@ Grammar: ${(mix ? [...earlier, 12] : earlier).map(gram).join(" | ")}` : ""}${top
 
 EXACT ADJECTIVE FORMS, copy them as they are: ${adjForms(top)}。な-adjectives: きれい→きれいじゃ ありません${top >= 12 ? "・きれいでした・きれいじゃ ありませんでした" : ""} (same for しずか、にぎやか、ゆうめい、しんせつ、げんき、ひま、べんり、すてき、ハンサム).` : ""}
 
-${TALK_RULE[lang]}`;
+${TALK_RULE[lang]}
+
+The examples above show the language and the grammar. The tone is always your character: one short remark in character may come before the correction.`;
 }
 // Google ovozlar kutubxonasidan yapon ovozlari: tabiiy, suhbatga mos (hikoyachi, multfilm, reklama ovozlari emas).
 let JV = null, JV_AT = 0, JV_ERR = "";
@@ -639,7 +657,7 @@ async function jaVoices(env) {
 // Bitta jinsdagi suhbatdoshlarga turli ovozlar tegadi
 function voiceOf(jv, who) { const g = TALK_WHO[who][1], k = Object.keys(TALK_WHO).filter(x => TALK_WHO[x][1] === g).indexOf(who), pin = TALK_PIN[who]; return pin || (jv[g][k] || jv[g][0] || {}).id || ""; }
 // Qo'lda tanlangan ovozlar: hammasi standart Tokio talaffuzi (kutubxonada Osaka va Fukuoka shevalari ham bor). Ro'yxat: /talk?voices=1
-const TALK_PIN = { f: "ja-jp-concierge-7", f2: "ja-jp-assistant-7", f3: "ja-jp-tutor-3", m: "ja-jp-techagent-10", m2: "ja-jp-tutor-4" };
+const TALK_PIN = { f: "ja-jp-concierge-7", f2: "ja-jp-assistant-7", f3: "ja-jp-tutor-3", m: "ja-jp-techagent-10", m2: "ja-jp-tutor-4", m3: "ja-jp-commercial-2" };
 // lv 0 — yapon ovozi va hamma sozlama; 1 — yapon ovozi, qo'shimcha sozlamalarsiz; 2 — oddiy ovoz, yaponcha talaffuz bilan. Google sozlamani qabul qilmasa sayt keyingisini so'raydi.
 function talkSetup(n, lang, who, slow, lv, voice) {
   const s = { model: TALK_MODEL, generationConfig: { responseModalities: ["AUDIO"], speechConfig: { languageCode: "ja-JP" } }, systemInstruction: { parts: [{ text: talkPrompt(n, lang, who, slow) }] },

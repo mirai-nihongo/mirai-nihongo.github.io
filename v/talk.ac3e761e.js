@@ -1,16 +1,18 @@
 // Ovozli suhbat (#/talk): yaponcha gaplashib o'rganish. Suhbatdosh — Gemini Live; token va ko'rsatmani bot/worker.js (/talk) beradi.
 // Sayt hech qanday kalit saqlamaydi. Kalit Worker'ga qo'yilmagan bo'lsa bo'lim ko'rinmaydi.
 import { art } from "./art.c97209e2.js";
-import { doc, getDoc, setDoc, increment } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
+import { doc, getDoc, setDoc, increment } from "./fs.bad7808f.js";
 import { VOCAB, LESSONS } from "./vocab-data.866ecc5e.js";
 import { GRAMMAR } from "./sentence-data.9111a773.js";
-import { lessonTitle } from "./learn.ac81d956.js";
-import { BOT_URL } from "./tgbot.3b57705c.js";
-import { addPractice } from "./daily.078ab9f1.js";
+import { lessonTitle } from "./learn.6f82808e.js";
+import { BOT_URL } from "./tgbot.d43ab242.js";
+import { addPractice } from "./daily.42e3411f.js";
 import { esc } from "./ui.87d3199f.js";
-import { t, addT, LANG } from "./i18n.42455904.js";
+import { t, addT, LANG } from "./i18n.e1123362.js";
 addT({
-  uz: { nav_talk: "Ovozli suhbat", tk_d: "Yaponcha gaplashib o'rganing", tk_h: "Yaponcha gaplashamiz", tk_sub: "Mavzuni tanlang va gapiring. Tushunmasangiz, o'zbekcha so'rang: tushuntirib beradi.",
+  uz: { tk_c_f: "Mehribon ustoz", tk_cd_f: "Sekin va muloyim tushuntiradi", tk_c_f2: "Hazilkash", tk_cd_f2: "Kuldirib o'rgatadi, so'z o'yini qiladi", tk_c_f3: "Anime muxlisi", tk_cd_f3: "Anime qahramonlari va gaplari bilan", tk_c_m: "Murabbiy", tk_cd_m: "G'ayratli, ruhlantiradi", tk_c_m2: "Jiddiy ustoz", tk_cd_m2: "Qattiqqo'l, maqollar bilan o'rgatadi", tk_c_m3: "Kinoyachi do'st", tk_cd_m3: "Xatoni hazil bilan bildiradi",
+    tka_ppl: "gaplashgan odam", tka_calls: "Suhbatlar", tka_all: "Jami vaqt", tka_week: "Oxirgi 7 kunda", tka_min: "daq", tka_pop: "Eng ko'p tanlangan mavzular", tka_avg: "O'rtacha", tka_turns: "Gapirgan", tka_topics: "Mavzular", tka_last: "Oxirgi suhbat", tka_none: "Hali hech kim gaplashmagan.", tka_err: "Ma'lumotning bir qismi yuklanmadi. Sahifani yangilang.", tka_note: "Mavzular va oxirgi 7 kun 30.12.2026 dan boshlab hisoblanadi. 5 soniyadan qisqa va yakunlanmay yopilgan suhbatlar kirmaydi. Suhbat matni va ovozi saqlanmaydi.", 
+    nav_talk: "Ovozli suhbat", tk_d: "Yaponcha gaplashib o'rganing", tk_h: "Yaponcha gaplashamiz", tk_sub: "Mavzuni tanlang va gapiring. Tushunmasangiz, o'zbekcha so'rang: tushuntirib beradi.",
     tk_topic: "Nima haqida gaplashamiz?", tk_mix: "Aralash", tk_mix_d: "1–12 mavzular", tk_who: "Suhbatdosh", tk_f: "ayol", tk_m: "erkak", tk_speed: "Tezlik", tk_slow: "Sekin", tk_norm: "Odatiy", tk_go: "Suhbatni boshlash", tk_len: "Bitta suhbat {0} daqiqagacha. Quloqchin bilan yaxshiroq eshitiladi.",
     tk_priv: "Suhbatdosh sun'iy intellekt (Google Gemini) va ba'zan xato qilishi mumkin. Ovozingiz Google'ga yuboriladi va xizmatni yaxshilash uchun ishlatilishi mumkin, shuning uchun shaxsiy ma'lumot aytmang.",
     tk_mic: "Mikrofonga ruxsat bering", tk_conn: "Ulanmoqda", tk_listen: "Sizni eshityapti", tk_speak: "Gapiryapti", tk_muted: "Mikrofon o'chiq", tk_mute: "Mikrofonni o'chirish", tk_unmute: "Mikrofonni yoqish", tk_end: "Tugatish", tk_type: "Yozib yuborish", tk_send: "Yuborish", tk_ph: "Yaponcha yoki o'zbekcha yozing",
@@ -18,7 +20,9 @@ addT({
     tk_done: "Suhbat tugadi", tk_time: "gaplashdingiz", tk_turns: "gap aytdingiz", tk_wused: "mavzu so'zi", tk_usedw: "Ishlatgan so'zlaringiz", tk_again: "Yana gaplashish", tk_other: "Boshqa mavzu", tk_lesson: "Mavzuni takrorlash", tk_total: "Jami: {0} daqiqa, {1} ta suhbat", tk_script: "Suhbat matni",
     tk_e_mic: "Mikrofonga ruxsat berilmadi. Brauzer sozlamalarida shu sayt uchun mikrofonni yoqing va qayta urining.", tk_e_nomic: "Mikrofon topilmadi.", tk_e_old: "Bu brauzerda ovozli suhbat ishlamaydi. Saytni Chrome yoki Safari'da oching.", tk_e_busy: "Hozir suhbatdosh band: bir vaqtda gaplashayotganlar ko'p. Bir-ikki daqiqadan keyin urinib ko'ring.",
     tk_e_day: "Bugungi suhbatlaringiz soni tugadi. Ertaga davom etamiz!", tk_e_off: "Bu bo'lim tez orada ishga tushadi.", tk_e_net: "Ulanib bo'lmadi. Internetni tekshirib, qayta urining.", tk_e_drop: "Aloqa uzildi.", tk_e_auth: "Qaytadan login qiling va yana urinib ko'ring.", tk_retry: "Qayta urinish" },
-  en: { nav_talk: "Voice chat", tk_d: "Learn by speaking Japanese", tk_h: "Let's talk in Japanese", tk_sub: "Pick a topic and speak. If you get lost, ask in English and you'll get an explanation.",
+  en: { tk_c_f: "Kind teacher", tk_cd_f: "Gentle, explains calmly", tk_c_f2: "Joker", tk_cd_f2: "Teaches with jokes and puns", tk_c_f3: "Anime fan", tk_cd_f3: "Anime heroes and famous lines", tk_c_m: "Coach", tk_cd_m: "Full of energy, motivates you", tk_c_m2: "Strict master", tk_cd_m2: "Serious, teaches with proverbs", tk_c_m3: "Ironic friend", tk_cd_m3: "Teases you when you slip",
+    tka_ppl: "people talked", tka_calls: "Calls", tka_all: "Total time", tka_week: "Last 7 days", tka_min: "min", tka_pop: "Most chosen topics", tka_avg: "Average", tka_turns: "Times spoken", tka_topics: "Topics", tka_last: "Last call", tka_none: "Nobody has talked yet.", tka_err: "Some data did not load. Refresh the page.", tka_note: "Topics and the last 7 days are counted from 30.12.2026. Calls under 5 seconds or closed without ending are not included. The text and audio of calls are not saved.", 
+    nav_talk: "Voice chat", tk_d: "Learn by speaking Japanese", tk_h: "Let's talk in Japanese", tk_sub: "Pick a topic and speak. If you get lost, ask in English and you'll get an explanation.",
     tk_topic: "What shall we talk about?", tk_mix: "Mixed", tk_mix_d: "Lessons 1–12", tk_who: "Partner", tk_f: "woman", tk_m: "man", tk_speed: "Speed", tk_slow: "Slow", tk_norm: "Normal", tk_go: "Start talking", tk_len: "One conversation lasts up to {0} minutes. Headphones sound better.",
     tk_priv: "Your partner is an AI (Google Gemini) and can make mistakes. Your voice is sent to Google and may be used to improve its services, so don't share personal information.",
     tk_mic: "Allow the microphone", tk_conn: "Connecting", tk_listen: "Listening to you", tk_speak: "Speaking", tk_muted: "Microphone is off", tk_mute: "Turn microphone off", tk_unmute: "Turn microphone on", tk_end: "End", tk_type: "Type instead", tk_send: "Send", tk_ph: "Type in Japanese or English",
@@ -26,7 +30,9 @@ addT({
     tk_done: "Conversation finished", tk_time: "talking time", tk_turns: "things you said", tk_wused: "lesson words", tk_usedw: "Words you used", tk_again: "Talk again", tk_other: "Another topic", tk_lesson: "Review the lesson", tk_total: "Total: {0} min, {1} conversations", tk_script: "Transcript",
     tk_e_mic: "The microphone is blocked. Allow it for this site in your browser settings and try again.", tk_e_nomic: "No microphone found.", tk_e_old: "Voice chat doesn't work in this browser. Open the site in Chrome or Safari.", tk_e_busy: "Your partner is busy: many people are talking right now. Try again in a minute or two.",
     tk_e_day: "You've used all of today's conversations. See you tomorrow!", tk_e_off: "This section opens soon.", tk_e_net: "Couldn't connect. Check your internet and try again.", tk_e_drop: "The connection dropped.", tk_e_auth: "Log in again and retry.", tk_retry: "Try again" },
-  ru: { nav_talk: "Голосовой чат", tk_d: "Учитесь, говоря по-японски", tk_h: "Поговорим по-японски", tk_sub: "Выберите тему и говорите. Если что-то непонятно, спросите по-русски: вам объяснят.",
+  ru: { tk_c_f: "Добрая учительница", tk_cd_f: "Объясняет мягко и спокойно", tk_c_f2: "Шутница", tk_cd_f2: "Учит с шутками и каламбурами", tk_c_f3: "Фанатка аниме", tk_cd_f3: "Герои и фразы из аниме", tk_c_m: "Тренер", tk_cd_m: "Энергичный, подбадривает", tk_c_m2: "Строгий мастер", tk_cd_m2: "Серьёзный, учит пословицами", tk_c_m3: "Ироничный друг", tk_cd_m3: "Подшучивает над ошибками",
+    tka_ppl: "человек говорили", tka_calls: "Разговоры", tka_all: "Всего времени", tka_week: "За 7 дней", tka_min: "мин", tka_pop: "Самые популярные темы", tka_avg: "В среднем", tka_turns: "Реплик", tka_topics: "Темы", tka_last: "Последний разговор", tka_none: "Пока никто не разговаривал.", tka_err: "Часть данных не загрузилась. Обновите страницу.", tka_note: "Темы и последние 7 дней считаются с 30.12.2026. Разговоры короче 5 секунд и закрытые без завершения не входят. Текст и звук разговоров не сохраняются.", 
+    nav_talk: "Голосовой чат", tk_d: "Учитесь, говоря по-японски", tk_h: "Поговорим по-японски", tk_sub: "Выберите тему и говорите. Если что-то непонятно, спросите по-русски: вам объяснят.",
     tk_topic: "О чём поговорим?", tk_mix: "Всё вместе", tk_mix_d: "Уроки 1–12", tk_who: "Собеседник", tk_f: "жен.", tk_m: "муж.", tk_speed: "Темп", tk_slow: "Медленно", tk_norm: "Обычно", tk_go: "Начать разговор", tk_len: "Один разговор до {0} минут. В наушниках слышно лучше.",
     tk_priv: "Собеседник — искусственный интеллект (Google Gemini), он может ошибаться. Ваш голос отправляется в Google и может использоваться для улучшения сервиса, поэтому не называйте личные данные.",
     tk_mic: "Разрешите доступ к микрофону", tk_conn: "Соединяем", tk_listen: "Слушает вас", tk_speak: "Говорит", tk_muted: "Микрофон выключен", tk_mute: "Выключить микрофон", tk_unmute: "Включить микрофон", tk_end: "Завершить", tk_type: "Написать", tk_send: "Отправить", tk_ph: "Пишите по-японски или по-русски",
@@ -38,6 +44,7 @@ addT({
 const WS = "wss://generativelanguage.googleapis.com/ws/google.ai.generativelanguage.v1beta.GenerativeService.BidiGenerateContentConstrained?access_token=";
 const $ = s => document.querySelector(s), JA = /[\u3040-\u30ff\u4e00-\u9fff]/;
 const ls = (k, d) => { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }, put = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+const CH = ["f", "f2", "f3", "m", "m2", "m3"], chT = k => CH.includes(k) ? t("tk_c_" + k) : "";   // xarakter nomi; ko'rsatmasi worker'da (TALK_CH)
 let C, call = null, WHO = [["f", "ゆき", "f"], ["m", "けん", "m"]];   // [kalit, ism, jins] — ro'yxatni Worker beradi, har biri boshqa yapon ovozi
 export function initTalk(ctx) { C = ctx; }
 
@@ -180,7 +187,7 @@ function pick(on, tot, err) {
     ${!on ? `<section class="card center"><p>${t("tk_e_off")}</p></section>` : `
     <section class="card"><h2>${t("tk_topic")}</h2>
       <div class="tk-list" id="tk-list">${[...LESSONS, 0].map(n => `<button type="button" data-n="${n}" class="${n === S.n ? "on" : ""}" aria-pressed="${n === S.n}"><b>${n || "全"}</b><span>${esc(n ? lessonTitle(n) : t("tk_mix"))}</span></button>`).join("")}</div>
-      <div class="tk-opt"><div><h3>${t("tk_who")}</h3><div class="tk-ppl" id="tk-who">${WHO.map(([k, n, g]) => `<button type="button" data-v="${k}" class="${k === S.who ? "on" : ""}" aria-pressed="${k === S.who}"><b class="jp">${n}</b><small>${t(g === "m" ? "tk_m" : "tk_f")}</small></button>`).join("")}</div></div><div><h3>${t("tk_speed")}</h3>${seg("tk-slow", [["1", t("tk_slow")], ["0", t("tk_norm")]], S.slow ? "1" : "0")}</div></div>
+      <div class="tk-opt"><div><h3>${t("tk_who")}</h3><div class="tk-ppl" id="tk-who">${WHO.map(([k, n, g]) => `<button type="button" data-v="${k}" class="${k === S.who ? "on" : ""}" aria-pressed="${k === S.who}"><span><b class="jp">${n}</b><em>${chT(k) || t(g === "m" ? "tk_m" : "tk_f")}</em></span>${chT(k) ? `<small>${t("tk_cd_" + k)}</small>` : ""}</button>`).join("")}</div></div><div><h3>${t("tk_speed")}</h3>${seg("tk-slow", [["1", t("tk_slow")], ["0", t("tk_norm")]], S.slow ? "1" : "0")}</div></div>
       <button type="button" class="btn primary wide tk-go" id="tk-go">${t("tk_go")}</button>
       <p class="hint">${t("tk_len", 5)}</p></section>
     <p class="hint tk-priv">${t("tk_priv")}</p>`}
@@ -194,7 +201,7 @@ function pick(on, tot, err) {
 function talkNow(tot) {
   const seen = new Set(), words = VOCAB.filter(v => (S.n ? v.l === S.n : true) && !seen.has(v.kana) && seen.add(v.kana)), show = S.n ? words : [], name = (WHO.find(w => w[0] === S.who) || WHO[0])[1];
   C.page(`<div class="tk-call" data-st="conn">
-    <div class="tk-head"><span class="tk-topic">${esc(topic(S.n))}</span><span class="tk-time" id="tk-time">0:00</span></div>
+    <div class="tk-head"><span class="tk-topic">${esc(topic(S.n))}${chT(S.who) ? ` · ${chT(S.who)}` : ""}</span><span class="tk-time" id="tk-time">0:00</span></div>
     <div class="tk-stage"><div class="tk-sun" id="tk-sun"><i></i><b class="jp">${name}</b></div><p class="tk-st" id="tk-st" role="status">${t("tk_conn")}</p></div>
     <div class="tk-log" id="tk-log" aria-live="polite"></div>
     ${show.length ? `<details class="tk-words" id="tk-words"><summary><span>${t("tk_words")}</span><small id="tk-cnt">${t("tk_used", 0, show.length)}</small></summary>
@@ -236,9 +243,28 @@ const IC = {
   end: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14.5c5-5 13-5 18 0l-2 3-4-1.6v-2.6a11 11 0 0 0-6 0v2.6L5 17.5z" fill="currentColor"/></svg>`,
   kb: `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14.2h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`,
 };
+// ln: qaysi mavzuda nechta suhbat (l0 = aralash), dy: kunlar bo'yicha { s: soniya, c: suhbat }. Suhbat matni va ovozi saqlanmaydi.
+const dayKey = (d = 0) => new Date(Date.now() + 5 * 36e5 - d * 864e5).toISOString().slice(0, 10);
+export async function adminTalk(users, { nameHTML, fmtDt }) {
+  const box = document.querySelector("#adm-talk"); if (!box) return;
+  const all = await Promise.all(users.map(u => getDoc(doc(C.db, "users", u.uid, "meta", "talk")).then(d => d.exists() ? { u, d: d.data() } : null).catch(() => false)));
+  if (!box.isConnected) return;
+  const rows = all.filter(x => x && x.d.calls).sort((a, b) => (b.d.last || 0) - (a.d.last || 0)), lost = all.filter(x => x === false).length;
+  const sum = f => rows.reduce((n, x) => n + (f(x.d) || 0), 0), min = s => s ? Math.max(1, Math.round(s / 60)) : 0;
+  const day = (d, i, k) => d.dy && d.dy[dayKey(i)] ? d.dy[dayKey(i)][k] : 0, week = (d, k) => [0, 1, 2, 3, 4, 5, 6].reduce((n, i) => n + (day(d, i, k) || 0), 0);
+  const tn = k => k === "l0" ? t("tk_mix") : +k.slice(1) + ". " + lessonTitle(+k.slice(1)), tops = o => Object.entries(o || {}).sort((a, b) => b[1] - a[1]);
+  const agg = {}; rows.forEach(x => Object.entries(x.d.ln || {}).forEach(([k, n]) => { agg[k] = (agg[k] || 0) + n; }));
+  const kpi = (n, l, u = "") => `<div class="kpi"><b>${n}${u ? `<small> ${u}</small>` : ""}</b><span>${l}</span></div>`;
+  box.innerHTML = !rows.length ? `<p class="muted">${t(lost ? "tka_err" : "tka_none")}</p>` : `
+    <div class="kpis row">${kpi(rows.length, t("tka_ppl"))}${kpi(sum(d => d.calls), t("tka_calls"))}${kpi(min(sum(d => d.sec)), t("tka_all"), t("tka_min"))}${kpi(min(sum(d => week(d, "s"))), t("tka_week"), t("tka_min"))}</div>
+    ${tops(agg).length ? `<p class="tka-top"><b>${t("tka_pop")}:</b> ${tops(agg).slice(0, 5).map(([k, n]) => `${esc(tn(k))} (${n})`).join(" · ")}</p>` : ""}
+    <div class="tbl-wrap"><table class="tbl tka"><tr><th>${t("username")}</th><th class="r">${t("tka_calls")}</th><th class="r">${t("tka_all")}</th><th class="r">${t("tka_avg")}</th><th class="r">${t("tka_turns")}</th><th>${t("tka_topics")}</th><th>${t("tka_last")}</th></tr>
+    ${rows.map(({ u, d }) => `<tr><td class="who"><b>${nameHTML(u)}</b></td><td class="r" data-l="${t("tka_calls")}">${d.calls}</td><td class="r" data-l="${t("tka_all")}">${mmss(d.sec || 0)}</td><td class="r" data-l="${t("tka_avg")}">${mmss(Math.round((d.sec || 0) / d.calls))}</td><td class="r" data-l="${t("tka_turns")}">${d.turns || 0}</td><td class="tp">${tops(d.ln).slice(0, 3).map(([k, n]) => `${esc(tn(k))} (${n})`).join(", ") || "—"}</td><td class="la">${fmtDt(d.last)}</td></tr>`).join("")}</table></div>
+    ${lost ? `<p class="hint">${t("tka_err")}</p>` : ""}<p class="hint">${t("tka_note")}</p>`;
+}
 async function save(c, sec) {
   if (sec < 5 || !C.S.user) return;
-  try { await setDoc(doc(C.db, "users", C.S.user.uid, "meta", "talk"), { sec: increment(sec), calls: increment(1), turns: increment(c.turns), last: Date.now() }, { merge: true }); if (c.turns) await addPractice(c.turns); } catch (e) { console.warn("talk save", e); }
+  try { await setDoc(doc(C.db, "users", C.S.user.uid, "meta", "talk"), { sec: increment(sec), calls: increment(1), turns: increment(c.turns), last: Date.now(), ln: { ["l" + S.n]: increment(1) }, dy: { [dayKey()]: { s: increment(sec), c: increment(1) } } }, { merge: true }); if (c.turns) await addPractice(c.turns); } catch (e) { console.warn("talk save", e); }
 }
 function finish(c, sec, why, tot) {
   save(c, sec);
