@@ -7,43 +7,43 @@ import {
   browserLocalPersistence,
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
-  openDb, atMost, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
-} from "./fs.17be232d.js";
+  openDb, atMost, commitSafe, saveLater, obKeep, obDone, obFail, obWaiting, obDrop, warm, connectFirestoreEmulator, doc, getDoc, getDocs, updateDoc, setDoc, collection, query, orderBy, limit, writeBatch,
+} from "./fs.bad7808f.js";
 import { firebaseConfig, ADMIN_USERNAME, SITE_NAME } from "./firebase-config.7cd8775a.js";
 import { KANJI } from "./kanji-data.6cd21747.js";
-import { t, LANG, LANGS, setLang, addT } from "./i18n.42455904.js";
+import { t, LANG, LANGS, setLang, addT } from "./i18n.e1123362.js";
 import { READINGS } from "./reading-data.0de32016.js";
 import { GQ } from "./grammar-data.46210d02.js";
 import { LISTEN } from "./listen-data.7b07e2d5.js";
 import { VOCAB } from "./vocab-data.866ecc5e.js";
 import { SENTENCES } from "./sentence-data.9111a773.js";
-import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.7f18e014.js";
-import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.92a7af53.js";
-import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel } from "./reading.9fb4ab02.js";
+import { KINDS, kindUpd, kindLocal, syncStats, startTimeTracker } from "./stats.96763e4e.js";
+import { initDrills, viewGramHome, viewGramQuiz, viewListenHome, viewListenQuiz } from "./drills.f2a83503.js";
+import { initReading, viewReadHome, viewReadQuiz, viewReadResult, readLabel, saveRead } from "./reading.5b5ef60d.js";
 import { attemptPoints, recomputeAll, SCORE_V } from "./scoring.249f037d.js";
 import { similarKanji, fakeKanjiReadings } from "./distract.4f706aba.js";
 import { initSocial, startPresence, startInvites, stopInvites, goOffline, viewUser, viewMyProfile, viewForgot, adminResetCode, loadResetReqs, dismissResetReq, dotHTML, isOnline,
-  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.a9c9f085.js";
-import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.a9c9f085.js";
-import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.5e0f447d.js";
-import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.2e720213.js";
+  avaHTML, viewContact, checkReplies, loadMessages, messagesHTML, wireMessages, maybePhotoTip } from "./social.a878badf.js";
+import { initFriends, startFriends, stopFriends, badge as frBadge, viewFriends, viewChat, openChat, initSearch, searchBtn } from "./friends.a878badf.js";
+import { initTg, tgReady, tgAutoLink, tgCardHTML, tgCardWire } from "./tgbot.d43ab242.js";
+import { initLearn, viewLearn, viewLesson, VIDEOS, lessonTitle } from "./learn.6f82808e.js";
 import * as fx from "./fx.2db7846f.js";
-import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.16f6659a.js";
-import { initLive, viewLive, viewRoom, createRoom } from "./live.829b34b0.js";
-import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.a9fd9dee.js";
-import { initKana, viewKana, viewKanaQuiz } from "./kanapage.f6198d18.js";
-import { initWrite, viewWrite } from "./write.b055a2ca.js";
-import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.7a871dfe.js";
-import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.61a1fa4d.js";
-import { initTree, viewTree, treeBanner } from "./tree.a73ab67a.js";
-import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.a3c3e19b.js";
+import { initMod1, mod1Banner, viewMod1, mod1Describe } from "./mod1.7e59009e.js";
+import { initLive, viewLive, viewRoom, createRoom } from "./live.9f671887.js";
+import { initDaily, loadDaily, addPractice, todayHTML, wireToday } from "./daily.42e3411f.js";
+import { initKana, viewKana, viewKanaQuiz } from "./kanapage.7e7c1054.js";
+import { initWrite, viewWrite } from "./write.0fa9cf2f.js";
+import { initReview, viewReview, viewTry, viewTryTest, loadDue } from "./review.847e4e87.js";
+import { initSearch2, viewSearch, searchBox, wireSearchBox } from "./search.dcf87ae7.js";
+import { initTree, viewTree, treeBanner } from "./tree.0eddb72d.js";
+import { installed, initPwa, viewApp, appStrip, wireStrip } from "./pwa.1d5862b5.js";
 import { art, tint, heroArt } from "./art.c97209e2.js";
 import { zoomPage, zoomHold } from "./zoom.c6da9e1a.js";
-import { initFav, loadFav, starTitle, favHead } from "./fav.c305de1a.js";
-import { initTalk, viewTalk, talkOn, checkTalk } from "./talk.831eff9f.js";
+import { initFav, loadFav, starTitle, favHead } from "./fav.0e58aec8.js";
+import { initTalk, viewTalk, talkOn, checkTalk, adminTalk } from "./talk.6ae01586.js";
 import { sheet, loader } from "./ui.87d3199f.js";
 import { KANA } from "./kana-data.044e2dc0.js";
-import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt } from "./practice.77531d26.js";
+import { initPractice, viewVocabHome, viewVocabQuiz, viewSentHome, viewSentQuiz, describeAnswer, qtLabel, kindLabel, lessonsLabel, practiceSummaries, PKIND, updStats, registerQt, saveAttempt as savePractice } from "./practice.55d05dc6.js";
 // Qish / Yangi yil mavsumi: 10-dekabrdan 15-yanvargacha
 const WINTER = (() => { const d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return (m === 12 && day >= 10) || (m === 1 && day <= 15); })();
 const NEWYEAR = (() => { const d = new Date(); return d.getMonth() === 0; })();
@@ -1042,7 +1042,7 @@ async function viewQuiz(params) {
       go(`#/result/${S.user.uid}/${aid}`);
     } catch (e) {
       console.error(e);
-      $("#saving").innerHTML = `<p>${t("save_failed")}: ${esc(e.message)}</p><button class="btn primary" id="retry">${t("retry")}</button>`;
+      $("#saving").innerHTML = `<p>${t(saveLater(e) ? "save_later" : "save_failed")}${saveLater(e) ? "" : ": " + esc(e.message)}</p><button class="btn primary" id="retry">${t("retry")}</button>`;
       $("#retry").onclick = () => { saving = false; $("#saving").innerHTML = `${loader(t("saving"))}`; finish(); };
     }
   }
@@ -1060,25 +1060,29 @@ async function viewQuiz(params) {
   render();
 }
 
-async function saveAttempt(cfg, results, duration) {
-  const uid = S.user.uid, now = Date.now();
+async function saveAttempt(cfg, results, duration, re) {
+  const rec = obKeep(S.user.uid, "kanji", { cfg, results, duration }, results, re);
+  try { const id = await saveKanji(cfg, results, duration, rec); obDone(rec); return id; } catch (e) { obFail(rec); throw e; }
+}
+async function saveKanji(cfg, results, duration, rec) {
+  const uid = S.user.uid, now = rec.at;
   const ks = await loadKstats();
   const pts = attemptPoints({ kind: "kanji", answers: results, opts: cfg.opts }, k => (ks[k] || {}).s || 0);
   updStats(ks, results, now);
   const ov = overview(ks);
   const correct = results.filter(a => a.ok).length;
-  const aref = doc(collection(db, "users", uid, "attempts"));
+  const aref = doc(db, "users", uid, "attempts", rec.id);
   const p = S.profile;
-  const b = writeBatch(db);
-  b.set(aref, { createdAt: now, mode: cfg.mode, units: cfg.units, opts: cfg.opts, total: results.length, correct,
-    duration, review: !!cfg.review, answers: results, pts });
-  b.set(doc(db, "users", uid, "meta", "kstats"), { k: ks });
+  const ops = [];
+  ops.push(["set", aref, { createdAt: now, mode: cfg.mode, units: cfg.units, opts: cfg.opts, total: results.length, correct,
+    duration, review: !!cfg.review, answers: results, pts }]);
+  ops.push(["set", doc(db, "users", uid, "meta", "kstats"), { k: ks }]);
   const upd = { attempts: (p.attempts || 0) + 1, total: (p.total || 0) + results.length, correct: (p.correct || 0) + correct,
     mastered: ov.mastered, review: ov.review.length, lastSeen: now };
-  b.update(doc(db, "users", uid), { ...upd, ...kindUpd("kanji", results.length, correct, pts) });
-  await b.commit();
+  ops.push(["update", doc(db, "users", uid), { ...upd, ...kindUpd("kanji", results.length, correct, pts) }]);
+  await commitSafe(db, ops, aref);
   Object.assign(S.profile, upd); kindLocal(S.profile, "kanji", results.length, correct, pts);
-  if (!cfg.noDaily) await addPractice(results.length);
+  if (!cfg.noDaily && Date.now() - rec.at < 432e5) await atMost(addPractice(results.length), 4000);
   return aref.id;
 }
 
@@ -1299,9 +1303,11 @@ async function viewAdmin() {
       <td class="r">${pct(u.correct, u.total)}%</td><td class="r">${u.mastered || 0}/112</td><td class="r">${u.review || 0}</td>
       <td class="r"><a class="btn sm" href="#/admin/user/${u.uid}">${t("details")}</a></td></tr>`).join("")}
   </table></div></section>
+  <section class="card"><h2>${t("nav_talk")}</h2><div id="adm-talk"><p class="muted">${t("calculating")}</p></div></section>
   <section class="card"><div class="sec-head"><h2>${t("hardest_kanji")}</h2><button class="btn sm" id="hardbtn">${t("calculate")}</button></div>
     <div id="hard"><p class="muted">${t("hardest_hint")}</p></div></section>`, "admin");
   wireMessages(app);
+  adminTalk(users, { nameHTML, fmtDt }).catch(e => { console.warn("adminTalk", e); const b = $("#adm-talk"); if (b) b.innerHTML = `<p class="muted">${t("tka_err")}</p>`; });
   app.querySelectorAll("[data-rr]").forEach(b => b.onclick = async () => { try { await adminResetCode(b.dataset.rr, b.dataset.u, b.dataset.n); b.closest(".rr-row").remove(); } catch (e) { alert(t("error") + ": " + e.message); } });
   app.querySelectorAll("[data-rx]").forEach(b => b.onclick = async () => { try { await dismissResetReq(b.dataset.rx); b.closest(".rr-row").remove(); } catch (e) { alert(t("error") + ": " + e.message); } });
   $("#hardbtn").onclick = async () => {
@@ -1539,6 +1545,32 @@ async function mergeGuest(uid) {
 registerQt({ srs: "nav_review" });
 
 let authNo = 0;
+// Oldin saqlanmay qolgan natijalarni bazaga yuborish (kirishda, internet qaytganda, ilovaga qaytganda)
+let flushing = false;
+async function flushOutbox() {
+  if (flushing || !S.user || !S.profile || navigator.onLine === false) return;
+  const uid = S.user.uid, list = obWaiting(uid); if (!list.length) return;
+  flushing = true; let ok = 0;
+  try {
+    for (const r of list) {
+      if (!S.user || S.user.uid !== uid) break;
+      const a = r.args || {};
+      try {
+        if (r.kind === "kanji") await saveAttempt(a.cfg, a.results, a.duration, r);
+        else if (r.kind === "read") await saveRead(a, r);
+        else await savePractice(r.kind, a.cfg, a.results, a.duration, r);
+        ok++;
+      } catch (e) {
+        console.warn("outbox", e);
+        if (e && (e.code === "permission-denied" || e.code === "invalid-argument" || e instanceof TypeError) && Date.now() - r.at > 3 * 864e5) obDrop(r);
+        else if (e && e.code === "unavailable") break;
+      }
+    }
+  } finally { flushing = false; }
+  if (ok) flash(t("obx_ok", ok));
+}
+addEventListener("online", () => setTimeout(flushOutbox, 1500));
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") setTimeout(flushOutbox, 1500); });
 async function onAuth(user) {
   const no = ++authNo; window.__st = user ? "P" : "H";
   S.user = user; S.profile = null; S.kstats = null; S.loadErr = null; hubPre = hubMem = null;
@@ -1554,6 +1586,7 @@ async function onAuth(user) {
       await atMost(syncStats(db, user.uid, S.profile).catch(e => console.warn("stats", e)), 1500);
       await atMost(mergeGuest(user.uid).catch(e => console.warn("guest", e)), 2500); if (no !== authNo) return;
       startPresence(); startInvites(); startFriends(); tgAutoLink();
+      setTimeout(() => { warm(db); flushOutbox(); }, 2500);
     } catch (e) { console.error(e); if (no !== authNo) return; if (!S.profile) S.loadErr = e; }
     window.__st = "H";
   }

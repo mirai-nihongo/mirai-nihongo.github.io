@@ -118,5 +118,5 @@ Parda ichida kartochkaning nusxasi (`.zo-c`) turadi va oxirida asli bilan ustma-
 - `commitSafe` / `putDoc` (fs.js): avval firestore-lite (HTTP), muddat bilan 2 urinish, keyin SDK. Test natijalarini `writeBatch` bilan yozmang.
 - Navbat: natija avval `localStorage.obx` ga, bazaga tushgach o'chadi. `flushOutbox` (app.js) kirishda, internet qaytganda, ilovaga qaytganda yuboradi. Attempt id oldindan beriladi, qoidalar uni qayta yozishga ruxsat bermaydi, shuning uchun ikki marta hisoblanmaydi.
 
-### v78: suhbatdosh xarakterlari
-- `TALK_CH` (bot/worker): ゆき mehribon, はな hazilkash, さくら anime muxlisi, けん murabbiy, たろう jiddiy, りく kinoyachi. Saytdagi nomi: `tk_c_*`, tavsifi: `tk_cd_*` (talk.js). Anime gaplari va maqollar tayyor ro'yxatdan olinadi.
+### v79: suhbatdosh xarakteri vaziyatga qarab
+- Foydalanuvchi faqat OVOZNI tanlaydi. Xarakter tanlanmaydi: `talkChar` (bot/worker) hamma ovoz uchun bitta ko'rsatma, model vaziyatga qarab o'zi hazil, anime, murabbiy, jiddiy yoki mehribon ohangga o'tadi. Namunalar `TALK_EX`.
